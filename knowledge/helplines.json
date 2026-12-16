@@ -1,0 +1,18 @@
+{
+  "kisan_call_centre": {
+    "name": "Kisan Call Centre (Ministry of Agriculture & Farmers Welfare, Govt. of India)",
+    "toll_free_number": "1800-180-1551",
+    "short_code": "1551",
+    "hours": "6:00 AM to 10:00 PM (all 7 days)",
+    "languages": "22 local languages/dialects including Marathi, Gujarati, Hindi, English",
+    "source_url": "https://dackkms.gov.in/docs/Inputs_of_schemes.pdf",
+    "retrieved_at": "2026-12-16",
+    "advisory_disclaimer": "Confirm serious outbreaks with a local agriculture officer or your nearest Krishi Vigyan Kendra (KVK)."
+  },
+  "safe_pesticide_use": {
+    "source_name": "Directorate of Plant Protection, Quarantine & Storage (PPQ&S)",
+    "source_url": "https://ppqs.gov.in/divisions/integrated-pest-management/instruction-safe-use-pesticide",
+    "banned_list_url": "https://ppqs.gov.in/sites/default/files/list_of_pesticides_which_are_banned_refused_registration_and_restricted_in_use_0.pdf",
+    "retrieved_at": "2026-12-16"
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "schema_version": "1.0.0",
+  "weather_provider": {
+    "name": "Open-Meteo Forecast and Historical Weather APIs",
+    "attribution_text": "Weather data by Open-Meteo.com",
+    "attribution_url": "https://open-meteo.com/en/docs",
+    "licence_note": "CC BY 4.0 for non-commercial use (<10,000 calls/day). Commercial deployments require an Open-Meteo subscription.",
+    "cache_ttl_seconds": 3600
+  },
+  "rules": [
+    {
+      "rule_id": "indo_blightcast_potato_late_blight",
+      "threat_id": "potato_late_blight",
+      "crop_ids": ["potato"],
+      "rule_name": "INDO-BLIGHTCAST (ICAR-CPRI / IMD)",
+      "validation_status": "published_validated_regional",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m"],
+      "formula": "Compute daily Physiological Days (P-days) from min/max/hourly temperature and mean night-time RH (18:00-06:00 local). Sum P-days and night-time RH over 7 consecutive days (moving sum).",
+      "thresholds": {
+        "moving_sum_days": 7,
+        "p_days_7d_min": 52.5,
+        "night_rh_7d_min": 525.0,
+        "lead_time_days": 15
+      },
+      "validated_region": "Indo-Gangetic plains and participating AICRP Potato centres in India",
+      "published_accuracy": "73.6% overall accuracy (AUC 0.725) across agroecologies",
+      "citation_url": "https://api.crossref.org/works/10.1080/09670874.2016.1210839",
+      "doi_url": "https://doi.org/10.1080/09670874.2016.1210839",
+      "applicability_note": "Indicative outside the validated region (developed primarily in the Indo-Gangetic plains; use as an early-warning signal for Maharashtra and Gujarat plateau/plain potato belts)."
+    },
+    {
+      "rule_id": "tnau_tomato_late_blight_rule",
+      "threat_id": "tomato_late_blight",
+      "crop_ids": ["tomato"],
+      "rule_name": "Tomato Late Blight Cool-Wet Risk (TNAU / Indo-Blightcast indicative)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation"],
+      "formula": "Count hours with temperature in 18-22 C (extended 10-25 C) and RH >= 90% or measurable rain (>= 0.1 mm) over 7-day window; also cross-check Indo-Blightcast 7-day P-days > 52.5 and night RH sum > 525.",
+      "thresholds": {
+        "temp_opt_min_c": 18.0,
+        "temp_opt_max_c": 22.0,
+        "rh_min_pct": 90.0,
+        "wet_hours_7d_high": 24,
+        "rain_7d_mm_min": 5.0
+      },
+      "validated_region": "Published TNAU Crop Protection criteria (not locally calibrated for Maharashtra/Gujarat)",
+      "published_accuracy": "Not reported as a quantitative forecast model; indicative epidemiological criteria",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html",
+      "applicability_note": "Indicative outside the validated region; combine with field scouting."
+    },
+    {
+      "rule_id": "tnau_tomato_early_blight_rule",
+      "threat_id": "tomato_early_blight",
+      "crop_ids": ["tomato", "potato"],
+      "rule_name": "Alternaria Early Blight Warm-Humid Rule (TNAU)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation"],
+      "formula": "Score fraction of recent 7 days with daytime/mean temperature 24-29 C (up to 30 C for potato), RH >= 80%, and intermittent rainfall.",
+      "thresholds": {
+        "temp_opt_min_c": 24.0,
+        "temp_opt_max_c": 29.0,
+        "rh_min_pct": 80.0,
+        "humid_hours_7d_high": 36
+      },
+      "validated_region": "Published TNAU epidemiological criteria",
+      "published_accuracy": "Qualitative favourable-condition criteria (no published ROC accuracy)",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html",
+      "applicability_note": "Indicative epidemiological threshold; not a locally calibrated quantitative yield/outbreak model."
+    },
+    {
+      "rule_id": "tnau_grape_downy_mildew_rule",
+      "threat_id": "grape_downy_mildew",
+      "crop_ids": ["grape"],
+      "rule_name": "Grape Downy Mildew Sporulation & Infection Risk (TNAU)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation", "hourly_dew_point_2m"],
+      "formula": "High risk when mean/night temperature is 20-22 C (active 15-26 C), RH is 80-100%, and free moisture from rain or dew persists >= 4 hours.",
+      "thresholds": {
+        "temp_opt_min_c": 20.0,
+        "temp_opt_max_c": 22.0,
+        "temp_active_min_c": 15.0,
+        "temp_active_max_c": 26.0,
+        "rh_min_pct": 80.0,
+        "wet_hours_7d_high": 18
+      },
+      "validated_region": "Published TNAU viticulture criteria (aligns with Western Maharashtra humid post-pruning windows)",
+      "published_accuracy": "Qualitative favourable-condition criteria (no published accuracy percentage)",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_1.html",
+      "applicability_note": "Indicative outside validated trials; canopy microclimate RH in vineyards can exceed ambient station RH."
+    },
+    {
+      "rule_id": "tnau_cotton_alternaria_rule",
+      "threat_id": "cotton_alternaria_leaf_blight",
+      "crop_ids": ["cotton"],
+      "rule_name": "Cotton Alternaria Leaf Blight Risk (TNAU)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation"],
+      "formula": "High favourability when temperature is 25-28 C with RH >= 80% and intermittent rain events.",
+      "thresholds": {
+        "temp_opt_min_c": 25.0,
+        "temp_opt_max_c": 28.0,
+        "rh_min_pct": 80.0,
+        "rainy_days_7d_min": 2
+      },
+      "validated_region": "Published TNAU cotton protection criteria",
+      "published_accuracy": "Qualitative favourable-condition criteria",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html",
+      "applicability_note": "Indicative; not region-calibrated."
+    },
+    {
+      "rule_id": "tnau_cotton_bacterial_blight_rule",
+      "threat_id": "cotton_bacterial_blight",
+      "crop_ids": ["cotton"],
+      "rule_name": "Cotton Bacterial Blight Warm-Humid Splash Risk (TNAU)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation"],
+      "formula": "High risk when daily max/ambient temp is 30-40 C, RH >= 85%, and rain is followed by bright sunshine.",
+      "thresholds": {
+        "temp_opt_min_c": 30.0,
+        "temp_opt_max_c": 40.0,
+        "rh_min_pct": 85.0,
+        "rainy_days_7d_min": 1
+      },
+      "validated_region": "Published TNAU cotton protection criteria",
+      "published_accuracy": "Qualitative favourable-condition criteria",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d9.html",
+      "applicability_note": "Indicative; not region-calibrated."
+    },
+    {
+      "rule_id": "tnau_maize_common_rust_rule",
+      "threat_id": "maize_common_rust",
+      "crop_ids": ["maize"],
+      "rule_name": "Maize Common Rust Cool-Moist Risk (TNAU)",
+      "validation_status": "published_criteria_indicative",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m"],
+      "formula": "Favourable when temperature is 15-25 C and RH >= 80% for sustained night/morning periods.",
+      "thresholds": {
+        "temp_opt_min_c": 15.0,
+        "temp_opt_max_c": 25.0,
+        "rh_min_pct": 80.0,
+        "humid_hours_7d_high": 30
+      },
+      "validated_region": "Published TNAU maize protection criteria",
+      "published_accuracy": "Qualitative favourable-condition criteria",
+      "citation_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_4.html",
+      "applicability_note": "Indicative; not region-calibrated."
+    },
+    {
+      "rule_id": "generic_foliar_disease_favourable",
+      "threat_id": "*",
+      "crop_ids": ["*"],
+      "rule_name": "Generic Leaf-Wetness & Humid-Band Disease-Favourable Proxy",
+      "validation_status": "generic_not_validated",
+      "inputs": ["hourly_temperature_2m", "hourly_relative_humidity_2m", "hourly_precipitation", "hourly_dew_point_2m"],
+      "formula": "Proxy leaf-wetness hours defined as hours with RH >= 90% OR (T - Td <= 2.0 C) OR precipitation > 0.1 mm while temperature is 15-32 C. Normalized over 7 days (0-1).",
+      "thresholds": {
+        "rh_wet_proxy_pct": 90.0,
+        "dewpoint_spread_max_c": 2.0,
+        "temp_band_min_c": 15.0,
+        "temp_band_max_c": 32.0,
+        "high_risk_wet_hours_7d": 36
+      },
+      "validated_region": "None",
+      "published_accuracy": "generic, not validated",
+      "citation_url": "https://open-meteo.com/en/docs",
+      "applicability_note": "Generic, not validated: used only when no published threat-specific weather model exists. Always confirm symptoms visually or with an agricultural expert."
+    }
+  ]
+}

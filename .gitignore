@@ -1,0 +1,29 @@
+# Environment variables (never commit .env)
+.env
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Local databases & runtime uploads
+*.db
+*.sqlite
+*.sqlite3
+apps/api/uploads/
+
+# ML artifacts / raw downloaded datasets (tracked separately or via scripts)
+ml/data/raw/
+ml/data/processed/
+ml/checkpoints/
+*.pt
+*.pth
+
+# Node / Frontend
+node_modules/
+apps/web/dist/
+.vite/

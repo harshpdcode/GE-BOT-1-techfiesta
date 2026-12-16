@@ -1,0 +1,17 @@
+region_id,state,district,agro_climatic_zone,zone_number,lat,lon,primary_demo_hub,source_name,retrieved_at
+mh_pune,Maharashtra,Pune,Western Plateau and Hills Region,9,18.5204,73.8567,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_nashik,Maharashtra,Nashik,Western Plateau and Hills Region,9,19.9975,73.7898,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_ahmednagar,Maharashtra,Ahmednagar,Western Plateau and Hills Region,9,19.0948,74.7480,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_satara,Maharashtra,Satara,Western Plateau and Hills Region,9,17.6805,74.0183,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_sangli,Maharashtra,Sangli,Western Plateau and Hills Region,9,16.8524,74.5815,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_solapur,Maharashtra,Solapur,Western Plateau and Hills Region,9,17.6599,75.9064,true,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_kolhapur,Maharashtra,Kolhapur,Western Plateau and Hills Region,9,16.7050,74.2433,false,Planning Commission Agro-Climatic Zone 9,2026-12-16
+mh_raigad,Maharashtra,Raigad,West Coast Plains and Ghat Region,12,18.5158,73.1822,false,Planning Commission Agro-Climatic Zone 12,2026-12-16
+gj_anand,Gujarat,Anand,Gujarat Plains and Hills Region,13,22.5645,72.9289,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_banaskantha,Gujarat,Banaskantha,Gujarat Plains and Hills Region,13,24.1711,72.4383,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_mehsana,Gujarat,Mehsana,Gujarat Plains and Hills Region,13,23.5880,72.3693,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_rajkot,Gujarat,Rajkot,Gujarat Plains and Hills Region,13,22.3039,70.8022,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_junagadh,Gujarat,Junagadh,Gujarat Plains and Hills Region,13,21.5222,70.4579,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_surat,Gujarat,Surat,Gujarat Plains and Hills Region,13,21.1702,72.8311,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_sabarkantha,Gujarat,Sabarkantha,Gujarat Plains and Hills Region,13,23.6000,72.9600,true,Planning Commission Agro-Climatic Zone 13,2026-12-16
+gj_kutch,Gujarat,Kutch,Gujarat Plains and Hills Region,13,23.2420,69.6669,false,Planning Commission Agro-Climatic Zone 13,2026-12-16
