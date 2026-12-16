@@ -1,0 +1,96 @@
+{
+  "app_name": "KhetRaksha",
+  "tagline": "Clear leaf check & safe farm advice",
+  "simulated_ribbon": "SIMULATED DEMO DATA — Sample Pune & Gujarat fields",
+  "toggle_simulated": "Show simulated demo fields",
+  "nav": {
+    "home": "Home",
+    "scan": "Scan Leaf",
+    "fields": "My Fields",
+    "alerts": "Alerts",
+    "ask": "Ask",
+    "expert": "Expert",
+    "dashboard": "Officer",
+    "evidence": "Evidence",
+    "settings": "Settings"
+  },
+  "lang_picker": {
+    "title": "Choose your language",
+    "subtitle": "Tap the language you read or hear best",
+    "continue": "Continue"
+  },
+  "home": {
+    "hero_title": "Check your crop leaf in 3 steps",
+    "hero_sub": "Take one clear leaf photo in daylight. Get safe, source-verified guidance or connect to an agriculture expert.",
+    "start_scan": "Take Leaf Photo",
+    "check_weather": "Field Weather Risk",
+    "ask_helper": "Ask Khet-Mitra",
+    "expert_replies": "Expert Replies",
+    "offline_queued": "scans saved offline — ready to sync",
+    "sync_now": "Sync Now"
+  },
+  "scan": {
+    "step1_crop": "Which crop is this?",
+    "dont_know_crop": "I don't know",
+    "trained_badge": "Visual AI + Weather",
+    "advisory_badge": "Advisory (Expert check)",
+    "step2_stage": "Crop growth stage",
+    "stages": {
+      "seedling": "Seedling",
+      "vegetative": "Leafy Growth",
+      "flowering": "Flowering",
+      "fruiting": "Fruiting / Pod",
+      "harvest": "Near Harvest"
+    },
+    "step3_symptoms": "Quick check (optional)",
+    "symp_spots": "Spots on leaves?",
+    "symp_wilting": "Plant wilting?",
+    "symp_insects": "Insects visible?",
+    "step4_camera": "Take or upload leaf photo",
+    "guide_tip": "Keep one leaf inside the frame in natural daylight",
+    "start_camera": "Open Camera",
+    "capture_photo": "Capture Leaf",
+    "upload_photo": "Pick from Gallery / Phone",
+    "quality_ok": "Light & focus look clear",
+    "quality_dark": "Too dark — move into daylight",
+    "quality_bright": "Too bright — shade the leaf slightly",
+    "quality_blur": "Hold steady — focus on the leaf spots",
+    "exif_consent": "Keep photo GPS location (off by default for privacy)",
+    "analyzing": "Checking leaf, recent weather & field history...",
+    "retake": "Retake Photo"
+  },
+  "result": {
+    "listen": "Listen",
+    "stop_audio": "Stop",
+    "severity_title": "Affected leaf area (estimate from this photo)",
+    "why_title": "How we decided",
+    "actions_title": "What to do next",
+    "ask_expert_btn": "Ask an Agricultural Expert",
+    "escalated_banner": "Sent to an agricultural expert for confirmation",
+    "ai_second_opinion": "AI second opinion, not verified",
+    "source_open": "Open Source",
+    "last_checked": "Last checked",
+    "waiting_period": "Wait before harvest",
+    "days": "days",
+    "read_label": "Read the product label carefully. Wear gloves and mask; keep from children; do not spray in wind.",
+    "kvk_notice": "Confirm serious outbreaks with a local agriculture officer or your nearest Krishi Vigyan Kendra (KVK).",
+    "kcc_call": "Kisan Call Centre (Toll-Free): 1800-180-1551",
+    "states": {
+      "likely": "Likely problem spotted",
+      "possible": "Possible problem — check carefully",
+      "uncertain": "We are not sure — sent to an expert",
+      "healthy": "Leaf looks healthy",
+      "healthy_at_risk": "Healthy leaf now, high weather risk ahead",
+      "advisory_only": "Early guidance only — expert confirmation advised",
+      "retake_required": "Photo unclear — please retake"
+    },
+    "simple_mode_on": "Very Simple View"
+  },
+  "settings": {
+    "title": "Settings & Accessibility",
+    "language": "Language",
+    "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
+    "large_text": "Extra Large Text",
+    "dark_mode": "Dark Theme"
+  }
+}

@@ -1,0 +1,308 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Check, ChevronRight, Sparkles } from "lucide-react";
+import { motion } from "framer-motion";
+import { api, CropItem, FieldItem } from "../lib/api";
+import { enqueueOfflineScan } from "../lib/offlineQueue";
+import { useAppPrefs } from "../AppContext";
+import { Button, Card, StatusPill } from "../components/ui/Primitives";
+import { CameraGuide } from "../components/ui/CameraGuide";
+
+const CROP_ICONS: Record<string, string> = {
+  tomato: "🍅",
+  potato: "🥔",
+  grape: "🍇",
+  maize: "🌽",
+  chilli: "🌶️",
+  groundnut: "🥜",
+  cotton: "☁️",
+  sugarcane: "🎋",
+  brinjal: "🍆",
+  wheat: "🌾",
+  pomegranate: "🍎",
+  soybean: "🫘",
+  onion: "🧅",
+  castor: "🌱",
+  cumin: "🌿",
+};
+
+const STAGES = ["seedling", "vegetative", "flowering", "fruiting", "harvest"];
+
+export function ScanPage() {
+  const { t } = useTranslation();
+  const nav = useNavigate();
+  const { lang, includeSimulated } = useAppPrefs();
+
+  const [crops, setCrops] = useState<CropItem[]>([]);
+  const [fields, setFields] = useState<FieldItem[]>([]);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+
+  const [cropId, setCropId] = useState<string>("tomato");
+  const [stage, setStage] = useState<string>("vegetative");
+  const [fieldId, setFieldId] = useState<string>("");
+  const [symptoms, setSymptoms] = useState<{ spots: boolean; wilting: boolean; insects: boolean }>({
+    spots: false,
+    wilting: false,
+    insects: false,
+  });
+  const [exifConsent, setExifConsent] = useState(false);
+  const [photoBlob, setPhotoBlob] = useState<Blob | File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    api.crops(lang).then((r) => setCrops(r.crops)).catch(() => {});
+    api.fields(includeSimulated).then((r) => {
+      setFields(r.fields);
+      if (r.fields.length > 0 && !fieldId) setFieldId(r.fields[0].id);
+    }).catch(() => {});
+  }, [lang, includeSimulated]);
+
+  const handleSubmit = async () => {
+    if (!photoBlob) return;
+    setSubmitting(true);
+    setErrorMsg("");
+
+    const fd = new FormData();
+    fd.append("image", photoBlob, (photoBlob as File).name || "leaf.jpg");
+    if (cropId && cropId !== "unknown") fd.append("crop_id", cropId);
+    fd.append("stage", stage);
+    if (fieldId) fd.append("field_id", fieldId);
+    fd.append("language", lang);
+    fd.append("symptom_answers", JSON.stringify(symptoms));
+    fd.append("exif_consent", String(exifConsent));
+
+    try {
+      if (!navigator.onLine) throw new Error("offline");
+      const res = await api.scan(fd);
+      nav(`/result/${res.id}`, { state: { result: res } });
+    } catch {
+      // Save to IndexedDB offline queue if network or server unreachable
+      if (!navigator.onLine) {
+        await enqueueOfflineScan({
+          imageBlob: photoBlob,
+          filename: (photoBlob as File).name || "leaf.jpg",
+          cropId,
+          stage,
+          fieldId: fieldId || undefined,
+          language: lang,
+          symptomAnswers: symptoms,
+          exifConsent,
+        });
+        nav("/");
+      } else {
+        setErrorMsg("Could not complete scan right now. Check connection or queue offline.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold text-ink">{t("nav.scan")}</h1>
+        <div className="flex items-center gap-1.5 text-sm font-bold">
+          {[1, 2, 3].map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => setStep(n as 1 | 2 | 3)}
+              className={`w-9 h-9 rounded-full min-h-[36px] ${
+                step === n ? "bg-accent text-white" : step > n ? "bg-accent-soft text-accent-deep" : "bg-surface border border-borderline text-muted"
+              }`}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {step === 1 && (
+        <Card className="space-y-4">
+          <h2 className="text-xl font-bold text-ink">{t("scan.step1_crop")}</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setCropId("unknown");
+                setStep(2);
+              }}
+              className={`p-3 rounded-[16px] border-2 text-left transition-all ${
+                cropId === "unknown" ? "border-accent bg-accent-soft/60" : "border-borderline bg-canvas/50"
+              }`}
+            >
+              <div className="text-2xl">❓</div>
+              <div className="font-bold text-ink mt-1">{t("scan.dont_know_crop")}</div>
+            </button>
+            {crops.map((c) => {
+              const selected = cropId === c.crop_id;
+              return (
+                <button
+                  key={c.crop_id}
+                  type="button"
+                  onClick={() => {
+                    setCropId(c.crop_id);
+                    setStep(2);
+                  }}
+                  className={`p-3 rounded-[16px] border-2 text-left transition-all flex flex-col justify-between ${
+                    selected ? "border-accent bg-accent-soft/60" : "border-borderline bg-surface hover:border-accent/40"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-2xl">{CROP_ICONS[c.crop_id] || "🌱"}</span>
+                    {selected && <Check className="w-5 h-5 text-accent" />}
+                  </div>
+                  <div className="mt-2">
+                    <div className="font-bold text-ink leading-snug">{c.display_name}</div>
+                    <div className="text-[11px] font-semibold mt-0.5 text-muted">
+                      {c.tier === "trained" ? t("scan.trained_badge") : t("scan.advisory_badge")}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <Button className="w-full" onClick={() => setStep(2)}>
+            {t("lang_picker.continue")} <ChevronRight className="w-5 h-5" />
+          </Button>
+        </Card>
+      )}
+
+      {step === 2 && (
+        <Card className="space-y-5">
+          <div className="space-y-3">
+            <h2 className="text-xl font-bold text-ink">{t("scan.step2_stage")}</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {STAGES.map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setStage(st)}
+                  className={`p-3 rounded-[16px] border-2 font-semibold text-left ${
+                    stage === st ? "border-accent bg-accent-soft/60 text-accent-deep" : "border-borderline bg-surface"
+                  }`}
+                >
+                  {t(`scan.stages.${st}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            <h3 className="font-bold text-ink">{t("scan.step3_symptoms")}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {[
+                { key: "spots", label: t("scan.symp_spots") },
+                { key: "wilting", label: t("scan.symp_wilting") },
+                { key: "insects", label: t("scan.symp_insects") },
+              ].map((q) => {
+                const active = (symptoms as any)[q.key];
+                return (
+                  <button
+                    key={q.key}
+                    type="button"
+                    onClick={() => setSymptoms((s) => ({ ...s, [q.key]: !active }))}
+                    className={`p-3 rounded-[16px] border-2 font-semibold text-left flex items-center justify-between ${
+                      active ? "border-accent bg-accent-soft/60" : "border-borderline bg-surface"
+                    }`}
+                  >
+                    <span>{q.label}</span>
+                    {active && <Check className="w-4 h-4 text-accent" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {fields.length > 0 && (
+            <div className="space-y-1.5">
+              <label className="font-semibold text-sm text-muted block">{t("nav.fields")}</label>
+              <select
+                value={fieldId}
+                onChange={(e) => setFieldId(e.target.value)}
+                className="w-full rounded-[14px] border border-borderline bg-surface px-3 py-2.5 text-ink"
+              >
+                <option value="">Pune Demo Default (18.52, 73.85)</option>
+                {fields.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name} — {f.district} ({f.crop_id})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div className="flex gap-3">
+            <Button variant="secondary" onClick={() => setStep(1)}>Back</Button>
+            <Button className="flex-1" onClick={() => setStep(3)}>
+              {t("lang_picker.continue")} <ChevronRight className="w-5 h-5" />
+            </Button>
+          </div>
+        </Card>
+      )}
+
+      {step === 3 && (
+        <Card className="space-y-4">
+          <h2 className="text-xl font-bold text-ink">{t("scan.step4_camera")}</h2>
+
+          {!previewUrl ? (
+            <CameraGuide
+              onPhotoReady={(blob, url) => {
+                setPhotoBlob(blob);
+                setPreviewUrl(url);
+              }}
+            />
+          ) : (
+            <div className="space-y-4">
+              <div className="relative rounded-[18px] overflow-hidden border border-borderline bg-black/5">
+                <img src={previewUrl} alt="Leaf preview" className="w-full max-h-[340px] object-contain mx-auto" />
+                {submitting && (
+                  <div className="absolute inset-0 bg-black/45 flex flex-col items-center justify-center text-white gap-3 p-4">
+                    <motion.div
+                      className="w-4/5 h-1 bg-accent-soft rounded-full shadow-[0_0_12px_#E6F1EA]"
+                      animate={{ y: [-90, 90, -90] }}
+                      transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
+                    />
+                    <StatusPill tone="info" label={t("scan.analyzing")} />
+                  </div>
+                )}
+              </div>
+
+              <label className="flex items-center gap-3 text-sm text-muted cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={exifConsent}
+                  onChange={(e) => setExifConsent(e.target.checked)}
+                  className="w-5 h-5 accent-accent min-h-0"
+                />
+                <span>{t("scan.exif_consent")}</span>
+              </label>
+
+              {errorMsg && <p className="text-status-red font-semibold text-sm">{errorMsg}</p>}
+
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={submitting}
+                  onClick={() => {
+                    setPhotoBlob(null);
+                    setPreviewUrl("");
+                  }}
+                >
+                  {t("scan.retake")}
+                </Button>
+                <Button type="button" className="flex-1" disabled={submitting} onClick={handleSubmit}>
+                  <Sparkles className="w-5 h-5" /> {submitting ? t("scan.analyzing") : t("home.start_scan")}
+                </Button>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+    </div>
+  );
+}

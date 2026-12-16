@@ -1,0 +1,275 @@
+import { useEffect, useState } from "react";
+import { Link, useLocation, useParams } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { ChevronDown, ChevronUp, PhoneCall, Share2, Stethoscope, Volume2, VolumeX } from "lucide-react";
+import { motion } from "framer-motion";
+import { api, ScanResult } from "../lib/api";
+import { speakText, stopSpeaking } from "../lib/voice";
+import { useAppPrefs } from "../AppContext";
+import { ActionCard, Button, Card, Gauge, StatusPill } from "../components/ui/Primitives";
+
+export function ResultPage() {
+  const { id } = useParams();
+  const loc = useLocation();
+  const { t } = useTranslation();
+  const { simpleMode, setSimpleMode, lang } = useAppPrefs();
+
+  const [scan, setScan] = useState<ScanResult | null>((loc.state as any)?.result || null);
+  const [loading, setLoading] = useState(!scan);
+  const [speaking, setSpeaking] = useState(false);
+  const [showWhy, setShowWhy] = useState(false);
+  const [escalateSent, setEscalateSent] = useState(false);
+  const [consentRetrain, setConsentRetrain] = useState(true);
+
+  useEffect(() => {
+    if (!id) return;
+    api.getScan(id)
+      .then((res) => setScan(res))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+    return () => stopSpeaking();
+  }, [id]);
+
+  if (loading) {
+    return (
+      <div className="max-w-3xl mx-auto space-y-4">
+        <div className="h-36 rounded-[18px] bg-borderline/50 animate-pulse" />
+        <div className="h-44 rounded-[18px] bg-borderline/50 animate-pulse" />
+      </div>
+    );
+  }
+
+  if (!scan) {
+    return (
+      <Card className="max-w-xl mx-auto text-center space-y-3">
+        <p className="font-bold text-ink">Scan result not found.</p>
+        <Link to="/scan"><Button>{t("home.start_scan")}</Button></Link>
+      </Card>
+    );
+  }
+
+  const stateTitle = t(`result.states.${scan.decision_state}`);
+  const diseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
+  const firstActionText =
+    scan.interventions?.[0]?.localized_summary?.text ||
+    scan.interventions?.[0]?.application_notes ||
+    scan.escalation_reason ||
+    t("result.kvk_notice");
+
+  const handleListen = () => {
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+      return;
+    }
+    const textToSpeak = `${stateTitle}. ${diseaseTitle}. ${firstActionText}`;
+    setSpeaking(true);
+    speakText(textToSpeak, scan.language || lang, () => setSpeaking(false));
+  };
+
+  const handleAskExpert = async () => {
+    try {
+      await api.createEscalation({
+        scan_id: scan.id,
+        reason: "Farmer tapped Ask an Agricultural Expert on result screen",
+        urgency: scan.severity?.bucket === "severe" ? "high" : "medium",
+        farmer_consent_retrain: consentRetrain,
+      });
+      setEscalateSent(true);
+    } catch {
+      // ignore duplicate
+    }
+  };
+
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
+    `KhetRaksha Case ${scan.id}: ${stateTitle} (${diseaseTitle}). Crop: ${scan.crop_local_name || scan.crop_id || "unknown"}.`
+  )}`;
+
+  const uncertainMode = scan.decision_state === "uncertain" || scan.decision_state === "retake_required" || scan.decision_state === "advisory_only";
+
+  return (
+    <div className="max-w-3xl mx-auto space-y-5">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setSimpleMode(!simpleMode)}
+          className="text-sm font-semibold underline text-accent min-h-0"
+        >
+          {simpleMode ? "Show full details" : t("result.simple_mode_on")}
+        </button>
+        {scan.tier === "advisory" && (
+          <StatusPill tone="advisory_only" label="Advisory tier — lower confidence" />
+        )}
+      </div>
+
+      {/* Verdict Card */}
+      <motion.div
+        initial={{ scale: 0.96, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 24 }}
+      >
+        <Card className="space-y-4">
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            {scan.image_url && (
+              <img
+                src={scan.image_url}
+                alt="Scanned crop leaf"
+                className="w-full sm:w-32 h-40 sm:h-32 object-cover rounded-[14px] border border-borderline shrink-0"
+              />
+            )}
+            <div className="flex-1 space-y-2">
+              <StatusPill tone={scan.decision_state} label={stateTitle} />
+              <h1 className="text-2xl font-bold text-ink leading-snug">
+                {diseaseTitle || scan.crop_local_name || "Crop Check"}
+              </h1>
+              {scan.quality?.tip && scan.decision_state === "retake_required" && (
+                <p className="text-status-red font-semibold">{scan.quality.tip}</p>
+              )}
+              <div className="pt-1 flex flex-wrap gap-2">
+                <Button onClick={handleListen} className="w-full sm:w-auto">
+                  {speaking ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
+                  {speaking ? t("result.stop_audio") : t("result.listen")}
+                </Button>
+                {scan.decision_state === "retake_required" && (
+                  <Link to="/scan">
+                    <Button variant="secondary">{t("scan.retake")}</Button>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+
+          {!simpleMode && scan.severity && scan.severity.bucket !== "unknown" && (
+            <div className="pt-3 border-t border-borderline">
+              <Gauge
+                valuePct={scan.severity.lesion_pct}
+                label={`${t("result.severity_title")}: ${scan.severity.bucket.toUpperCase()}`}
+                sublabel={scan.severity.note}
+              />
+            </div>
+          )}
+        </Card>
+      </motion.div>
+
+      {/* Very Simple Mode shows only 1 step + audio */}
+      {simpleMode ? (
+        <Card className="space-y-3 bg-accent-soft/40">
+          <p className="text-lg font-bold text-ink">{firstActionText}</p>
+          {scan.interventions[0] && (
+            <p className="text-sm text-muted">Source: {scan.interventions[0].source_name}</p>
+          )}
+        </Card>
+      ) : (
+        <>
+          {/* Expert Reply / Escalation Banner */}
+          {scan.escalation?.expert_reply ? (
+            <Card className="border-accent bg-accent-soft/50 space-y-2">
+              <div className="flex items-center justify-between">
+                <StatusPill tone="healthy" label="Expert Confirmed Reply" />
+                <Button variant="secondary" onClick={() => speakText(scan.escalation?.expert_reply || "", scan.escalation?.reply_language || lang)}>
+                  <Volume2 className="w-4 h-4" /> {t("result.listen")}
+                </Button>
+              </div>
+              <p className="text-ink font-medium">{scan.escalation.expert_reply}</p>
+            </Card>
+          ) : (scan.should_escalate || escalateSent) && (
+            <Card className="border-status-amber/50 bg-amber-50/70 space-y-2">
+              <StatusPill tone="watch" label={t("result.escalated_banner")} />
+              {scan.escalation_reason && <p className="text-sm text-ink">{scan.escalation_reason}</p>}
+            </Card>
+          )}
+
+          {/* Gemini AI Second Opinion (never verified, clearly tagged) */}
+          {scan.gemini_second_opinion && (
+            <Card className="bg-blue-50/50 border-status-blue/30 space-y-1.5">
+              <StatusPill tone="info" label={scan.gemini_second_opinion.label} />
+              <p className="text-sm text-ink">{scan.gemini_second_opinion.visible_symptoms}</p>
+              {scan.gemini_second_opinion.candidate_threats?.length > 0 && (
+                <p className="text-xs text-muted">
+                  Candidates: {scan.gemini_second_opinion.candidate_threats.join(", ")}
+                </p>
+              )}
+            </Card>
+          )}
+
+          {/* Action Cards */}
+          {scan.interventions.length > 0 && (
+            <section className="space-y-3">
+              <h2 className="text-lg font-bold text-ink">{t("result.actions_title")}</h2>
+              {scan.interventions.slice(0, 3).map((iv, idx) => (
+                <ActionCard key={`${iv.active_ingredient_or_practice}-${idx}`} index={idx + 1} item={iv} />
+              ))}
+            </section>
+          )}
+
+          {/* Explainable "How we decided" panel */}
+          <Card className="space-y-3">
+            <button
+              type="button"
+              onClick={() => setShowWhy((s) => !s)}
+              className="w-full flex items-center justify-between font-bold text-ink min-h-[44px]"
+            >
+              <span>{t("result.why_title")}</span>
+              {showWhy ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+            </button>
+            {showWhy && (
+              <div className="space-y-3 pt-2 border-t border-borderline text-sm">
+                <ul className="list-disc pl-5 space-y-1 text-ink">
+                  {(scan.risk?.reasons || []).map((r, i) => (
+                    <li key={i}>{r}</li>
+                  ))}
+                </ul>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-canvas rounded-xl p-3">
+                  <div><span className="text-muted block text-xs">Image</span><strong>{Math.round((scan.risk?.image_evidence || 0) * 100)}%</strong></div>
+                  <div><span className="text-muted block text-xs">Weather</span><strong>{Math.round((scan.risk?.weather_favourability || 0) * 100)}%</strong></div>
+                  <div><span className="text-muted block text-xs">Stage</span><strong>{Math.round((scan.risk?.stage_susceptibility || 0) * 100)}%</strong></div>
+                  <div><span className="text-muted block text-xs">Nearby</span><strong>{scan.risk?.neighbour_signal ?? 0}</strong></div>
+                </div>
+                {scan.risk?.weather && (
+                  <p className="text-xs text-muted">
+                    Rule: <strong>{scan.risk.weather.rule_name}</strong> ({scan.risk.weather.published_accuracy}).{" "}
+                    {scan.risk.weather.applicability_note} —{" "}
+                    <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer" className="underline text-accent min-h-0">
+                      {scan.risk.weather.attribution || "Weather data by Open-Meteo.com"}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )}
+          </Card>
+
+          {/* Calm Expert Escalation & Helpline Footer */}
+          <Card className="space-y-3">
+            <label className="flex items-center gap-2 text-xs text-muted">
+              <input
+                type="checkbox"
+                checked={consentRetrain}
+                onChange={(e) => setConsentRetrain(e.target.checked)}
+                className="w-4 h-4 accent-accent min-h-0"
+              />
+              <span>Allow confirmed leaf label to improve future model accuracy</span>
+            </label>
+            <div className="flex flex-col sm:flex-row gap-3">
+              {!scan.escalation_id && !escalateSent && (
+                <Button variant={uncertainMode ? "primary" : "secondary"} onClick={handleAskExpert} className="flex-1">
+                  <Stethoscope className="w-5 h-5" /> {t("result.ask_expert_btn")}
+                </Button>
+              )}
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+                <Button variant="secondary" className="w-full">
+                  <Share2 className="w-5 h-5" /> WhatsApp Share Case
+                </Button>
+              </a>
+            </div>
+            <div className="pt-2 border-t border-borderline text-xs text-muted space-y-1">
+              <p>{t("result.kvk_notice")}</p>
+              <a href="tel:18001801551" className="inline-flex items-center gap-1.5 font-bold text-accent min-h-0">
+                <PhoneCall className="w-4 h-4" /> {t("result.kcc_call")}
+              </a>
+            </div>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

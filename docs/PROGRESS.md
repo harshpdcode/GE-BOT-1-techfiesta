@@ -35,3 +35,20 @@
 - **Gemini Guardrails (`apps/api/services/gemini_service.py`):** Server-side `google-genai` boot model-list verification (`GEMINI_MODEL` -> `GEMINI_FALLBACK_MODEL`), structured JSON second opinion labelled *"AI second opinion, not verified"*, mandatory numeric consistency check discarding hallucinated numbers in simplified text, grounded Ask Khet-Mitra retrieval chat citing verified URLs, and clean offline/template fallbacks.
 - **Safety & Privacy (`apps/api/services/knowledge_service.py`, `apps/api/utils/`):** Strictly blocks `status != 'verified'` interventions, strips EXIF location metadata on upload unless farmer consents, enforces `farmer|expert|admin` roles and rate limiting.
 - **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **16 passed** (`test_knowledge.py`, `test_ml.py`, `test_api.py`).
+
+## Phase 3 — Farmer-First PWA, i18n, Voice & Offline Queue (2026-12-16)
+- **Status:** Complete
+- **Frontend Stack (`apps/web/`):** React 18 + Vite + TypeScript + Tailwind CSS + Framer Motion + react-i18next (`gu`, `mr`, `hi`, `en` with self-hosted `@fontsource/noto-sans`, `noto-sans-devanagari`, and `noto-sans-gujarati`).
+- **Farmer UX & Accessibility:** Warm paper canvas (`#F7F6F2`), sparing `#2F7D5B` accent green, >= 48px touch targets, 18px base font (plus Large Text, Very Simple Mode, Dark Theme, and `prefers-reduced-motion` support), `/design` component showcase, guided live camera frame (`CameraGuide.tsx` blur/exposure check), voice readout (`speechSynthesis` + `/api/tts` fallback) & voice input (`SpeechRecognition`), and IndexedDB offline scan queue (`idb`) + PWA service worker (`public/sw.js`).
+- **Build:** `npm run build` (`tsc -b && vite build`) passed cleanly (`dist/index.html`, JS + font bundles).
+
+## Phase 4 — Expert Console, Field Dashboard & Simulated Data (2026-12-16)
+- **Status:** Complete
+- **Expert Console (`/expert`):** Demo KVK Pune & SAU Anand extension accounts inspect escalated cases, top-3 calibrated predictions, lesion severity, confirm KB diagnosis, reply in any language, and record consented labels to `ml/feedback/confirmed_labels.csv`.
+- **Field Alert Dashboard (`/dashboard`):** Interactive Leaflet map with risk markers across Pune & Gujarat, 4-card KPI strip, crop/block/severity filters, CSV export, one-page print/PDF layout, and persistent `SIMULATED DEMO DATA` ribbon + toggle (`scripts/seed_demo.py` seeding 40 fields, outbreak cluster, and escalations).
+
+## Phase 5 — Evidence Page, Documentation & Final Verification (2026-12-16)
+- **Status:** Complete
+- **Public Evidence Screen (`/evidence`):** Dynamically renders model card & Recharts Lab-vs-Field bar chart from `/api/metrics`, dataset licence table from `ml/DATASETS.md`, knowledge-base verification summary (`116 passed, 0 failed, 3 UNVERIFIED`), weather rules validation table, assumptions, limitations, and intended users.
+- **Docs:** `docs/ARCHITECTURE.md`, `docs/SECURITY_PRIVACY.md`, `docs/DEMO_SCRIPT.md`, `docs/JUDGE_QA.md`, `docs/TRANSLATION_REVIEW.md`, and `README.md`.
+- **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **17 passed**.

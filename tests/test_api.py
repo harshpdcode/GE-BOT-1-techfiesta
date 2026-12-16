@@ -350,3 +350,34 @@ def test_indo_blightcast_threshold_logic():
 
     res_low = compute_indo_blightcast_p_days([34.0] * 168, [40.0] * 168, times)
     assert res_low["triggered"] is False
+
+
+def test_seed_demo_simulated_toggle_and_outbreak_alerts(client: TestClient):
+    from scripts.seed_demo import main as seed_main
+
+    assert seed_main() == 0
+
+    r_sim_on = client.get("/api/alerts?include_simulated=true")
+    assert r_sim_on.status_code == 200
+    d_on = r_sim_on.json()
+    assert d_on["simulated_present"] is True
+    assert len(d_on["alerts"]) > 10
+    assert any(a["is_outbreak_alert"] for a in d_on["alerts"])
+    assert d_on["kpis"]["scans_this_week"] >= 40
+    assert d_on["kpis"]["pending_expert_cases"] >= 2
+
+    # Turning simulated off MUST exclude every simulated alert and field
+    r_sim_off = client.get("/api/alerts?include_simulated=false")
+    assert r_sim_off.status_code == 200
+    assert len(r_sim_off.json()["alerts"]) == 0
+
+    r_fields_off = client.get("/api/fields?include_simulated=false")
+    assert r_fields_off.status_code == 200
+    assert len(r_fields_off.json()["fields"]) == 0
+
+    # Built frontend SPA index should be served on root if dist/ exists
+    dist_idx = Path(__file__).resolve().parents[1] / "apps" / "web" / "dist" / "index.html"
+    if dist_idx.exists():
+        r_spa = client.get("/")
+        assert r_spa.status_code == 200
+        assert "KhetRaksha" in r_spa.text

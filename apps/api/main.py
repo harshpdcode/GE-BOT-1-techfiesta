@@ -793,3 +793,21 @@ def tts_endpoint(payload: TtsRequest):
     if wav_path and wav_path.exists():
         return FileResponse(str(wav_path), media_type="audio/wav")
     return Response(status_code=204)
+
+
+_web_dist = Path(__file__).resolve().parents[2] / "apps" / "web" / "dist"
+if (_web_dist / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=str(_web_dist / "assets")), name="web_assets")
+
+
+@app.get("/{full_path:path}", include_in_schema=False)
+def spa_fallback(full_path: str):
+    if full_path.startswith("api/") or full_path.startswith("uploads/"):
+        raise HTTPException(status_code=404, detail="Not found")
+    candidate = _web_dist / full_path
+    if full_path and candidate.exists() and candidate.is_file():
+        return FileResponse(str(candidate))
+    index_file = _web_dist / "index.html"
+    if index_file.exists():
+        return FileResponse(str(index_file))
+    raise HTTPException(status_code=404, detail="Frontend build not found; run npm run build in apps/web.")

@@ -1,0 +1,17 @@
+{
+  "name": "KhetRaksha",
+  "short_name": "KhetRaksha",
+  "description": "AI Crop Disease & Pest Early Warning with Verified Guidance",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F7F6F2",
+  "theme_color": "#2F7D5B",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
