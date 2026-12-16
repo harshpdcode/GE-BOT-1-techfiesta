@@ -1,0 +1,1 @@
+"""KhetRaksha FastAPI backend package."""

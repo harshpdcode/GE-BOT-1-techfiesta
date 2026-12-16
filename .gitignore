@@ -15,6 +15,7 @@ venv/
 *.sqlite
 *.sqlite3
 apps/api/uploads/
+apps/api/tts_cache/
 
 # ML artifacts / raw downloaded datasets (tracked separately or via scripts)
 ml/data/raw/

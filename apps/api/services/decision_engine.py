@@ -1,0 +1,301 @@
+"""Explainable crop-disease and early-warning fusion engine."""
+
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from typing import Any
+
+from sqlalchemy.orm import Session
+
+from apps.api.services.classifier_service import get_classifier_service
+from apps.api.services.community_service import compute_neighbour_signal
+from apps.api.services.gemini_service import get_gemini_service
+from apps.api.services.knowledge_service import get_knowledge_store
+from apps.api.services.weather_service import evaluate_weather_risk
+
+
+def current_indian_season(month: int | None = None) -> str:
+    m = month or datetime.now(timezone.utc).month
+    if 6 <= m <= 10:
+        return "Kharif"
+    if m >= 10 or m <= 3:
+        return "Rabi"
+    return "Zaid"
+
+
+def evaluate_stage_and_season(crop_id: str | None, stage: str, threat_id: str | None, state: str | None = None) -> dict[str, Any]:
+    kb = get_knowledge_store()
+    kb.ensure_loaded()
+    season_now = current_indian_season()
+    stage_susceptible = 0.45
+    stage_reason = None
+    if threat_id and threat_id in kb.threats:
+        stages_str = kb.threats[threat_id].get("susceptible_stages", "")
+        stages_list = [s.strip().lower() for s in stages_str.split(";") if s.strip()]
+        if stage.lower() in stages_list:
+            stage_susceptible = 0.85
+            stage_reason = f"Crop is at {stage}, a sensitive growth stage"
+        elif stages_list:
+            stage_susceptible = 0.35
+
+    season_fit = 0.5
+    season_reason = None
+    if crop_id:
+        rows = [r for r in kb.crop_seasons if r["crop_id"] == crop_id and (not state or r["state"].lower() == state.lower())]
+        if any(season_now.lower() in r["season"].lower() or "perennial" in r["season"].lower() for r in rows):
+            season_fit = 0.85
+            season_reason = f"{season_now} aligns with the regional {crop_id} crop calendar"
+
+    return {
+        "stage_susceptibility": stage_susceptible,
+        "season_fit": season_fit,
+        "season_now": season_now,
+        "stage_reason": stage_reason,
+        "season_reason": season_reason,
+    }
+
+
+def make_decision(
+    db: Session,
+    *,
+    image_path,
+    crop_id: str | None,
+    stage: str,
+    lat: float | None,
+    lon: float | None,
+    state: str | None,
+    language: str,
+    symptom_answers: dict[str, Any],
+    weather_payload: dict[str, Any],
+    ask_expert: bool = False,
+    bypass_quality_gate: bool = False,
+    classifier_override: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Single explainable fusion pipeline producing decision_state, reasons, solutions, and escalation flags."""
+    kb = get_knowledge_store()
+    kb.ensure_loaded()
+    clf = get_classifier_service()
+    gemini = get_gemini_service()
+
+    crop_record = kb.crops.get(crop_id) if crop_id else None
+    tier = crop_record["tier"] if crop_record else "trained"
+
+    cv_res = classifier_override if classifier_override is not None else clf.analyze_image(
+        image_path, crop_id=crop_id if tier == "trained" else None, bypass_quality_gate=bypass_quality_gate
+    )
+    quality = cv_res["quality"]
+
+    # Step 1: Poor image quality -> retake required
+    if not quality.get("ok", True):
+        return {
+            "tier": tier,
+            "decision_state": "retake_required",
+            "quality": quality,
+            "predictions": [],
+            "severity": cv_res["severity"],
+            "top_threat": None,
+            "risk": {
+                "image_evidence": 0.0,
+                "weather_favourability": 0.0,
+                "stage_susceptibility": 0.0,
+                "season_fit": 0.0,
+                "neighbour_signal": 0.0,
+                "combined_risk_score": 0.0,
+                "reasons": [quality.get("tip") or "Image quality check failed; retake a clear daylight leaf photo."],
+                "weather": {"attribution": "Weather data by Open-Meteo.com", "validation_status": "not_evaluated"},
+            },
+            "interventions": [],
+            "should_escalate": False,
+            "escalation_reason": None,
+            "gemini_second_opinion": None,
+            "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
+        }
+
+    # Step 2: Advisory-tier crop (honest lower-confidence assistive flow)
+    if tier == "advisory" and crop_id:
+        crop_threats = kb.get_crop_threats(crop_id)
+        candidate_threat = crop_threats[0] if crop_threats else None
+        # Match symptoms minimally if user answered spots/wilting/insects
+        for t in crop_threats:
+            blob = f"{t['name_en']} {t['symptoms_leaf']} {t['category']}".lower()
+            if symptom_answers.get("insects") and t["category"] == "pest":
+                candidate_threat = t
+                break
+            if symptom_answers.get("wilting") and "wilt" in blob:
+                candidate_threat = t
+                break
+            if symptom_answers.get("spots") and ("spot" in blob or "blight" in blob or "mildew" in blob):
+                candidate_threat = t
+                break
+
+        tid = candidate_threat["threat_id"] if candidate_threat else None
+        weather_eval = evaluate_weather_risk(weather_payload, crop_id=crop_id, threat_id=tid)
+        ss = evaluate_stage_and_season(crop_id, stage, tid, state=state)
+        neigh = compute_neighbour_signal(db, lat, lon, crop_id, tid)
+        second_op = gemini.second_opinion_on_image(image_path, crop_id, stage, symptom_answers)
+
+        reasons = [
+            f"{kb.get_crop_local_name(crop_id, language)} is in the advisory tier (not yet covered by the visual classifier; lower confidence, assistive only)"
+        ]
+        for r in (weather_eval.get("reason"), ss.get("stage_reason"), neigh.get("reason")):
+            if r:
+                reasons.append(r)
+
+        combined = round(0.45 * weather_eval["weather_favourability"] + 0.30 * ss["stage_susceptibility"] + 0.25 * neigh["score"], 3)
+        cautious_steps = kb.get_verified_interventions(tid, crop_id=crop_id, allow_chemical=False) if tid else []
+        for iv in cautious_steps:
+            iv["localized_summary"] = gemini.simplify_recommendation(iv, language)
+
+        return {
+            "tier": "advisory",
+            "tier_notice": "Lower confidence, assistive guidance only (advisory tier crop).",
+            "decision_state": "advisory_only",
+            "quality": quality,
+            "predictions": [],
+            "severity": cv_res["severity"],
+            "top_threat": candidate_threat,
+            "risk": {
+                "image_evidence": 0.0,
+                "weather_favourability": weather_eval["weather_favourability"],
+                "stage_susceptibility": ss["stage_susceptibility"],
+                "season_fit": ss["season_fit"],
+                "neighbour_signal": neigh["score"],
+                "combined_risk_score": combined,
+                "reasons": reasons,
+                "weather": weather_eval,
+                "neighbour": neigh,
+            },
+            "interventions": cautious_steps[:3],
+            "should_escalate": True,
+            "escalation_reason": "Advisory-tier crop — expert verification recommended before chemical sprays.",
+            "gemini_second_opinion": second_op,
+            "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
+        }
+
+    # Step 3: Trained-tier classifier + calibration + threshold decision states
+    preds = cv_res.get("predictions", [])
+    top1 = preds[0] if preds else None
+    top1_prob = float(cv_res.get("top1_prob", 0.0))
+    margin = float(cv_res.get("margin", 0.0))
+    th = cv_res.get("thresholds", clf.thresholds)
+    likely_conf = float(th.get("likely_conf", 0.80))
+    likely_margin = float(th.get("likely_margin", 0.15))
+    possible_conf = float(th.get("possible_conf", 0.55))
+    possible_margin = float(th.get("possible_margin", 0.08))
+
+    inferred_crop = crop_id or (top1["crop_id"] if top1 else None)
+    top_threat_id = top1["threat_id"] if top1 else None
+    threat_rec = kb.threats.get(top_threat_id) if top_threat_id else None
+
+    weather_eval = evaluate_weather_risk(weather_payload, crop_id=inferred_crop, threat_id=top_threat_id)
+    ss = evaluate_stage_and_season(inferred_crop, stage, top_threat_id, state=state)
+    neigh = compute_neighbour_signal(db, lat, lon, inferred_crop, top_threat_id)
+
+    # Combined risk score (transparent linear weights summing to 1.0)
+    disease_img_ev = 0.0 if (not top1 or top1["is_healthy"] or cv_res.get("out_of_scope")) else top1_prob
+    combined_risk = round(
+        0.50 * disease_img_ev
+        + 0.25 * weather_eval["weather_favourability"]
+        + 0.15 * ss["stage_susceptibility"]
+        + 0.10 * max(neigh["score"], 0.2 * ss["season_fit"]),
+        3,
+    )
+
+    if not cv_res.get("model_loaded", False):
+        decision_state = "uncertain"
+        reasons = ["Classifier model not trained yet; escalating for expert inspection."]
+    elif cv_res.get("out_of_scope") or top1 is None:
+        decision_state = "uncertain"
+        reasons = ["Photo looks out of scope or unclear (`not_a_leaf_or_unclear`). Retake close to the leaf in daylight."]
+    elif top1_prob >= likely_conf and margin >= likely_margin:
+        if top1["is_healthy"]:
+            if weather_eval["weather_favourability"] >= 0.55 or neigh["outbreak_triggered"]:
+                decision_state = "healthy_at_risk"
+            else:
+                decision_state = "healthy"
+        else:
+            decision_state = "likely"
+        reasons = []
+    elif top1_prob >= possible_conf and margin >= possible_margin and not top1["is_healthy"]:
+        decision_state = "possible"
+        reasons = [f"Moderate visual confidence ({int(top1_prob*100)}%) — verify symptoms before chemical spraying."]
+    else:
+        decision_state = "uncertain"
+        reasons = [f"Low confidence ({int(top1_prob*100)}%) or close top-2 match (margin {margin:.2f})."]
+
+    if top1 and not cv_res.get("out_of_scope"):
+        reasons.append(f"Visual leaf evidence: {top1['class_id']} ({int(top1_prob*100)}%)")
+    for r in (weather_eval.get("reason"), ss.get("stage_reason"), ss.get("season_reason"), neigh.get("reason")):
+        if r:
+            reasons.append(r)
+
+    # Escalation triggers (Section 5.2 rule 6)
+    is_quarantine = bool(threat_rec and threat_rec.get("is_quarantine_or_notifiable"))
+    sev_bucket = cv_res["severity"].get("bucket", "unknown")
+    conflicting_top2 = (not top1 or margin < possible_margin) and not (top1 and top1["is_healthy"])
+    should_escalate = bool(
+        ask_expert
+        or decision_state == "uncertain"
+        or is_quarantine
+        or sev_bucket in ("high", "severe")
+        or conflicting_top2
+    )
+    esc_reason = None
+    if is_quarantine:
+        esc_reason = f"Quarantine/notifiable threat flagged ({threat_rec['name_en']})."
+    elif ask_expert:
+        esc_reason = "Farmer requested agricultural expert review."
+    elif sev_bucket in ("high", "severe"):
+        esc_reason = f"Estimated lesion severity is {sev_bucket} ({cv_res['severity'].get('lesion_pct')}%)."
+    elif decision_state == "uncertain":
+        esc_reason = "Model uncertainty or unclear image — escalated for human confirmation."
+
+    # Interventions & chemical gating: NO chemical dose until 'likely' (confirmed visual)
+    allow_chem = decision_state == "likely"
+    interventions: list[dict[str, Any]] = []
+    if top_threat_id and decision_state in ("likely", "possible"):
+        raw_ivs = kb.get_verified_interventions(top_threat_id, crop_id=inferred_crop, allow_chemical=allow_chem)
+        for iv in raw_ivs[:4]:
+            iv_copy = dict(iv)
+            iv_copy["localized_summary"] = gemini.simplify_recommendation(iv_copy, language)
+            interventions.append(iv_copy)
+    elif decision_state == "healthy_at_risk" and inferred_crop:
+        # Preventive cultural monitoring from top crop threat
+        crop_threats = kb.get_crop_threats(inferred_crop)
+        if crop_threats:
+            preventive_tid = crop_threats[0]["threat_id"]
+            raw_ivs = kb.get_verified_interventions(preventive_tid, crop_id=inferred_crop, allow_chemical=False)
+            for iv in raw_ivs[:2]:
+                iv_copy = dict(iv)
+                iv_copy["localized_summary"] = gemini.simplify_recommendation(iv_copy, language)
+                interventions.append(iv_copy)
+
+    # Optional Gemini second opinion when uncertain/possible
+    second_op = None
+    if decision_state in ("uncertain", "possible"):
+        second_op = gemini.second_opinion_on_image(image_path, inferred_crop, stage, symptom_answers)
+
+    return {
+        "tier": tier,
+        "decision_state": decision_state,
+        "quality": quality,
+        "predictions": preds,
+        "severity": cv_res["severity"],
+        "top_threat": threat_rec,
+        "risk": {
+            "image_evidence": round(top1_prob, 4),
+            "weather_favourability": weather_eval["weather_favourability"],
+            "stage_susceptibility": ss["stage_susceptibility"],
+            "season_fit": ss["season_fit"],
+            "neighbour_signal": neigh["score"],
+            "combined_risk_score": combined_risk,
+            "reasons": reasons,
+            "weather": weather_eval,
+            "neighbour": neigh,
+        },
+        "interventions": interventions,
+        "should_escalate": should_escalate,
+        "escalation_reason": esc_reason,
+        "gemini_second_opinion": second_op,
+        "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
+    }

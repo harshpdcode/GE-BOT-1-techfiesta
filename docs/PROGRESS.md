@@ -27,3 +27,11 @@
   - Honest lab-vs-field Top-1 gap: `9.2%`. Own-field phone set: `pending_team_collection` (`scripts/collect_field_data.md`).
   - Severity lesion-area estimator (`ml/severity.py`): `86.1%` agreement on 36 held-out leaf images.
 - **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **10 passed** (Phase 0 + Phase 1).
+
+## Phase 2 — FastAPI Backend, Explainable Fusion & Gemini Guardrails (2026-12-16)
+- **Status:** Complete
+- **Database & Models (`apps/api/database.py`, `apps/api/models.py`):** SQLAlchemy schema for `users`, `fields`, `scans`, `alerts`, `escalations`, `weather_cache`, knowledge tables (`kb_crops`, `kb_regions`, `kb_threats`, `kb_interventions`), and `audit_log` (SQLite locally, `DATABASE_URL` configurable for PostgreSQL).
+- **Explainable Pipeline (`apps/api/services/decision_engine.py`):** Combines `image_evidence`, `weather_favourability` (Open-Meteo 7d observed + 5d forecast with 1h DB cache, **INDO-BLIGHTCAST** P-days/night-RH model, published TNAU rules, and generic fallback), `stage_susceptibility`, `season_fit`, and haversine `neighbour_signal` into `retake_required`, `likely`, `possible` (no chemical doses), `uncertain`, `healthy`, `healthy_at_risk`, and `advisory_only` states, plus automatic escalation triggers.
+- **Gemini Guardrails (`apps/api/services/gemini_service.py`):** Server-side `google-genai` boot model-list verification (`GEMINI_MODEL` -> `GEMINI_FALLBACK_MODEL`), structured JSON second opinion labelled *"AI second opinion, not verified"*, mandatory numeric consistency check discarding hallucinated numbers in simplified text, grounded Ask Khet-Mitra retrieval chat citing verified URLs, and clean offline/template fallbacks.
+- **Safety & Privacy (`apps/api/services/knowledge_service.py`, `apps/api/utils/`):** Strictly blocks `status != 'verified'` interventions, strips EXIF location metadata on upload unless farmer consents, enforces `farmer|expert|admin` roles and rate limiting.
+- **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **16 passed** (`test_knowledge.py`, `test_ml.py`, `test_api.py`).
