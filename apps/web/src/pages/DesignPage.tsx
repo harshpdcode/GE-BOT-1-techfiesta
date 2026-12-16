@@ -1,11 +1,31 @@
-import { ActionCard, Button, Card, Gauge, SourceChip, StatusPill } from "../components/ui/Primitives";
+import { ActionCard, Button, Card, Gauge, MetricTile, SourceChip, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 import { CameraGuide } from "../components/ui/CameraGuide";
+import { ShieldAlert, Sprout } from "lucide-react";
 
 export function DesignPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <h1 className="text-3xl font-bold text-ink">GE-BOT-1 Design System (/design)</h1>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <MetricTile
+          accent="green"
+          label="SCANS VERIFIED"
+          value="40 Plots"
+          leftSub="Healthy Zone"
+          rightSub="Pune & Gujarat"
+          icon={<Sprout className="w-5 h-5" />}
+        />
+        <MetricTile
+          accent="red"
+          label="OUTBREAK RISK"
+          value="Danger Zone"
+          leftSub="Narayangaon Cluster"
+          rightSub="Active Monitor"
+          icon={<ShieldAlert className="w-5 h-5" />}
+        />
+      </div>
 
       <Card className="space-y-3">
         <h2 className="font-bold text-ink">Color Tokens &amp; Buttons (min 48px touch target)</h2>

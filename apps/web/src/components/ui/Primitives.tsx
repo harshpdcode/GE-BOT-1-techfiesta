@@ -30,8 +30,52 @@ export function Button({
 
 export function Card({ className = "", children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={`bg-surface border border-borderline rounded-[18px] shadow-[0_2px_10px_rgba(31,42,36,0.04)] p-4 sm:p-5 ${className}`}>
+    <div className={`bg-surface border border-borderline rounded-[16px] shadow-[0_2px_12px_rgba(31,42,36,0.05)] p-4 sm:p-5 ${className}`}>
       {children}
+    </div>
+  );
+}
+
+export function MetricTile({
+  label,
+  value,
+  leftSub,
+  rightSub,
+  accent = "green",
+  icon,
+}: {
+  label: string;
+  value: string | number;
+  leftSub?: string;
+  rightSub?: string;
+  accent?: "green" | "amber" | "red" | "blue";
+  icon?: React.ReactNode;
+}) {
+  const topBar: Record<string, string> = {
+    green: "border-t-[3px] border-t-accent",
+    amber: "border-t-[3px] border-t-status-amber",
+    red: "border-t-[3px] border-t-status-red",
+    blue: "border-t-[3px] border-t-status-blue",
+  };
+  const iconBg: Record<string, string> = {
+    green: "bg-accent-soft text-accent-deep",
+    amber: "bg-amber-50 text-status-amber",
+    red: "bg-red-50 text-status-red",
+    blue: "bg-blue-50 text-status-blue",
+  };
+  return (
+    <div className={`bg-surface border border-borderline ${topBar[accent]} rounded-[16px] shadow-[0_2px_10px_rgba(31,42,36,0.04)] p-4 flex flex-col justify-between gap-3`}>
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted">{label}</span>
+        {icon && <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${iconBg[accent]}`}>{icon}</span>}
+      </div>
+      <div className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{value}</div>
+      {(leftSub || rightSub) && (
+        <div className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-borderline/60">
+          <span className="font-semibold text-accent-deep truncate">{leftSub}</span>
+          <span className="text-muted font-medium shrink-0">{rightSub}</span>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Camera, CloudRain, MessageCircle, RefreshCw, Stethoscope } from "lucide-react";
+import { ArrowRight, BarChart3, Camera, CloudRain, MessageCircle, RefreshCw, ShieldCheck, Sprout, Stethoscope } from "lucide-react";
 import { motion } from "framer-motion";
 import { api, EscalationItem } from "../lib/api";
 import { listQueuedScans, syncQueuedScans } from "../lib/offlineQueue";
 import { speakText } from "../lib/voice";
 import { useAppPrefs } from "../AppContext";
-import { Button, Card, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, MetricTile, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 
 export function HomePage() {
@@ -17,12 +17,16 @@ export function HomePage() {
   const [queueCount, setQueueCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [resolvedReplies, setResolvedReplies] = useState<EscalationItem[]>([]);
+  const [health, setHealth] = useState<any>(null);
+  const [metrics, setMetrics] = useState<any>(null);
 
   useEffect(() => {
     listQueuedScans().then((items) => setQueueCount(items.length)).catch(() => {});
     api.escalations(includeSimulated)
       .then((res) => setResolvedReplies(res.escalations.filter((e) => e.status === "resolved" && e.expert_reply).slice(0, 3)))
       .catch(() => {});
+    api.health().then(setHealth).catch(() => {});
+    api.metrics().then(setMetrics).catch(() => {});
   }, [includeSimulated]);
 
   const handleSync = async () => {
@@ -53,6 +57,10 @@ export function HomePage() {
     );
   }
 
+  const fieldAccPct = metrics?.field_test?.accepted_accuracy_at_threshold
+    ? `${(metrics.field_test.accepted_accuracy_at_threshold * 100).toFixed(1)}%`
+    : "—";
+
   return (
     <div className="space-y-6">
       {queueCount > 0 && (
@@ -67,25 +75,50 @@ export function HomePage() {
         </Card>
       )}
 
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-      >
-        <Card className="p-6 sm:p-8 bg-surface space-y-5">
-          <div className="max-w-2xl space-y-2">
+      {/* Executive Status Strip (matching reference 3-card overview) */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <MetricTile
+          accent="blue"
+          label="KNOWLEDGE VERIFIED"
+          value={`${health?.knowledge?.verified_interventions ?? 116} Steps`}
+          leftSub={`${health?.knowledge?.crops ?? 15} Regional Crops`}
+          rightSub="CIB&RC / TNAU"
+          icon={<ShieldCheck className="w-5 h-5" />}
+        />
+        <MetricTile
+          accent="green"
+          label="AI FIELD MODEL (ACCEPTED)"
+          value={fieldAccPct}
+          leftSub={health?.model?.loaded ? "ONNX CPU Active" : "Fallback"}
+          rightSub="30 Classes"
+          icon={<Sprout className="w-5 h-5" />}
+        />
+        <MetricTile
+          accent="amber"
+          label="WEATHER EARLY WARNING"
+          value="Open-Meteo"
+          leftSub="Indo-Blightcast + 7 rules"
+          rightSub="1h Cache"
+          icon={<CloudRain className="w-5 h-5" />}
+        />
+      </div>
+
+      {/* Primary Farmer Scan Hero */}
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+        <Card className="p-6 sm:p-7 bg-surface space-y-5">
+          <div className="max-w-2xl space-y-1.5">
             <h1 className="text-2xl sm:text-3xl font-bold text-ink leading-tight">{t("home.hero_title")}</h1>
             <p className="text-muted leading-relaxed">{t("home.hero_sub")}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link to="/scan" className="w-full sm:w-auto">
-              <Button className="w-full text-lg px-7">
-                <Camera className="w-6 h-6" /> {t("home.start_scan")}
+              <Button className="w-full text-base px-7">
+                <Camera className="w-5 h-5" /> {t("home.start_scan")}
               </Button>
             </Link>
-            <Link to="/fields" className="w-full sm:w-auto">
+            <Link to="/dashboard" className="w-full sm:w-auto">
               <Button variant="secondary" className="w-full">
-                <CloudRain className="w-5 h-5 text-accent" /> {t("home.check_weather")}
+                <BarChart3 className="w-5 h-5 text-[#1565D8]" /> Satellite &amp; Risk Dashboard
               </Button>
             </Link>
             <Link to="/ask" className="w-full sm:w-auto">
@@ -104,7 +137,7 @@ export function HomePage() {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {resolvedReplies.map((rep) => (
-              <Card key={rep.id} className="space-y-2">
+              <Card key={rep.id} className="space-y-2 border-t-[3px] border-t-accent">
                 <div className="flex items-center justify-between gap-2">
                   <StatusPill tone="healthy" label={rep.confirmed_threat_id || "Expert Reply"} />
                   {rep.simulated && (
@@ -116,7 +149,7 @@ export function HomePage() {
                   <Button variant="secondary" onClick={() => speakText(rep.expert_reply || "", rep.reply_language || lang)}>
                     {t("result.listen")}
                   </Button>
-                  <Link to={`/result/${rep.scan_id}`} className="text-sm font-semibold text-accent underline min-h-0">
+                  <Link to={`/result/${rep.scan_id}`} className="text-sm font-semibold text-[#1565D8] underline min-h-0">
                     Open scan
                   </Link>
                 </div>
