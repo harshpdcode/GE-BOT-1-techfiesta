@@ -82,7 +82,7 @@ export function ResultPage() {
   };
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
-    `KhetRaksha Case ${scan.id}: ${stateTitle} (${diseaseTitle}). Crop: ${scan.crop_local_name || scan.crop_id || "unknown"}.`
+    `GE-BOT-1 Case ${scan.id}: ${stateTitle} (${diseaseTitle}). Crop: ${scan.crop_local_name || scan.crop_id || "unknown"}.`
   )}`;
 
   const uncertainMode = scan.decision_state === "uncertain" || scan.decision_state === "retake_required" || scan.decision_state === "advisory_only";

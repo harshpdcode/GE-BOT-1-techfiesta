@@ -1,6 +1,6 @@
-# KhetRaksha — AI-Based Crop Disease & Pest Early Warning
+# GE-BOT-1 — AI-Based Crop Disease & Pest Early Warning
 
-**KhetRaksha** combines calibrated leaf computer vision, 7-day + 5-day Open-Meteo weather-risk rules (including **INDO-BLIGHTCAST**), crop stage/season context, and nearby outbreak signals into explainable, local-language guidance (Gujarati, Marathi, Hindi, English) backed by verified Indian agricultural sources — with automatic escalation to KVK/SAU experts whenever the model is uncertain.
+**GE-BOT-1** combines calibrated leaf computer vision, 7-day + 5-day Open-Meteo weather-risk rules (including **INDO-BLIGHTCAST**), crop stage/season context, and nearby outbreak signals into explainable, local-language guidance (Gujarati, Marathi, Hindi, English) backed by verified Indian agricultural sources — with automatic escalation to KVK/SAU experts whenever the model is uncertain.
 
 > **Honesty & Safety Commitments:** Zero invented facts (`status=UNVERIFIED` rows never reach farmers) • All metrics read live from [`ml/reports/metrics.json`](ml/reports/metrics.json) • Numeric-checked Gemini simplifier • Simulated Pune/Gujarat fields clearly tagged `SIMULATED DEMO DATA`.
 
@@ -32,7 +32,7 @@ Open `http://127.0.0.1:8000` (or `/design`, `/expert`, `/dashboard`, `/evidence`
 ## Repository Layout
 
 - `knowledge/` — Verified crop/region/season/threat/intervention CSVs, `weather_rules.json` (Indo-Blightcast + TNAU rules + generic fallback), `helplines.json` (KCC `1800-180-1551`), and `verification_report.md`.
-- `ml/` — Dataset registry (`DATASETS.md`), split deduplication (`prepare_splits.py`), two-stage MobileNetV3-Large trainer + temperature calibration + ONNX export (`train.py`), lesion severity estimator (`severity.py`), evaluation (`eval.py` -> `reports/metrics.json`, `reports/report.md`), and Colab GPU notebook (`notebooks/train_khetraksha.ipynb`).
+- `ml/` — Dataset registry (`DATASETS.md`), split deduplication (`prepare_splits.py`), two-stage MobileNetV3-Large trainer + temperature calibration + ONNX export (`train.py`), lesion severity estimator (`severity.py`), evaluation (`eval.py` -> `reports/metrics.json`, `reports/report.md`), and Colab GPU notebook (`notebooks/train_ge_bot_1.ipynb`).
 - `apps/api/` — FastAPI backend, SQLite/PostgreSQL models, explainable decision fusion engine, Open-Meteo 1h weather cache, Gemini guardrails, EXIF stripper, and RBAC routes.
 - `apps/web/` — Offline-first React + TypeScript + Tailwind + Framer Motion + Leaflet + Recharts + IndexedDB PWA.
 - `scripts/` — Knowledge verifier (`verify_knowledge.py`), demo seeder (`seed_demo.py`), own-field collection guide (`collect_field_data.md`).

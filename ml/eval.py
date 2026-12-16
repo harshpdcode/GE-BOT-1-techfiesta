@@ -458,7 +458,7 @@ def main() -> int:
 
     # Build report.md
     md = [
-        "# KhetRaksha Phase 1 Model Evaluation Report",
+        "# GE-BOT-1 Phase 1 Model Evaluation Report",
         "",
         f"- **Generated:** {metrics['generated_at']}",
         f"- **Architecture:** `{metrics['model_arch']}` ({metrics['num_classes']} classes across {len(metrics['trained_crops'])} trained crops + `not_a_leaf_or_unclear`)",

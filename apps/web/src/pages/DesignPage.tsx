@@ -5,7 +5,7 @@ import { CameraGuide } from "../components/ui/CameraGuide";
 export function DesignPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <h1 className="text-3xl font-bold text-ink">KhetRaksha Design System (/design)</h1>
+      <h1 className="text-3xl font-bold text-ink">GE-BOT-1 Design System (/design)</h1>
 
       <Card className="space-y-3">
         <h2 className="font-bold text-ink">Color Tokens &amp; Buttons (min 48px touch target)</h2>

@@ -1,4 +1,4 @@
-"""KhetRaksha FastAPI application: endpoints, lifecycle initialization, and audit logging."""
+"""GE-BOT-1 FastAPI application: endpoints, lifecycle initialization, and audit logging."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(
-    title="KhetRaksha API",
+    title="GE-BOT-1 API",
     description="AI-Based Crop Disease and Pest Early Warning Backend",
     version="1.0.0",
     lifespan=lifespan,
@@ -239,7 +239,7 @@ def get_evidence_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
             "Field accuracy (plant photos in natural backgrounds) is measurably lower than lab accuracy — always review the reported gap in metrics.",
             "Indo-Blightcast was validated primarily in the Indo-Gangetic plains and is labelled indicative in Maharashtra and Gujarat.",
             "Other crop weather rules are qualitative published criteria or generic leaf-wetness proxies (not locally ROC-calibrated).",
-            "KhetRaksha is a decision-support prototype and does NOT replace a qualified KVK/SAU agricultural officer.",
+            "GE-BOT-1 is a decision-support prototype and does NOT replace a qualified KVK/SAU agricultural officer.",
         ],
         "intended_users": [
             "Smallholder farmers in Maharashtra and Gujarat using mobile devices in Gujarati, Marathi, Hindi, or English.",

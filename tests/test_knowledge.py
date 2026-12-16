@@ -1,4 +1,4 @@
-"""Phase 0 tests validating KhetRaksha knowledge base integrity and rules."""
+"""Phase 0 tests validating GE-BOT-1 knowledge base integrity and rules."""
 
 import csv
 import json

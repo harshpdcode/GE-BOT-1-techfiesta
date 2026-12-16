@@ -1,4 +1,4 @@
-# KhetRaksha Security & Privacy Practices
+# GE-BOT-1 Security & Privacy Practices
 
 1. **Server-Side Secrets Only:**
    - `GEMINI_API_KEY` is read strictly server-side from `.env` (`.env` is `.gitignore`d; only `.env.example` is committed). No API credentials are ever bundled into `apps/web/`.
@@ -13,4 +13,4 @@
 6. **Role-Based Access Control (RBAC) & Audit Trail:**
    - `PATCH /api/escalations/{id}` rejects `farmer` tokens with HTTP `403`, allowing only `expert` and `admin` roles, and logs mutations in `audit_log`.
 7. **Data Deletion:**
-   - Because all local state is stored in `khetraksha.db` and `apps/api/uploads/`, deleting a scan record and its associated file removes user imagery cleanly.
+   - Because all local state is stored in `ge-bot-1.db` and `apps/api/uploads/`, deleting a scan record and its associated file removes user imagery cleanly.

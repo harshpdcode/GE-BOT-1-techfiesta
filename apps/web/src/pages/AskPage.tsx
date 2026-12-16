@@ -56,7 +56,7 @@ export function AskPage() {
       <div className="space-y-1">
         <h1 className="text-2xl font-bold text-ink">{t("home.ask_helper")}</h1>
         <p className="text-sm text-muted">
-          Answers come strictly from KhetRaksha&apos;s verified knowledge base (ICAR / SAU / CIB&amp;RC). No invented doses.
+          Answers come strictly from GE-BOT-1&apos;s verified knowledge base (ICAR / SAU / CIB&amp;RC). No invented doses.
         </p>
       </div>
 

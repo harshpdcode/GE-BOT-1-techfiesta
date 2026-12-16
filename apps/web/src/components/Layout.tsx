@@ -59,7 +59,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <span className="w-9 h-9 rounded-xl bg-accent text-white flex items-center justify-center shrink-0">
               <Sprout className="w-5 h-5" />
             </span>
-            <span>KhetRaksha</span>
+            <span>GE-BOT-1</span>
           </Link>
 
           <nav className="hidden lg:flex items-center gap-1">

@@ -87,7 +87,7 @@ export function DashboardPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "khetraksha_alerts.csv";
+    a.download = "ge_bot_1_alerts.csv";
     a.click();
     URL.revokeObjectURL(url);
   };

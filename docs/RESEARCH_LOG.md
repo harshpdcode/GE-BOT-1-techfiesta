@@ -1,4 +1,4 @@
-# Phase 0 Research Log — KhetRaksha
+# Phase 0 Research Log — GE-BOT-1
 
 **Date:** 2026-12-16  
 **Scope:** Region-to-crop-to-threat matrix, verified IPM/CIB&RC interventions, and weather-risk forecasting rules for Maharashtra (Pune & surroundings) and Gujarat.

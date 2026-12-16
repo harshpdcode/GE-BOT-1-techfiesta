@@ -17,9 +17,9 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "KhetRaksha"
+    app_name: str = "GE-BOT-1"
     app_env: str = "development"
-    database_url: str = f"sqlite:///{(ROOT_DIR / 'khetraksha.db').as_posix()}"
+    database_url: str = f"sqlite:///{(ROOT_DIR / 'ge-bot-1.db').as_posix()}"
 
     # Gemini (server-side only)
     gemini_api_key: str = ""

@@ -1,4 +1,4 @@
-# Unified KhetRaksha Disease & Pest Taxonomy (Phase 1)
+# Unified GE-BOT-1 Disease & Pest Taxonomy (Phase 1)
 # Format: crop__condition, plus not_a_leaf_or_unclear for out-of-scope / poor-frame rejection.
 
 version: "1.0.0"

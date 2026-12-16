@@ -14,7 +14,7 @@ export interface QueuedScan {
   exifConsent: boolean;
 }
 
-const DB_NAME = "khetraksha-offline";
+const DB_NAME = "ge-bot-1-offline";
 const STORE_NAME = "scan_queue";
 
 async function getDb() {

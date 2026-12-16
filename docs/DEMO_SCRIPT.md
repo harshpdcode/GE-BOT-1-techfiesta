@@ -1,11 +1,11 @@
-# KhetRaksha 5-Minute Live Demo Script
+# GE-BOT-1 5-Minute Live Demo Script
 
 **Pre-demo Setup:** Ensure `python scripts/seed_demo.py` has been run so 40 simulated Maharashtra/Gujarat demo fields, alerts, and 4 sample escalations are present (clearly tagged **SIMULATED DEMO DATA**). Start the FastAPI server (`uvicorn apps.api.main:app --port 8000`).
 
 ---
 
 ## Scene 1 (0:00–1:00): Farmer Leaf Scan in Gujarati + Voice Output
-1. Open KhetRaksha (`http://127.0.0.1:8000`) and select **ગુજરાતી (Gujarati)** on the first screen.
+1. Open GE-BOT-1 (`http://127.0.0.1:8000`) and select **ગુજરાતી (Gujarati)** on the first screen.
 2. Tap **પાંદડાનો ફોટો લો (Take Leaf Photo)** -> select **Tomato** (`ટામેટાં`) -> stage **Flowering** -> upload a leaf showing concentric brown lesions.
 3. Point out the scan animation, **Severity Gauge** (`estimate from this photo`), **"સાંભળો (Listen)"** voice readout button, and **3 numbered IPM action cards** (cultural -> biological -> CIB&RC Tier A chemical with exact `dose`, `waiting_period_days`, PPE safety, and clickable `Open Source` URL).
 4. Toggle **Very Simple View** to show the ultra-low-literacy single-action screen.

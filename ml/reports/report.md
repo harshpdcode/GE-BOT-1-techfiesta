@@ -1,4 +1,4 @@
-# KhetRaksha Phase 1 Model Evaluation Report
+# GE-BOT-1 Phase 1 Model Evaluation Report
 
 - **Generated:** 2026-12-16T13:09:08.617742+00:00
 - **Architecture:** `mobilenetv3_large_100` (30 classes across 8 trained crops + `not_a_leaf_or_unclear`)

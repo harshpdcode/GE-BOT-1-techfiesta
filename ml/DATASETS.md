@@ -1,4 +1,4 @@
-# KhetRaksha ML Dataset Registry & Licence Audit
+# GE-BOT-1 ML Dataset Registry & Licence Audit
 
 > **Policy:** Government/ICAR/SAU sources govern the **agronomy knowledge base** (`knowledge/`), whereas open-access academic datasets govern **computer vision training**. Every dataset licence was checked before inclusion; any dataset with unclear or non-commercial-only terms was excluded or documented separately.
 
@@ -12,5 +12,5 @@
 | **Sugarcane Disease Dataset** | https://data.mendeley.com/datasets/7fbnxcbnhp/2 (DOI `10.17632/7fbnxcbnhp.2`) | `CC BY 4.0` | Sugarcane: BrownRust, YellowLeaf, Healthy Leaves (1,488 images mapped; 3 classes) | Real-field sugarcane leaves | Stratified Train / Val / **Field Test** (pHash deduplicated) | Included |
 | **Real-Farm Pomegranate Crop Dataset** | https://data.mendeley.com/datasets/p2b5w6v7xt/1 (DOI `10.17632/p2b5w6v7xt.1`) | `CC BY 4.0` | Pomegranate (inspected: only 4–16 images/class in root folders) | Real-farm pomegranate | **Excluded from local trained tier** (too few images per class); included in Colab expansion guide | Excluded (sample too small) |
 | **IP102 Insect Pest Benchmark** | https://github.com/xpwu95/IP102 | Academic / Non-commercial only (`"free for academic usage"`) | 102 pest species | Web/field insect photos | **Excluded** due to academic-only licence restriction | Excluded (licence) |
-| **SLIF-Brinjal & Wheat Disease** | `10.17632/6yg6vktrc2.1`, `10.17632/5gc7hwydwg.1` | `CC BY 4.0` | Brinjal (2.5 GB), Wheat (3.8 GB) | Real-field leaves | Deferred to Colab/Kaggle GPU notebook (`ml/notebooks/train_khetraksha.ipynb`); crops remain Advisory Tier in local CPU checkpoint | Deferred to GPU Colab |
+| **SLIF-Brinjal & Wheat Disease** | `10.17632/6yg6vktrc2.1`, `10.17632/5gc7hwydwg.1` | `CC BY 4.0` | Brinjal (2.5 GB), Wheat (3.8 GB) | Real-field leaves | Deferred to Colab/Kaggle GPU notebook (`ml/notebooks/train_ge_bot_1.ipynb`); crops remain Advisory Tier in local CPU checkpoint | Deferred to GPU Colab |
 | **Own Field Phone Set (`ml/data/own_field/`)** | Team collection protocol (`scripts/collect_field_data.md`) | Team / farmer consent | Target 200–300+ Maharashtra/Gujarat phone photos | Real-farm phone photos | **Test-only (never trained on)** — currently `pending_team_collection` (0 images) | Test-only (pending) |

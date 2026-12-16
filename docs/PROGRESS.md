@@ -1,4 +1,4 @@
-# KhetRaksha Build Progress
+# GE-BOT-1 Build Progress
 
 ## Phase 0 — Research and Verified Knowledge Base (2026-12-16)
 - **Status:** Complete (awaiting CHECKPOINT 0 approval)
@@ -15,7 +15,7 @@
 ## Phase 1 — Datasets, Real Training & Honest Evaluation (2026-12-16)
 - **Status:** Complete (Checkpoint 1 artifacts generated; continuing to Phases 2 & 3 per user approval)
 - **Scope & Datasets (`ml/DATASETS.md`, `ml/taxonomy.yaml`):**
-  - **Trained Tier (8 crops, 30 classes incl. `not_a_leaf_or_unclear`):** `tomato`, `potato`, `grape`, `maize`, `chilli`, `cotton`, `groundnut`, `sugarcane` across PlantVillage (CC0 mirror), PlantDoc (CC BY 4.0), Cotton Original & CoSEV (CC BY 4.0), Project-AgML Groundnut (CC BY 4.0), and Mendeley Sugarcane (CC BY 4.0). `brinjal`, `wheat`, `pomegranate`, and `soybean` were moved to Advisory Tier locally (`pomegranate_farm` too small; heavy multi-GB zips deferred to `ml/notebooks/train_khetraksha.ipynb`).
+  - **Trained Tier (8 crops, 30 classes incl. `not_a_leaf_or_unclear`):** `tomato`, `potato`, `grape`, `maize`, `chilli`, `cotton`, `groundnut`, `sugarcane` across PlantVillage (CC0 mirror), PlantDoc (CC BY 4.0), Cotton Original & CoSEV (CC BY 4.0), Project-AgML Groundnut (CC BY 4.0), and Mendeley Sugarcane (CC BY 4.0). `brinjal`, `wheat`, `pomegranate`, and `soybean` were moved to Advisory Tier locally (`pomegranate_farm` too small; heavy multi-GB zips deferred to `ml/notebooks/train_ge_bot_1.ipynb`).
   - **Deduplication & Splits (`ml/prepare_splits.py`):** Kept 9,984 unique images (dropped 305 pHash duplicates) + 235 out-of-scope negatives (`train`: 7,033, `val`: 1,514, `lab_test`: 746, `field_test`: 926 with PlantDoc `test/` 100% held out). Zero pHash overlap across split boundaries.
 - **Model, Calibration & Export (`ml/train.py`, `ml/severity.py`):**
   - Two-stage CPU training of `mobilenetv3_large_100` (2 head epochs + 4 fine-tune epochs, class-balanced sampling, lab background-replacement field augmentation, `best_val_acc=0.8639`).

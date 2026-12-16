@@ -12,7 +12,7 @@ from typing import Any
 from apps.api.config import get_settings
 from apps.api.services.knowledge_service import get_knowledge_store
 
-logger = logging.getLogger("khetraksha.gemini")
+logger = logging.getLogger("ge_bot_1.gemini")
 
 _DEVA_TRANS = str.maketrans("०१२३४५६७८९", "0123456789")
 _GUJ_TRANS = str.maketrans("૦૧૨૩૪૫૬૭૮૯", "0123456789")
@@ -282,10 +282,10 @@ class GeminiService:
 
         if not hits:
             no_data = {
-                "en": "I do not have verified information in KhetRaksha's knowledge base for this question. Please escalate a photo to an expert or call the Kisan Call Centre at 1800-180-1551.",
-                "hi": "खेत-रक्षा ज्ञान आधार में इस प्रश्न की सत्यापित जानकारी उपलब्ध नहीं है। कृपया विशेषज्ञ से पूछें या किसान कॉल सेंटर 1800-180-1551 पर कॉल करें।",
-                "mr": "खेत-रक्षा माहितीकोशात या प्रश्नाची प्रमाणित माहिती उपलब्ध नाही. कृपया तज्ज्ञांचा सल्ला घ्या किंवा किसान कॉल सेंटर 1800-180-1551 वर संपर्क साधा.",
-                "gu": "ખેત-રક્ષા જ્ઞાનકોશમાં આ પ્રશ્નની ચકાસાયેલ માહિતી ઉપલબ્ધ નથી. કૃપા કરીને નિષ્ણાતની સલાહ લો અથવા કિસાન કોલ સેન્ટર 1800-180-1551 પર કૉલ કરો.",
+                "en": "I do not have verified information in GE-BOT-1's knowledge base for this question. Please escalate a photo to an expert or call the Kisan Call Centre at 1800-180-1551.",
+                "hi": "GE-BOT-1 ज्ञान आधार में इस प्रश्न की सत्यापित जानकारी उपलब्ध नहीं है। कृपया विशेषज्ञ से पूछें या किसान कॉल सेंटर 1800-180-1551 पर कॉल करें।",
+                "mr": "GE-BOT-1 माहितीकोशात या प्रश्नाची प्रमाणित माहिती उपलब्ध नाही. कृपया तज्ज्ञांचा सल्ला घ्या किंवा किसान कॉल सेंटर 1800-180-1551 वर संपर्क साधा.",
+                "gu": "GE-BOT-1 જ્ઞાનકોશમાં આ પ્રશ્નની ચકાસાયેલ માહિતી ઉપલબ્ધ નથી. કૃપા કરીને નિષ્ણાતની સલાહ લો અથવા કિસાન કોલ સેન્ટર 1800-180-1551 પર કૉલ કરો.",
             }.get(language, "No verified knowledge base entry found; please escalate to a KVK expert.")
             return {
                 "answer": no_data,

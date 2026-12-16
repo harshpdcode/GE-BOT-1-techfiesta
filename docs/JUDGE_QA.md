@@ -1,4 +1,4 @@
-# KhetRaksha Judge Q&A Preparation
+# GE-BOT-1 Judge Q&A Preparation
 
 ### 1. Why do lab-trained crop disease models fail in real fields, and what did you do?
 - **Problem:** PlantVillage photos are shot on plain grey/black studio backgrounds, causing CNNs to overfit to studio lighting and drop sharply on outdoor leaves.
@@ -20,9 +20,9 @@
 ### 5. How do you protect smallholder farmer privacy and consent?
 - EXIF GPS metadata and camera info are stripped automatically on upload via Pillow re-encoding unless `exif_consent=true` is explicitly toggled. No sensitive personal IDs are collected, and Gemini keys live strictly server-side in `.env`. Expert-confirmed labels feed `ml/feedback/confirmed_labels.csv` only with farmer consent.
 
-### 6. How does KhetRaksha scale to new crops, languages, and states?
+### 6. How does GE-BOT-1 scale to new crops, languages, and states?
 - **Zero-code data expansion:** New states/districts add rows to `knowledge/regions.csv` and `crop_region_season.csv`. New languages drop a JSON file in `apps/web/src/locales/` plus `local_name_<lang>` columns in CSVs.
-- **Tiered Honesty:** Newly added crops start immediately in the **Advisory Tier** (weather + symptom triage + expert escalation) until sufficient field images allow graduating them into the ONNX **Trained Tier** (via the included GPU notebook `ml/notebooks/train_khetraksha.ipynb`).
+- **Tiered Honesty:** Newly added crops start immediately in the **Advisory Tier** (weather + symptom triage + expert escalation) until sufficient field images allow graduating them into the ONNX **Trained Tier** (via the included GPU notebook `ml/notebooks/train_ge_bot_1.ipynb`).
 
 ### 7. What is the operating cost for an FPO or KVK?
 - Inference runs on CPU using a `4.45 MB` INT8 or `16.95 MB` FP32 ONNX model (~15.7 ms/image), requiring zero GPU servers in production. Weather uses Open-Meteo (free under 10,000 non-commercial calls/day with 1h caching; commercial deployments require an Open-Meteo licence). SQLite runs standalone, scaling cleanly to PostgreSQL via `DATABASE_URL`.

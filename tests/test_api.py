@@ -42,7 +42,7 @@ def _make_jpeg_bytes(sharp_leaf: bool = True, with_exif: bool = False) -> bytes:
 
 @pytest.fixture()
 def client(tmp_path: Path):
-    db_path = tmp_path / "test_khetraksha.db"
+    db_path = tmp_path / "test_ge-bot-1.db"
     configure_database(f"sqlite:///{db_path.as_posix()}")
     rate_limiter.reset()
     init_app_state()
@@ -380,4 +380,4 @@ def test_seed_demo_simulated_toggle_and_outbreak_alerts(client: TestClient):
     if dist_idx.exists():
         r_spa = client.get("/")
         assert r_spa.status_code == 200
-        assert "KhetRaksha" in r_spa.text
+        assert "GE-BOT-1" in r_spa.text

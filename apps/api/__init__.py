@@ -1,1 +1,1 @@
-"""KhetRaksha FastAPI backend package."""
+"""GE-BOT-1 FastAPI backend package."""

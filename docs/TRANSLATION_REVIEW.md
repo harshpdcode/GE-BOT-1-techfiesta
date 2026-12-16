@@ -1,4 +1,4 @@
-# KhetRaksha Translation & Local Terminology Review Log
+# GE-BOT-1 Translation & Local Terminology Review Log
 
 All static UI strings in `apps/web/src/locales/{en,hi,mr,gu}.json` and crop/disease local names in `knowledge/crops.csv` and `knowledge/threats.csv` were drafted in farmer-friendly vocabulary. Before wide district deployment, native KVK agronomists in Pune (Marathi), Anand/Rajkot (Gujarati), and Hindi belts should sign off on the items flagged below.
 

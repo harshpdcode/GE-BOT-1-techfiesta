@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 KNOWLEDGE_DIR = ROOT / "knowledge"
 REPORT_PATH = KNOWLEDGE_DIR / "verification_report.md"
 
-HEADERS = {"User-Agent": "KhetRaksha-KnowledgeVerifier/1.0"}
+HEADERS = {"User-Agent": "GE-BOT-1-KnowledgeVerifier/1.0"}
 
 CROP_ALIASES: dict[str, list[str]] = {
     "tomato": ["tomato"],

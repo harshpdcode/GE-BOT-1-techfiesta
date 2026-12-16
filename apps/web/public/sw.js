@@ -1,4 +1,4 @@
-const CACHE_NAME = "khetraksha-shell-v1";
+const CACHE_NAME = "ge-bot-1-shell-v1";
 const SHELL_ASSETS = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

@@ -1,4 +1,4 @@
-"""Pydantic request and response schemas for KhetRaksha API."""
+"""Pydantic request and response schemas for GE-BOT-1 API."""
 
 from __future__ import annotations
 

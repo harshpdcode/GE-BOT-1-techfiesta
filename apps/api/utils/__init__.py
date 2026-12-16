@@ -1,1 +1,1 @@
-"""Utility helpers for KhetRaksha API."""
+"""Utility helpers for GE-BOT-1 API."""

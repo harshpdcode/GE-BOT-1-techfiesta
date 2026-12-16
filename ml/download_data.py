@@ -15,7 +15,7 @@ from datasets import load_dataset
 ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "ml" / "data" / "raw"
 TAXONOMY_PATH = ROOT / "ml" / "taxonomy.yaml"
-HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; KhetRaksha-ML/1.0)"}
+HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; GE-BOT-1-ML/1.0)"}
 
 
 def download_file(url: str, dest: Path) -> None:

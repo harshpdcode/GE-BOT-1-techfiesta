@@ -1,4 +1,4 @@
-"""Relational database models for KhetRaksha (users, fields, scans, alerts, escalations, KB, audit)."""
+"""Relational database models for GE-BOT-1 (users, fields, scans, alerts, escalations, KB, audit)."""
 
 from __future__ import annotations
 
