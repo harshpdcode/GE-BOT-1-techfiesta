@@ -1,0 +1,3 @@
+filename,crop_id,taxonomy_label,severity_bucket,district,lighting,label_source,consent_confirmed,notes
+# Example row (remove comment and add real collected photos in ml/data/own_field/images/):
+# field_0001.jpg,tomato,tomato__early_blight,moderate,Pune,sunlight,kvk_expert,true,Concentric rings on lower leaf

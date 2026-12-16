@@ -11,3 +11,19 @@
 - **Verification & Tests:**
   - `python scripts\verify_knowledge.py`: **116 passed, 0 failed, 3 UNVERIFIED** (`knowledge/verification_report.md`).
   - `.venv\Scripts\pytest.exe -v tests/test_knowledge.py`: **6 passed in 0.18s**.
+
+## Phase 1 — Datasets, Real Training & Honest Evaluation (2026-12-16)
+- **Status:** Complete (Checkpoint 1 artifacts generated; continuing to Phases 2 & 3 per user approval)
+- **Scope & Datasets (`ml/DATASETS.md`, `ml/taxonomy.yaml`):**
+  - **Trained Tier (8 crops, 30 classes incl. `not_a_leaf_or_unclear`):** `tomato`, `potato`, `grape`, `maize`, `chilli`, `cotton`, `groundnut`, `sugarcane` across PlantVillage (CC0 mirror), PlantDoc (CC BY 4.0), Cotton Original & CoSEV (CC BY 4.0), Project-AgML Groundnut (CC BY 4.0), and Mendeley Sugarcane (CC BY 4.0). `brinjal`, `wheat`, `pomegranate`, and `soybean` were moved to Advisory Tier locally (`pomegranate_farm` too small; heavy multi-GB zips deferred to `ml/notebooks/train_khetraksha.ipynb`).
+  - **Deduplication & Splits (`ml/prepare_splits.py`):** Kept 9,984 unique images (dropped 305 pHash duplicates) + 235 out-of-scope negatives (`train`: 7,033, `val`: 1,514, `lab_test`: 746, `field_test`: 926 with PlantDoc `test/` 100% held out). Zero pHash overlap across split boundaries.
+- **Model, Calibration & Export (`ml/train.py`, `ml/severity.py`):**
+  - Two-stage CPU training of `mobilenetv3_large_100` (2 head epochs + 4 fine-tune epochs, class-balanced sampling, lab background-replacement field augmentation, `best_val_acc=0.8639`).
+  - Validation temperature scaling (`T=0.906`, validation ECE `0.0331 -> 0.0182`) and threshold selection (`likely_conf=0.80, likely_margin=0.15, possible_conf=0.55, possible_margin=0.08`).
+  - Exported `ml/models/classifier.onnx` (`16.95 MB`, CPU mean `15.73 ms`) and INT8 quantized `ml/models/classifier_int8.onnx` (`4.45 MB`, CPU mean `80.04 ms`).
+- **Evaluation (`ml/eval.py` -> `ml/reports/metrics.json`, `ml/reports/report.md`):**
+  - Lab-style test (`n=746`): Top-1 `87.5%`, Crop-aware Top-1 `88.7%`, Top-3 `97.2%`, Accepted Acc @ Threshold `94.5%` (`29.6%` abstain).
+  - External field test (`n=926`): Top-1 `78.3%`, Crop-aware Top-1 `83.4%`, Top-3 `92.9%`, Accepted Acc @ Threshold `94.7%` (`34.3%` abstain).
+  - Honest lab-vs-field Top-1 gap: `9.2%`. Own-field phone set: `pending_team_collection` (`scripts/collect_field_data.md`).
+  - Severity lesion-area estimator (`ml/severity.py`): `86.1%` agreement on 36 held-out leaf images.
+- **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **10 passed** (Phase 0 + Phase 1).

@@ -19,6 +19,7 @@ apps/api/uploads/
 # ML artifacts / raw downloaded datasets (tracked separately or via scripts)
 ml/data/raw/
 ml/data/processed/
+ml/data/negatives/
 ml/checkpoints/
 *.pt
 *.pth

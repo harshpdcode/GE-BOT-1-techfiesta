@@ -1,0 +1,462 @@
+[
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\plantdoc\\test\\Corn leaf blight\\355_170.jpg",
+    "source_dataset": "plantdoc",
+    "true_label": "maize__northern_leaf_blight",
+    "pred_label": "maize__northern_leaf_blight",
+    "confidence": 0.4986,
+    "correct": true,
+    "top3": [
+      {
+        "label": "maize__northern_leaf_blight",
+        "prob": 0.4986
+      },
+      {
+        "label": "maize__gray_leaf_spot",
+        "prob": 0.498
+      },
+      {
+        "label": "maize__common_rust",
+        "prob": 0.0024
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\groundnut_agml\\LEAF SPOT\\001372.jpg",
+    "source_dataset": "groundnut_agml",
+    "true_label": "groundnut__tikka_leaf_spot",
+    "pred_label": "groundnut__tikka_leaf_spot",
+    "confidence": 0.9992,
+    "correct": true,
+    "top3": [
+      {
+        "label": "groundnut__tikka_leaf_spot",
+        "prob": 0.9992
+      },
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.0003
+      },
+      {
+        "label": "not_a_leaf_or_unclear",
+        "prob": 0.0001
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\plantdoc\\train\\Corn Gray leaf spot\\374_97.jpg",
+    "source_dataset": "plantdoc",
+    "true_label": "maize__gray_leaf_spot",
+    "pred_label": "sugarcane__rust",
+    "confidence": 0.376,
+    "correct": false,
+    "top3": [
+      {
+        "label": "sugarcane__rust",
+        "prob": 0.376
+      },
+      {
+        "label": "maize__common_rust",
+        "prob": 0.2318
+      },
+      {
+        "label": "maize__northern_leaf_blight",
+        "prob": 0.1445
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Diseases\\BrownRust\\image45.JPG",
+    "source_dataset": "sugarcane_mendeley",
+    "true_label": "sugarcane__rust",
+    "pred_label": "sugarcane__rust",
+    "confidence": 0.9996,
+    "correct": true,
+    "top3": [
+      {
+        "label": "sugarcane__rust",
+        "prob": 0.9996
+      },
+      {
+        "label": "sugarcane__healthy",
+        "prob": 0.0001
+      },
+      {
+        "label": "cotton__wilt",
+        "prob": 0.0001
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato Early blight leaf\\2548_668.jpg",
+    "source_dataset": "plantdoc",
+    "true_label": "tomato__early_blight",
+    "pred_label": "potato__early_blight",
+    "confidence": 0.6759,
+    "correct": false,
+    "top3": [
+      {
+        "label": "potato__early_blight",
+        "prob": 0.6759
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.1984
+      },
+      {
+        "label": "tomato__septoria_leaf_spot",
+        "prob": 0.0899
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato leaf bacterial spot\\8167_2256.jpg",
+    "source_dataset": "plantdoc",
+    "true_label": "tomato__bacterial_spot",
+    "pred_label": "potato__late_blight",
+    "confidence": 0.462,
+    "correct": false,
+    "top3": [
+      {
+        "label": "potato__late_blight",
+        "prob": 0.462
+      },
+      {
+        "label": "tomato__septoria_leaf_spot",
+        "prob": 0.2284
+      },
+      {
+        "label": "potato__early_blight",
+        "prob": 0.0963
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\plantdoc\\train\\grape leaf black rot\\2106_560.jpg",
+    "source_dataset": "plantdoc",
+    "true_label": "grape__black_rot",
+    "pred_label": "grape__black_rot",
+    "confidence": 0.997,
+    "correct": true,
+    "top3": [
+      {
+        "label": "grape__black_rot",
+        "prob": 0.997
+      },
+      {
+        "label": "cotton__bacterial_blight",
+        "prob": 0.0007
+      },
+      {
+        "label": "grape__healthy",
+        "prob": 0.0005
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\cotton_cosev\\CoSev\\healthy\\healthy (61).png",
+    "source_dataset": "cotton_cosev",
+    "true_label": "cotton__healthy",
+    "pred_label": "cotton__healthy",
+    "confidence": 0.9598,
+    "correct": true,
+    "top3": [
+      {
+        "label": "cotton__healthy",
+        "prob": 0.9598
+      },
+      {
+        "label": "chilli__healthy",
+        "prob": 0.0096
+      },
+      {
+        "label": "tomato__healthy",
+        "prob": 0.0061
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\cotton_original\\Cotton_Original_Dataset\\Healthy Leaf\\healthy_(86).png",
+    "source_dataset": "cotton_original",
+    "true_label": "cotton__healthy",
+    "pred_label": "cotton__healthy",
+    "confidence": 0.9959,
+    "correct": true,
+    "top3": [
+      {
+        "label": "cotton__healthy",
+        "prob": 0.9959
+      },
+      {
+        "label": "cotton__bacterial_blight",
+        "prob": 0.001
+      },
+      {
+        "label": "chilli__healthy",
+        "prob": 0.0005
+      }
+    ]
+  },
+  {
+    "split": "field_test",
+    "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Healthy Leaves\\image417.JPG",
+    "source_dataset": "sugarcane_mendeley",
+    "true_label": "sugarcane__healthy",
+    "pred_label": "sugarcane__healthy",
+    "confidence": 0.4948,
+    "correct": true,
+    "top3": [
+      {
+        "label": "sugarcane__healthy",
+        "prob": 0.4948
+      },
+      {
+        "label": "sugarcane__rust",
+        "prob": 0.4188
+      },
+      {
+        "label": "tomato__healthy",
+        "prob": 0.0177
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Tomato___Tomato_Yellow_Leaf_Curl_Virus\\037842.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "tomato__yellow_leaf_curl_virus",
+    "pred_label": "tomato__yellow_leaf_curl_virus",
+    "confidence": 0.996,
+    "correct": true,
+    "top3": [
+      {
+        "label": "tomato__yellow_leaf_curl_virus",
+        "prob": 0.996
+      },
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.0017
+      },
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.0006
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Tomato___Bacterial_spot\\029005.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "tomato__bacterial_spot",
+    "pred_label": "tomato__bacterial_spot",
+    "confidence": 0.2944,
+    "correct": true,
+    "top3": [
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.2944
+      },
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.2843
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.2482
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Potato___healthy\\021815.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "potato__healthy",
+    "pred_label": "potato__healthy",
+    "confidence": 0.9743,
+    "correct": true,
+    "top3": [
+      {
+        "label": "potato__healthy",
+        "prob": 0.9743
+      },
+      {
+        "label": "chilli__healthy",
+        "prob": 0.0096
+      },
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.0039
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Grape___Leaf_blight_(Isariopsis_Leaf_Spot)\\010561.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "grape__leaf_blight",
+    "pred_label": "grape__leaf_blight",
+    "confidence": 0.9992,
+    "correct": true,
+    "top3": [
+      {
+        "label": "grape__leaf_blight",
+        "prob": 0.9992
+      },
+      {
+        "label": "potato__early_blight",
+        "prob": 0.0002
+      },
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.0002
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Tomato___Septoria_leaf_spot\\033804.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "tomato__septoria_leaf_spot",
+    "pred_label": "tomato__septoria_leaf_spot",
+    "confidence": 0.9443,
+    "correct": true,
+    "top3": [
+      {
+        "label": "tomato__septoria_leaf_spot",
+        "prob": 0.9443
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.0285
+      },
+      {
+        "label": "tomato__healthy",
+        "prob": 0.0109
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Corn_(maize)___Northern_Leaf_Blight\\006802.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "maize__northern_leaf_blight",
+    "pred_label": "maize__gray_leaf_spot",
+    "confidence": 0.8876,
+    "correct": false,
+    "top3": [
+      {
+        "label": "maize__gray_leaf_spot",
+        "prob": 0.8876
+      },
+      {
+        "label": "grape__esca",
+        "prob": 0.0521
+      },
+      {
+        "label": "maize__northern_leaf_blight",
+        "prob": 0.0213
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Potato___Late_blight\\021015.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "potato__late_blight",
+    "pred_label": "potato__late_blight",
+    "confidence": 0.9227,
+    "correct": true,
+    "top3": [
+      {
+        "label": "potato__late_blight",
+        "prob": 0.9227
+      },
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.0223
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.0195
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Potato___Early_blight\\020196.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "potato__early_blight",
+    "pred_label": "tomato__bacterial_spot",
+    "confidence": 0.3897,
+    "correct": false,
+    "top3": [
+      {
+        "label": "tomato__bacterial_spot",
+        "prob": 0.3897
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.249
+      },
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.1449
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Pepper,_bell___Bacterial_spot\\018251.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "chilli__bacterial_spot",
+    "pred_label": "chilli__bacterial_spot",
+    "confidence": 0.9963,
+    "correct": true,
+    "top3": [
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.9963
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.0012
+      },
+      {
+        "label": "maize__healthy",
+        "prob": 0.0008
+      }
+    ]
+  },
+  {
+    "split": "lab_test",
+    "filepath": "ml\\data\\raw\\plantvillage\\Pepper,_bell___Bacterial_spot\\018142.jpg",
+    "source_dataset": "plantvillage",
+    "true_label": "chilli__bacterial_spot",
+    "pred_label": "chilli__bacterial_spot",
+    "confidence": 0.9977,
+    "correct": true,
+    "top3": [
+      {
+        "label": "chilli__bacterial_spot",
+        "prob": 0.9977
+      },
+      {
+        "label": "tomato__early_blight",
+        "prob": 0.0006
+      },
+      {
+        "label": "potato__early_blight",
+        "prob": 0.0002
+      }
+    ]
+  }
+]

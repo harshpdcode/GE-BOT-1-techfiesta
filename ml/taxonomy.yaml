@@ -1,0 +1,121 @@
+# Unified KhetRaksha Disease & Pest Taxonomy (Phase 1)
+# Format: crop__condition, plus not_a_leaf_or_unclear for out-of-scope / poor-frame rejection.
+
+version: "1.0.0"
+
+classes:
+  - tomato__early_blight
+  - tomato__late_blight
+  - tomato__septoria_leaf_spot
+  - tomato__bacterial_spot
+  - tomato__yellow_leaf_curl_virus
+  - tomato__healthy
+  - potato__early_blight
+  - potato__late_blight
+  - potato__healthy
+  - grape__black_rot
+  - grape__esca
+  - grape__leaf_blight
+  - grape__healthy
+  - maize__northern_leaf_blight
+  - maize__common_rust
+  - maize__gray_leaf_spot
+  - maize__healthy
+  - chilli__bacterial_spot
+  - chilli__healthy
+  - cotton__alternaria_leaf_spot
+  - cotton__bacterial_blight
+  - cotton__wilt
+  - cotton__healthy
+  - groundnut__tikka_leaf_spot
+  - groundnut__rust
+  - groundnut__healthy
+  - sugarcane__rust
+  - sugarcane__yellow_leaf
+  - sugarcane__healthy
+  - not_a_leaf_or_unclear
+
+class_to_threat_id:
+  tomato__early_blight: tomato_early_blight
+  tomato__late_blight: tomato_late_blight
+  tomato__septoria_leaf_spot: tomato_septoria_leaf_spot
+  tomato__bacterial_spot: tomato_bacterial_spot
+  tomato__yellow_leaf_curl_virus: tomato_yellow_leaf_curl
+  potato__early_blight: potato_early_blight
+  potato__late_blight: potato_late_blight
+  grape__black_rot: grape_anthracnose
+  grape__esca: null
+  grape__leaf_blight: grape_anthracnose
+  maize__northern_leaf_blight: maize_turcicum_leaf_blight
+  maize__common_rust: maize_common_rust
+  maize__gray_leaf_spot: maize_turcicum_leaf_blight
+  chilli__bacterial_spot: chilli_bacterial_leaf_spot
+  cotton__alternaria_leaf_spot: cotton_alternaria_leaf_blight
+  cotton__bacterial_blight: cotton_bacterial_blight
+  cotton__wilt: null
+  groundnut__tikka_leaf_spot: groundnut_tikka_leaf_spot
+  groundnut__rust: groundnut_rust
+  sugarcane__rust: sugarcane_rust
+  sugarcane__yellow_leaf: null
+
+mappings:
+  plantvillage:
+    "Tomato___Early_blight": tomato__early_blight
+    "Tomato___Late_blight": tomato__late_blight
+    "Tomato___Septoria_leaf_spot": tomato__septoria_leaf_spot
+    "Tomato___Bacterial_spot": tomato__bacterial_spot
+    "Tomato___Tomato_Yellow_Leaf_Curl_Virus": tomato__yellow_leaf_curl_virus
+    "Tomato___healthy": tomato__healthy
+    "Potato___Early_blight": potato__early_blight
+    "Potato___Late_blight": potato__late_blight
+    "Potato___healthy": potato__healthy
+    "Grape___Black_rot": grape__black_rot
+    "Grape___Esca_(Black_Measles)": grape__esca
+    "Grape___Leaf_blight_(Isariopsis_Leaf_Spot)": grape__leaf_blight
+    "Grape___healthy": grape__healthy
+    "Corn_(maize)___Northern_Leaf_Blight": maize__northern_leaf_blight
+    "Corn_(maize)___Common_rust_": maize__common_rust
+    "Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot": maize__gray_leaf_spot
+    "Corn_(maize)___healthy": maize__healthy
+    "Pepper,_bell___Bacterial_spot": chilli__bacterial_spot
+    "Pepper,_bell___healthy": chilli__healthy
+
+  plantdoc:
+    "Tomato Early blight leaf": tomato__early_blight
+    "Tomato leaf late blight": tomato__late_blight
+    "Tomato Septoria leaf spot": tomato__septoria_leaf_spot
+    "Tomato leaf bacterial spot": tomato__bacterial_spot
+    "Tomato leaf yellow virus": tomato__yellow_leaf_curl_virus
+    "Tomato leaf": tomato__healthy
+    "Potato leaf early blight": potato__early_blight
+    "Potato leaf late blight": potato__late_blight
+    "Corn leaf blight": maize__northern_leaf_blight
+    "Corn rust leaf": maize__common_rust
+    "Corn Gray leaf spot": maize__gray_leaf_spot
+    "Bell_pepper leaf spot": chilli__bacterial_spot
+    "Bell_pepper leaf": chilli__healthy
+    "grape leaf black rot": grape__black_rot
+    "grape leaf": grape__healthy
+
+  cotton_original:
+    "Alternaria Leaf Spot": cotton__alternaria_leaf_spot
+    "Bacterial Blight": cotton__bacterial_blight
+    "Fusarium Wilt": cotton__wilt
+    "Verticillium Wilt": cotton__wilt
+    "Healthy Leaf": cotton__healthy
+
+  cotton_cosev:
+    "healthy": cotton__healthy
+
+  groundnut_agml:
+    "LEAF SPOT": groundnut__tikka_leaf_spot
+    "ALTERNARIA LEAF SPOT": groundnut__tikka_leaf_spot
+    "RUST": groundnut__rust
+    "HEALTHY": groundnut__healthy
+
+  sugarcane_mendeley:
+    "BrownRust": sugarcane__rust
+    "Rust": sugarcane__rust
+    "YellowLeaf": sugarcane__yellow_leaf
+    "Healthy": sugarcane__healthy
+    "Healthy Leaves": sugarcane__healthy

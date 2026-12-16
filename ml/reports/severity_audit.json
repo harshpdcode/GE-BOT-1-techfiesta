@@ -1,0 +1,294 @@
+{
+  "evaluated_images": 36,
+  "healthy_vs_lesion_agreement": 0.8611,
+  "samples": [
+    {
+      "filepath": "ml\\data\\raw\\groundnut_agml\\HEALTHY\\000598.jpg",
+      "label": "groundnut__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 6.1,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\groundnut_agml\\HEALTHY\\000571.jpg",
+      "label": "groundnut__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 6.0,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Tomato___healthy\\042422.jpg",
+      "label": "tomato__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 7.1,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Grape___healthy\\011490.jpg",
+      "label": "grape__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 1.3,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Potato___healthy\\021716.jpg",
+      "label": "potato__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 5.7,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Grape___healthy\\011321.jpg",
+      "label": "grape__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 2.0,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Pepper,_bell___healthy\\019048.jpg",
+      "label": "chilli__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 0.4,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\groundnut_agml\\HEALTHY\\000684.jpg",
+      "label": "groundnut__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 0.0,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\cotton_original\\Cotton_Original_Dataset\\Healthy Leaf\\healthy_(153).png",
+      "label": "cotton__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 1.8,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Healthy Leaves\\image280.JPG",
+      "label": "sugarcane__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 56.8,
+      "bucket": "severe",
+      "agreed": false
+    },
+    {
+      "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Healthy Leaves\\image395.JPG",
+      "label": "sugarcane__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 65.0,
+      "bucket": "severe",
+      "agreed": false
+    },
+    {
+      "filepath": "ml\\data\\raw\\cotton_original\\Cotton_Original_Dataset\\Healthy Leaf\\healthy_(86).png",
+      "label": "cotton__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 3.9,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\groundnut_agml\\HEALTHY\\000714.jpg",
+      "label": "groundnut__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 14.6,
+      "bucket": "moderate",
+      "agreed": false
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Tomato___healthy\\042338.jpg",
+      "label": "tomato__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 16.3,
+      "bucket": "moderate",
+      "agreed": false
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\grape leaf\\5631_1562.jpg",
+      "label": "grape__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 0.3,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Potato___healthy\\021831.jpg",
+      "label": "potato__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 4.4,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Corn_(maize)___healthy\\007543.jpg",
+      "label": "maize__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 0.0,
+      "bucket": "none",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Healthy Leaves\\image164.JPG",
+      "label": "sugarcane__healthy",
+      "expected_healthy": true,
+      "lesion_pct": 20.9,
+      "bucket": "moderate",
+      "agreed": false
+    },
+    {
+      "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Diseases\\YellowLeaf\\image319.JPG",
+      "label": "sugarcane__yellow_leaf",
+      "expected_healthy": false,
+      "lesion_pct": 62.9,
+      "bucket": "severe",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato Septoria leaf spot\\7068_1962.jpg",
+      "label": "tomato__septoria_leaf_spot",
+      "expected_healthy": false,
+      "lesion_pct": 31.2,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Potato___Late_blight\\021039.jpg",
+      "label": "potato__late_blight",
+      "expected_healthy": false,
+      "lesion_pct": 17.9,
+      "bucket": "moderate",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Grape___Leaf_blight_(Isariopsis_Leaf_Spot)\\010512.jpg",
+      "label": "grape__leaf_blight",
+      "expected_healthy": false,
+      "lesion_pct": 59.4,
+      "bucket": "severe",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato leaf yellow virus\\4300_1194.jpg",
+      "label": "tomato__yellow_leaf_curl_virus",
+      "expected_healthy": false,
+      "lesion_pct": 34.4,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\sugarcane_mendeley\\Diseases\\BrownRust\\image218.JPG",
+      "label": "sugarcane__rust",
+      "expected_healthy": false,
+      "lesion_pct": 86.4,
+      "bucket": "severe",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Potato leaf early blight\\7844_2157.jpg",
+      "label": "potato__early_blight",
+      "expected_healthy": false,
+      "lesion_pct": 47.3,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\cotton_original\\Cotton_Original_Dataset\\Verticillium Wilt\\verticillium_(204).png",
+      "label": "cotton__wilt",
+      "expected_healthy": false,
+      "lesion_pct": 41.9,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Corn_(maize)___Common_rust_\\005837.jpg",
+      "label": "maize__common_rust",
+      "expected_healthy": false,
+      "lesion_pct": 46.4,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato leaf late blight\\5566_1531.jpg",
+      "label": "tomato__late_blight",
+      "expected_healthy": false,
+      "lesion_pct": 13.2,
+      "bucket": "moderate",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Tomato Septoria leaf spot\\7495_2071.jpg",
+      "label": "tomato__septoria_leaf_spot",
+      "expected_healthy": false,
+      "lesion_pct": 6.5,
+      "bucket": "low",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Corn rust leaf\\863_212.jpg",
+      "label": "maize__common_rust",
+      "expected_healthy": false,
+      "lesion_pct": 52.8,
+      "bucket": "severe",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\train\\Corn rust leaf\\4329_1199.jpg",
+      "label": "maize__common_rust",
+      "expected_healthy": false,
+      "lesion_pct": 4.7,
+      "bucket": "low",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Pepper,_bell___Bacterial_spot\\018179.jpg",
+      "label": "chilli__bacterial_spot",
+      "expected_healthy": false,
+      "lesion_pct": 2.2,
+      "bucket": "low",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantvillage\\Tomato___Septoria_leaf_spot\\033887.jpg",
+      "label": "tomato__septoria_leaf_spot",
+      "expected_healthy": false,
+      "lesion_pct": 1.1,
+      "bucket": "low",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\test\\grape leaf black rot\\0_0.jpg",
+      "label": "grape__black_rot",
+      "expected_healthy": false,
+      "lesion_pct": 4.8,
+      "bucket": "low",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\cotton_original\\Cotton_Original_Dataset\\Verticillium Wilt\\verticillium_(126).png",
+      "label": "cotton__wilt",
+      "expected_healthy": false,
+      "lesion_pct": 32.4,
+      "bucket": "high",
+      "agreed": true
+    },
+    {
+      "filepath": "ml\\data\\raw\\plantdoc\\test\\Tomato Septoria leaf spot\\263_127.jpg",
+      "label": "tomato__septoria_leaf_spot",
+      "expected_healthy": false,
+      "lesion_pct": 59.5,
+      "bucket": "severe",
+      "agreed": true
+    }
+  ]
+}
