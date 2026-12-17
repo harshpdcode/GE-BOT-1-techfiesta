@@ -117,7 +117,7 @@ class GeminiService:
         try:
             from google import genai  # official google-genai SDK
 
-            self._client = genai.Client(api_key=api_key, http_options={"timeout": 8000})
+            self._client = genai.Client(api_key=api_key, http_options={"timeout": 15000})
             names: list[str] = []
             for m in self._client.models.list():
                 raw_name = getattr(m, "name", "") or ""
@@ -165,6 +165,37 @@ class GeminiService:
             logger.warning("Gemini boot check failed cleanly (%s); offline fallback enabled.", exc)
             return {"available": False, "status": self.boot_status, "active_model": None}
 
+    def _candidate_models(self) -> list[str]:
+        raw = [
+            self.active_model,
+            self.settings.gemini_fallback_model,
+            "gemini-2.5-flash",
+        ]
+        out: list[str] = []
+        for m in raw:
+            if m and m not in out and (not self.available_models or m in self.available_models):
+                out.append(m)
+        return out
+
+    def _generate_with_fallback(self, contents: Any, config: dict[str, Any] | None = None) -> tuple[Any, str]:
+        if self.boot_status == "not_checked":
+            self.verify_models_at_boot()
+        if not self.available or self._client is None:
+            raise RuntimeError("Gemini client unavailable")
+        last_exc: Exception | None = None
+        for model_name in self._candidate_models():
+            try:
+                resp = self._client.models.generate_content(
+                    model=model_name,
+                    contents=contents,
+                    config=config,
+                )
+                return resp, model_name
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Gemini model %s failed (%s); trying next fallback.", model_name, exc)
+        raise last_exc or RuntimeError("All Gemini models failed")
+
     def second_opinion_on_image(
         self,
         image_path: Path,
@@ -185,6 +216,8 @@ class GeminiService:
             "visible_symptoms": "Gemini AI unavailable offline; escalate clear photos to a local KVK expert.",
             "confidence_words": "unavailable",
         }
+        if self.boot_status == "not_checked":
+            self.verify_models_at_boot()
         if not self.available or self._client is None or not self.active_model:
             return fallback
 
@@ -199,15 +232,14 @@ class GeminiService:
                 "Do NOT recommend any pesticide, chemical, or dose."
             )
             with Image.open(image_path) as im:
-                resp = self._client.models.generate_content(
-                    model=self.active_model,
+                resp, used_model = self._generate_with_fallback(
                     contents=[prompt, im.convert("RGB")],
                     config={"response_mime_type": "application/json", "temperature": 0.2},
                 )
             parsed = json.loads(resp.text or "{}")
             out = {
                 "used_ai": True,
-                "model": self.active_model,
+                "model": used_model,
                 "label": "AI second opinion, not verified",
                 "crop_guess": str(parsed.get("crop_guess", crop_id or "unknown")),
                 "candidate_threats": list(parsed.get("candidate_threats", []))[:3],
@@ -246,8 +278,7 @@ class GeminiService:
                     "do NOT add, round, convert, or omit any number.\n"
                     f"Verified record JSON: {json.dumps(source_record, ensure_ascii=False)}"
                 )
-                resp = self._client.models.generate_content(
-                    model=self.active_model,
+                resp, _ = self._generate_with_fallback(
                     contents=prompt,
                     config={"temperature": 0.1},
                 )
@@ -339,8 +370,7 @@ class GeminiService:
                     f"Farmer question: {question}\n"
                     f"Verified records: {json.dumps(context_blocks, ensure_ascii=False)}"
                 )
-                resp = self._client.models.generate_content(
-                    model=self.active_model,
+                resp, _ = self._generate_with_fallback(
                     contents=prompt,
                     config={"temperature": 0.1},
                 )
