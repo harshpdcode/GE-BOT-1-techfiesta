@@ -23,16 +23,13 @@ export function OnboardingPage() {
   const [language, setLanguage] = useState(user?.language || i18n.language || "en");
   const [altContact, setAltContact] = useState("");
 
-  // Step 2 (LGD)
-  const [states, setStates] = useState<string[]>(["Maharashtra", "Gujarat"]);
-  const [districts, setDistricts] = useState<string[]>([]);
-  const [talukas, setTalukas] = useState<string[]>([]);
-  const [villages, setVillages] = useState<any[]>([]);
+  // Step 2 (LGD Tree)
+  const [lgdTree, setLgdTree] = useState<any[]>([]);
   const [stateName, setStateName] = useState("Maharashtra");
   const [districtName, setDistrictName] = useState("Pune");
-  const [talukaName, setTalukaName] = useState("Haveli");
-  const [villageName, setVillageName] = useState("");
-  const [gpsCenter, setGpsCenter] = useState<[number, number]>([18.5204, 73.8567]);
+  const [talukaName, setTalukaName] = useState("Junnar");
+  const [villageName, setVillageName] = useState("Narayangaon");
+  const [gpsCenter, setGpsCenter] = useState<[number, number]>([19.1204, 73.9749]);
 
   // Step 3 (Farm Basics)
   const [farmName, setFarmName] = useState("My Primary Farm");
@@ -64,54 +61,40 @@ export function OnboardingPage() {
 
   useEffect(() => {
     api.crops(language).then((r) => setCrops(r.crops || [])).catch(() => {});
+    api.onboardingLgd().then((res) => setLgdTree(res.states || [])).catch(() => {});
     api.getOnboarding().then((res) => {
       if (res.user) {
         setName(res.user.name || "");
         setLanguage(res.user.language || "en");
       }
-      const draft = res.onboarding_draft || {};
       const st = res.user?.onboarding_status || "step_1";
       if (st.startsWith("step_")) {
         const n = Number(st.replace("step_", ""));
         if (n >= 1 && n <= 6) setStep(n);
       }
-      if (draft.step_3) {
-        setFarmName(draft.step_3.farm_name || farmName);
-        setLandType(draft.step_3.land_type || "irrigated");
-      }
-      if (draft.step_4) {
-        setCurrentCrop(draft.step_4.current_crop || "tomato");
-        setPreviousCrop(draft.step_4.previous_crop || "soybean");
+      if (res.farm) {
+        setFarmName(res.farm.name || farmName);
+        if (res.farm.state) setStateName(res.farm.state);
+        if (res.farm.district) setDistrictName(res.farm.district);
+        if (res.farm.taluka) setTalukaName(res.farm.taluka);
+        if (res.farm.village) setVillageName(res.farm.village);
+        if (res.farm.centroid_lat && res.farm.centroid_lon) {
+          setGpsCenter([res.farm.centroid_lat, res.farm.centroid_lon]);
+        }
+        if (res.farm.boundary_geojson) {
+          setBoundaryGeojson(res.farm.boundary_geojson);
+        }
       }
     }).catch(() => {});
   }, [language]);
 
-  useEffect(() => {
-    api.onboardingLgd({ state: stateName, district: districtName, taluka: talukaName })
-      .then((res) => {
-        if (res.states) setStates(res.states);
-        if (res.districts) {
-          setDistricts(res.districts);
-          if (!res.districts.includes(districtName) && res.districts[0]) {
-            setDistrictName(res.districts[0]);
-          }
-        }
-        if (res.talukas) {
-          setTalukas(res.talukas);
-          if (!res.talukas.includes(talukaName) && res.talukas[0]) {
-            setTalukaName(res.talukas[0]);
-          }
-        }
-        if (res.villages) {
-          setVillages(res.villages);
-          if (!villageName && res.villages[0]) {
-            setVillageName(res.villages[0].name);
-            setGpsCenter([res.villages[0].lat, res.villages[0].lon]);
-          }
-        }
-      })
-      .catch(() => {});
-  }, [stateName, districtName, talukaName]);
+  const stateObj = lgdTree.find((s) => s.name === stateName) || lgdTree[0];
+  const distList = stateObj?.districts || [];
+  const distObj = distList.find((d: any) => d.name === districtName) || distList[0];
+  const talukaList = distObj?.talukas || [];
+  const talukaObj = talukaList.find((tk: any) => tk.name === talukaName) || talukaList[0];
+  const villageList = talukaObj?.villages || [];
+  const villageObj = villageList.find((v: any) => v.name === villageName) || villageList[0];
 
   const speakStep = () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -142,25 +125,28 @@ export function OnboardingPage() {
     try {
       let payload: any = {};
       if (step === 1) {
-        payload = { name, language, alternate_contact: altContact };
+        payload = { name, language, village: villageName || undefined, alternate_contact: altContact || undefined };
         i18n.changeLanguage(language);
         localStorage.setItem("kr_lang", language);
       } else if (step === 2) {
-        const chosenVillage = villages.find((v) => v.name === villageName);
         payload = {
-          state: stateName,
-          district: districtName,
-          taluka: talukaName,
-          village: villageName,
-          lgd_code: chosenVillage?.lgd_code || "",
-          lat: chosenVillage?.lat || gpsCenter[0],
-          lon: chosenVillage?.lon || gpsCenter[1],
+          state: stateObj?.name || stateName,
+          district: distObj?.name || districtName,
+          taluka: talukaObj?.name || talukaName,
+          village: villageObj?.name || villageName,
+          state_lgd: stateObj?.state_lgd || "",
+          district_lgd: distObj?.district_lgd || "",
+          taluka_lgd: talukaObj?.taluka_lgd || "",
+          village_lgd: villageObj?.village_lgd || "",
+          lat: gpsCenter[0] || villageObj?.lat,
+          lon: gpsCenter[1] || villageObj?.lon,
         };
       } else if (step === 3) {
+        const unitMap: Record<string, string> = { acres: "acre", hectares: "hectare", guntha: "guntha" };
         payload = {
           farm_name: farmName,
-          land_area: Number(landArea) || 1,
-          land_unit: landUnit,
+          declared_area: Number(landArea) || 1,
+          area_unit: unitMap[landUnit] || "acre",
           land_type: landType,
           water_source: waterSource,
           irrigation_method: irrigationMethod,
@@ -169,29 +155,31 @@ export function OnboardingPage() {
         };
       } else if (step === 4) {
         payload = {
-          current_crop: currentCrop,
-          previous_crop: previousCrop,
+          current_crop_id: currentCrop,
+          previous_crop_id: previousCrop || null,
           sowing_date: sowingDate || null,
-          soil_health_card: hasShc
-            ? {
-                ph: Number(shcPh),
-                n_kg_ha: Number(shcN),
-                p_kg_ha: Number(shcP),
-                k_kg_ha: Number(shcK),
-                oc_pct: Number(shcOc),
-              }
-            : null,
+          has_soil_health_card: hasShc,
+          sample_date: hasShc ? new Date().toISOString().slice(0, 10) : null,
+          ph: hasShc ? Number(shcPh) : null,
+          n_kg_ha: hasShc ? Number(shcN) : null,
+          p_kg_ha: hasShc ? Number(shcP) : null,
+          k_kg_ha: hasShc ? Number(shcK) : null,
+          oc_pct: hasShc ? Number(shcOc) : null,
         };
       } else if (step === 5) {
         const b = explicitBoundary || boundaryGeojson;
         if (!b) {
-          setError("Please draw your farm rectangle or polygon on the map first.");
+          setError("Please draw your farm corner lines on the map first, or skip to draw later.");
           setSaving(false);
           return;
         }
         payload = { boundary_geojson: b, default_plot_name: "Plot 1" };
       } else if (step === 6) {
-        payload = { choice: robotChoice, pairing_code: pairingCode };
+        const modeMap: Record<string, string> = { own: "pair", request: "request_visit", skip: "skip" };
+        payload = {
+          mode: modeMap[robotChoice] || "skip",
+          pairing_code: robotChoice === "own" ? pairingCode : null,
+        };
       }
 
       const res = await api.saveOnboardingStep(step, payload);
@@ -290,34 +278,81 @@ export function OnboardingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-xs font-bold uppercase text-muted">{t("onboarding.state")}</label>
-                <select value={stateName} onChange={(e) => setStateName(e.target.value)} className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas">
-                  {states.map((s) => <option key={s} value={s}>{s}</option>)}
+                <select
+                  value={stateObj?.name || stateName}
+                  onChange={(e) => {
+                    const sName = e.target.value;
+                    setStateName(sName);
+                    const st = lgdTree.find((x) => x.name === sName);
+                    if (st?.districts?.[0]) {
+                      setDistrictName(st.districts[0].name);
+                      if (st.districts[0].talukas?.[0]) {
+                        setTalukaName(st.districts[0].talukas[0].name);
+                        if (st.districts[0].talukas[0].villages?.[0]) {
+                          const v0 = st.districts[0].talukas[0].villages[0];
+                          setVillageName(v0.name);
+                          setGpsCenter([v0.lat, v0.lon]);
+                        }
+                      }
+                    }
+                  }}
+                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas"
+                >
+                  {lgdTree.map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-xs font-bold uppercase text-muted">{t("onboarding.district")}</label>
-                <select value={districtName} onChange={(e) => setDistrictName(e.target.value)} className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas">
-                  {districts.map((d) => <option key={d} value={d}>{d}</option>)}
+                <select
+                  value={distObj?.name || districtName}
+                  onChange={(e) => {
+                    const dName = e.target.value;
+                    setDistrictName(dName);
+                    const dt = distList.find((x: any) => x.name === dName);
+                    if (dt?.talukas?.[0]) {
+                      setTalukaName(dt.talukas[0].name);
+                      if (dt.talukas[0].villages?.[0]) {
+                        const v0 = dt.talukas[0].villages[0];
+                        setVillageName(v0.name);
+                        setGpsCenter([v0.lat, v0.lon]);
+                      }
+                    }
+                  }}
+                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas"
+                >
+                  {distList.map((d: any) => <option key={d.name} value={d.name}>{d.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-xs font-bold uppercase text-muted">{t("onboarding.taluka")}</label>
-                <select value={talukaName} onChange={(e) => setTalukaName(e.target.value)} className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas">
-                  {talukas.map((tk) => <option key={tk} value={tk}>{tk}</option>)}
+                <select
+                  value={talukaObj?.name || talukaName}
+                  onChange={(e) => {
+                    const tkName = e.target.value;
+                    setTalukaName(tkName);
+                    const tk = talukaList.find((x: any) => x.name === tkName);
+                    if (tk?.villages?.[0]) {
+                      setVillageName(tk.villages[0].name);
+                      setGpsCenter([tk.villages[0].lat, tk.villages[0].lon]);
+                    }
+                  }}
+                  className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas"
+                >
+                  {talukaList.map((tk: any) => <option key={tk.name} value={tk.name}>{tk.name}</option>)}
                 </select>
               </div>
               <div>
                 <label className="text-xs font-bold uppercase text-muted">{t("onboarding.village")}</label>
                 <select
-                  value={villageName}
+                  value={villageObj?.name || villageName}
                   onChange={(e) => {
                     setVillageName(e.target.value);
-                    const v = villages.find((item) => item.name === e.target.value);
+                    const v = villageList.find((item: any) => item.name === e.target.value);
                     if (v) setGpsCenter([v.lat, v.lon]);
                   }}
                   className="w-full mt-1 px-3 py-2.5 rounded-xl border border-borderline bg-canvas"
                 >
-                  {villages.map((v) => <option key={v.lgd_code} value={v.name}>{v.name}</option>)}
+                  {villageList.map((v: any) => <option key={v.village_lgd} value={v.name}>{v.name}</option>)}
                 </select>
               </div>
             </div>
@@ -432,9 +467,14 @@ export function OnboardingPage() {
 
         {step === 5 && (
           <div className="space-y-3">
-            <p className="text-sm text-muted">
-              Draw your farm rectangle or polygon on the satellite map, then click <strong>Save Boundary</strong>.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-muted">
+                Draw your field boundary corners on the satellite map at <strong>{villageObj?.name || districtName}</strong>, then click <strong>{t("map.save_boundary")}</strong>.
+              </p>
+              <Button variant="ghost" onClick={() => setStep(6)} className="text-xs">
+                Skip drawing for now (no boundary created) →
+              </Button>
+            </div>
             <FarmMapEditor
               mode="draw"
               initialCenter={gpsCenter}

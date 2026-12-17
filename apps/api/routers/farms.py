@@ -110,12 +110,38 @@ class FarmCreatePayload(BaseModel):
     district: str = "Pune"
     taluka: str | None = None
     village: str | None = None
+    centroid_lat: float | None = None
+    centroid_lon: float | None = None
     boundary_geojson: dict[str, Any] | None = None
     land_type: str = "irrigated"
     water_source: str = "borewell"
     irrigation_method: str = "drip"
     soil_type: str | None = None
     practice: str = "conventional"
+
+
+def _resolve_lgd_coords(state: str, district: str, village: str | None) -> tuple[float, float]:
+    try:
+        lgd_path = get_settings().knowledge_dir / "lgd_locations.json"
+        lgd = json.loads(lgd_path.read_text(encoding="utf-8"))
+        for st in lgd.get("states", []):
+            if st.get("name", "").lower() == (state or "").lower():
+                for dist in st.get("districts", []):
+                    if dist.get("name", "").lower() == (district or "").lower():
+                        for tal in dist.get("talukas", []):
+                            for vil in tal.get("villages", []):
+                                if village and vil.get("name", "").lower() == village.lower():
+                                    return float(vil["lat"]), float(vil["lon"])
+                        # Fallback to first village in matching district
+                        for tal in dist.get("talukas", []):
+                            if tal.get("villages"):
+                                v0 = tal["villages"][0]
+                                return float(v0["lat"]), float(v0["lon"])
+    except Exception:
+        pass
+    if (state or "").lower() == "gujarat":
+        return 22.5645, 72.9289
+    return 18.5204, 73.8567
 
 
 class PlotCreatePayload(BaseModel):
@@ -253,6 +279,11 @@ def list_farms(actor: Actor = Depends(get_current_actor), db: Session = Depends(
 @router.post("/api/farms", status_code=201)
 def create_farm(payload: FarmCreatePayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
     fid = f"frm_{uuid.uuid4().hex[:10]}"
+    init_lat = payload.centroid_lat
+    init_lon = payload.centroid_lon
+    if init_lat is None or init_lon is None:
+        init_lat, init_lon = _resolve_lgd_coords(payload.state, payload.district, payload.village)
+
     farm = Farm(
         id=fid,
         user_id=actor.user_id,
@@ -261,6 +292,8 @@ def create_farm(payload: FarmCreatePayload, actor: Actor = Depends(get_current_a
         district=payload.district,
         taluka=payload.taluka,
         village=payload.village,
+        centroid_lat=init_lat,
+        centroid_lon=init_lon,
         land_type=payload.land_type,
         water_source=payload.water_source,
         irrigation_method=payload.irrigation_method,

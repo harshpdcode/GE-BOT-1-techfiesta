@@ -103,6 +103,10 @@ export function FarmMapEditor({
   const [baseStyle, setBaseStyle] = useState<"satellite" | "street">("satellite");
   const [drawTarget, setDrawTarget] = useState<"boundary" | "plot">(farm?.boundary_geojson ? "plot" : "boundary");
   const [pointDrawActive, setPointDrawActive] = useState(false);
+
+  useEffect(() => {
+    setDrawTarget(farm?.boundary_geojson ? "plot" : "boundary");
+  }, [farm?.id, farm?.boundary_geojson]);
   const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
   const pointDrawActiveRef = useRef(false);
   pointDrawActiveRef.current = pointDrawActive;
@@ -414,11 +418,17 @@ export function FarmMapEditor({
       const bounds = group.getBounds();
       if (bounds.isValid()) {
         map.fitBounds(bounds, { padding: [24, 24], maxZoom: 17 });
+      } else if (farm?.centroid_lat && farm?.centroid_lon) {
+        map.setView([farm.centroid_lat, farm.centroid_lon], 17);
+      } else {
+        map.setView(initialCenter, 17);
       }
     } catch {
-      // ignore empty bounds
+      if (farm?.centroid_lat && farm?.centroid_lon) {
+        map.setView([farm.centroid_lat, farm.centroid_lon], 17);
+      }
     }
-  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId, lang]);
+  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId, lang, initialCenter]);
 
   const startPointByPoint = () => {
     setErrorMsg("");
@@ -583,7 +593,7 @@ export function FarmMapEditor({
               >
                 {t("map.draw_target_boundary")}
               </button>
-              {farm && (
+              {farm?.boundary_geojson && (
                 <button
                   type="button"
                   onClick={() => setDrawTarget("plot")}

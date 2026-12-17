@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Calculator, FlaskConical, MapPin, Plus, Sprout } from "lucide-react";
+import { Calculator, FlaskConical, LocateFixed, MapPin, Plus, Sprout } from "lucide-react";
 import { api, CropItem, FarmItem, PlotCellItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
@@ -15,9 +15,14 @@ export function FieldsPage() {
   const [crops, setCrops] = useState<CropItem[]>([]);
   const [cells, setCells] = useState<PlotCellItem[]>([]);
   const [showNewFarm, setShowNewFarm] = useState(false);
+
+  const [lgdTree, setLgdTree] = useState<any[]>([]);
   const [newName, setNewName] = useState("");
   const [newState, setNewState] = useState("Maharashtra");
   const [newDistrict, setNewDistrict] = useState("Pune");
+  const [newTaluka, setNewTaluka] = useState("Junnar");
+  const [newVillage, setNewVillage] = useState("Narayangaon");
+  const [customCoords, setCustomCoords] = useState<[number, number] | null>(null);
   const [msg, setMsg] = useState("");
 
   const loadFarms = async () => {
@@ -42,28 +47,53 @@ export function FieldsPage() {
 
   useEffect(() => {
     api.crops(lang).then((r) => setCrops(r.crops || [])).catch(() => {});
+    api.onboardingLgd().then((r) => setLgdTree(r.states || [])).catch(() => {});
     loadFarms();
   }, [lang]);
 
+  // Cascading LGD lists for new farm location form
+  const stateObj = lgdTree.find((s) => s.name === newState) || lgdTree[0];
+  const distList = stateObj?.districts || [];
+  const distObj = distList.find((d: any) => d.name === newDistrict) || distList[0];
+  const talukaList = distObj?.talukas || [];
+  const talukaObj = talukaList.find((tk: any) => tk.name === newTaluka) || talukaList[0];
+  const villageList = talukaObj?.villages || [];
+  const villageObj = villageList.find((v: any) => v.name === newVillage) || villageList[0];
+
   const activeFarm = farms.find((f) => f.id === activeFarmId) || farms[0] || null;
+
+  const useGpsForNewFarm = () => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      setCustomCoords([pos.coords.latitude, pos.coords.longitude]);
+    });
+  };
 
   const createNewFarm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newName.trim()) return;
-    const defaultBoundary = {
-      type: "Polygon",
-      coordinates: [[[73.855, 18.52], [73.857, 18.52], [73.857, 18.522], [73.855, 18.522], [73.855, 18.52]]],
-    };
+    const lat = customCoords?.[0] ?? villageObj?.lat;
+    const lon = customCoords?.[1] ?? villageObj?.lon;
+    // IMPORTANT: Do NOT send any fake defaultBoundary here!
+    // The farm starts at the farmer's location with boundary_geojson = null
+    // until they draw the lines/points themselves on the satellite map.
     const res = await api.createFarm({
       name: newName.trim(),
-      state: newState,
-      district: newDistrict,
-      boundary_geojson: defaultBoundary,
+      state: stateObj?.name || newState,
+      district: distObj?.name || newDistrict,
+      taluka: talukaObj?.name || newTaluka,
+      village: villageObj?.name || newVillage,
+      centroid_lat: lat,
+      centroid_lon: lon,
+      boundary_geojson: null,
     });
     setNewName("");
+    setCustomCoords(null);
     setShowNewFarm(false);
     setActiveFarmId(res.id);
-    setMsg("Farm created! Now draw its exact boundary on the satellite map.");
+    setMsg(
+      "Location saved! No boundary frame created yet — tap 'Point-by-Point Shape' (or 'Quick Rectangle') on the map below to draw your field corners and save."
+    );
     await loadFarms();
   };
 
@@ -75,9 +105,7 @@ export function FieldsPage() {
             <MapPin className="w-6 h-6 text-accent" />
             {t("nav.fields")}
           </h1>
-          <p className="text-sm text-muted">
-            {t("fields.subtitle")}
-          </p>
+          <p className="text-sm text-muted">{t("fields.subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -89,7 +117,7 @@ export function FieldsPage() {
             >
               {farms.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {f.name} ({f.area_conversions?.acres ?? 0} {t("map.acres")})
+                  {f.name} ({f.boundary_geojson ? `${f.area_conversions?.acres ?? 0} ${t("map.acres")}` : "No boundary drawn"})
                 </option>
               ))}
             </select>
@@ -108,24 +136,110 @@ export function FieldsPage() {
       )}
 
       {showNewFarm && (
-        <Card>
-          <form onSubmit={createNewFarm} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+        <Card className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-sm font-bold text-ink">Step 1: Enter Farm Name &amp; Location (Map will open here so you can draw lines)</div>
+            <Button variant="secondary" onClick={useGpsForNewFarm} className="text-xs py-1.5 min-h-[36px]">
+              <LocateFixed className="w-4 h-4 text-accent" />
+              {customCoords ? `GPS Set (${customCoords[0].toFixed(4)}, ${customCoords[1].toFixed(4)})` : t("onboarding.use_gps")}
+            </Button>
+          </div>
+          <form onSubmit={createNewFarm} className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 items-end">
             <div>
-              <label className="text-xs font-bold uppercase text-muted">Farm Name</label>
-              <input required value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. East Orchard" className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm" />
+              <label className="text-xs font-bold uppercase text-muted">{t("onboarding.farm_name")}</label>
+              <input
+                required
+                value={newName}
+                onChange={(e) => setNewName(e.target.value)}
+                placeholder="e.g. North Field"
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm"
+              />
             </div>
             <div>
-              <label className="text-xs font-bold uppercase text-muted">State</label>
-              <select value={newState} onChange={(e) => setNewState(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm">
-                <option value="Maharashtra">Maharashtra</option>
-                <option value="Gujarat">Gujarat</option>
+              <label className="text-xs font-bold uppercase text-muted">{t("onboarding.state")}</label>
+              <select
+                value={stateObj?.name || newState}
+                onChange={(e) => {
+                  const sName = e.target.value;
+                  setNewState(sName);
+                  const st = lgdTree.find((x) => x.name === sName);
+                  if (st?.districts?.[0]) {
+                    setNewDistrict(st.districts[0].name);
+                    if (st.districts[0].talukas?.[0]) {
+                      setNewTaluka(st.districts[0].talukas[0].name);
+                      if (st.districts[0].talukas[0].villages?.[0]) {
+                        setNewVillage(st.districts[0].talukas[0].villages[0].name);
+                      }
+                    }
+                  }
+                }}
+                className="w-full mt-1 px-2.5 py-2 rounded-xl border border-borderline bg-canvas text-sm"
+              >
+                {lgdTree.map((s) => (
+                  <option key={s.name} value={s.name}>
+                    {s.name}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold uppercase text-muted">District</label>
-              <input value={newDistrict} onChange={(e) => setNewDistrict(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm" />
+              <label className="text-xs font-bold uppercase text-muted">{t("onboarding.district")}</label>
+              <select
+                value={distObj?.name || newDistrict}
+                onChange={(e) => {
+                  const dName = e.target.value;
+                  setNewDistrict(dName);
+                  const dt = distList.find((x: any) => x.name === dName);
+                  if (dt?.talukas?.[0]) {
+                    setNewTaluka(dt.talukas[0].name);
+                    if (dt.talukas[0].villages?.[0]) {
+                      setNewVillage(dt.talukas[0].villages[0].name);
+                    }
+                  }
+                }}
+                className="w-full mt-1 px-2.5 py-2 rounded-xl border border-borderline bg-canvas text-sm"
+              >
+                {distList.map((d: any) => (
+                  <option key={d.name} value={d.name}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
             </div>
-            <Button type="submit">Create Farm</Button>
+            <div>
+              <label className="text-xs font-bold uppercase text-muted">{t("onboarding.taluka")}</label>
+              <select
+                value={talukaObj?.name || newTaluka}
+                onChange={(e) => {
+                  const tkName = e.target.value;
+                  setNewTaluka(tkName);
+                  const tk = talukaList.find((x: any) => x.name === tkName);
+                  if (tk?.villages?.[0]) setNewVillage(tk.villages[0].name);
+                }}
+                className="w-full mt-1 px-2.5 py-2 rounded-xl border border-borderline bg-canvas text-sm"
+              >
+                {talukaList.map((tk: any) => (
+                  <option key={tk.name} value={tk.name}>
+                    {tk.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-bold uppercase text-muted">{t("onboarding.village")}</label>
+              <select
+                value={villageObj?.name || newVillage}
+                onChange={(e) => setNewVillage(e.target.value)}
+                className="w-full mt-1 px-2.5 py-2 rounded-xl border border-borderline bg-canvas text-sm"
+              >
+                {villageList.map((v: any) => (
+                  <option key={v.name} value={v.name}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit">Open Map at Location</Button>
           </form>
         </Card>
       )}
@@ -133,11 +247,18 @@ export function FieldsPage() {
       {!activeFarm ? (
         <EmptyStateIllustration
           title="No farm created yet"
-          description="Click New Farm above or complete onboarding to draw your boundary and divide plots."
-          action={<Button onClick={() => setShowNewFarm(true)}>Create First Farm</Button>}
+          description="Click New Farm above, pick your village/location, and draw your farm lines directly on the satellite map."
+          action={<Button onClick={() => setShowNewFarm(true)}>Enter Farm Location</Button>}
         />
       ) : (
         <>
+          {!activeFarm.boundary_geojson && (
+            <div className="rounded-xl bg-amber-50 border border-amber-300 px-4 py-2.5 text-xs text-amber-950 font-semibold">
+              No boundary frame drawn for <strong>{activeFarm.name}</strong> ({activeFarm.village || activeFarm.district}) yet. Use{" "}
+              <strong>{t("map.draw_points")}</strong> below to mark each corner of your field and click <strong>{t("map.save_boundary")}</strong>.
+            </div>
+          )}
+
           <Card>
             <FarmMapEditor
               mode="draw"
@@ -159,7 +280,7 @@ export function FieldsPage() {
                   practice: activeFarm.practice,
                   boundary_geojson: gj,
                 });
-                setMsg("Farm boundary updated and area recomputed server-side.");
+                setMsg("Farm boundary saved from your drawn lines and area computed server-side.");
                 await loadFarms();
               }}
               onCreatePlot={async (gj, cropId, name, sowingDate) => {
