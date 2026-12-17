@@ -95,3 +95,8 @@
   - Updated `README.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY_PRIVACY.md`, `docs/DEMO_SCRIPT.md`, `docs/JUDGE_QA.md`, and `docs/SLIDES_CONTENT.md` (`mobilenetv3_large_100` alignment).
   - Playwright Visual QA passed with **0 JS console errors** and **0 horizontal overflow** across `360px`, `768px`, and `1440px` screenshots in `docs/screenshots/`.
   - Local `ge-bot-1.db` seeded with 1 Admin and 2 multi-plot Farmers via `scripts/setup_test_users.py`.
+- **Map Precision & i18n Polish (2026-12-17):**
+  - Configured Esri World Imagery `maxNativeZoom: 17` (`maxZoom: 21`) and OSM `maxNativeZoom: 19` so deep field zoom scales native satellite imagery instead of fetching placeholder tiles.
+  - Added interactive **Point-by-Point Shape** boundary/plot drawing (`FarmMapEditor.tsx`) with live dashed preview lines, undo-last-point, and click-point-1 / finish closure for tilted or irregular plots.
+  - Expanded locales to 279 keys × 11 languages (`scripts/check_i18n.py` verified) and wired localized crop names (`cropNames.ts`) + provenance labels across Dashboard, Farms & Map, Soil Card, Next Crop, and Organic Fertilizer screens.
+  - Created gitignored local `.env` (server-side `GEMINI_API_KEY` + 32+ byte `JWT_SECRET`) and updated `run.txt`.

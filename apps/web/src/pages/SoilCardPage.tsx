@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Bot, CheckCircle2, ClipboardCheck, ExternalLink, FlaskConical } from "lucide-react";
 import { useAppPrefs } from "../AppContext";
+import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
 
 export function SoilCardPage() {
   const { t } = useTranslation();
-  const { activeFarmId, activePlotId, setActivePlotId } = useAppPrefs();
+  const { activeFarmId, activePlotId, setActivePlotId, lang } = useAppPrefs();
   const [farms, setFarms] = useState<FarmItem[]>([]);
   const [selectedPlotId, setSelectedPlotId] = useState(activePlotId || "");
   const [ratings, setRatings] = useState<any>(null);
@@ -108,7 +109,7 @@ export function SoilCardPage() {
         >
           {allPlots.map(({ farmName, plot }) => (
             <option key={plot.id} value={plot.id}>
-              {farmName} — {plot.name} ({plot.crop_id})
+              {farmName} — {plot.name} ({getLocalCropName(plot.crop_id, lang)})
             </option>
           ))}
         </select>
@@ -120,7 +121,7 @@ export function SoilCardPage() {
           <div className="flex items-center justify-between">
             <span className="font-bold text-ink flex items-center gap-2">
               <Bot className="w-5 h-5 text-emerald-700" />
-              Robot Sensor Scope
+              {t("soil.robot_scope_title")}
             </span>
             <ProvenanceBadge source="measured_by_robot" />
           </div>
@@ -139,12 +140,12 @@ export function SoilCardPage() {
           <div className="flex items-center justify-between">
             <span className="font-bold text-ink flex items-center gap-2">
               <ClipboardCheck className="w-5 h-5 text-blue-700" />
-              Government Soil Health Card Scope
+              {t("soil.shc_scope_title")}
             </span>
             <ProvenanceBadge source="entered_by_user" />
           </div>
           <p className="text-xs text-muted">
-            NPK, pH, EC, Organic Carbon & micronutrients follow ICAR-IISS & TNAU critical limits.
+            {t("soil.shc_scope_desc")}
           </p>
           <a
             href="https://soilhealth.dac.gov.in/"
@@ -170,12 +171,12 @@ export function SoilCardPage() {
             <div className="flex items-center justify-between">
               <h2 className="font-bold text-lg text-ink flex items-center gap-2">
                 <FlaskConical className="w-5 h-5 text-accent" />
-                Guided Soil Health Card Entry
+                {t("soil.guided_entry_title")}
               </h2>
             </div>
 
             <div className="rounded-xl bg-canvas border border-borderline p-3 text-xs text-muted">
-              Look at the <strong>Soil Test Results</strong> table on your yellow/green Soil Health Card (or lab sheet). Enter the exact unit values below: pH, EC (dS/m), OC (%), N/P/K (kg/ha), and available micronutrients (ppm).
+              {t("soil.guided_entry_hint")}
             </div>
 
             <form onSubmit={handleSave} className="space-y-3">
@@ -225,7 +226,7 @@ export function SoilCardPage() {
           {/* Saved Tests & Official Threshold Reference */}
           <div className="lg:col-span-6 space-y-4">
             <Card className="space-y-3">
-              <h2 className="font-bold text-lg text-ink">Saved Plot Soil Tests</h2>
+              <h2 className="font-bold text-lg text-ink">{t("soil.saved_tests_title")}</h2>
               {tests.length === 0 ? (
                 <p className="text-sm text-muted">No Soil Health Card entered yet for this plot.</p>
               ) : (
@@ -270,7 +271,7 @@ export function SoilCardPage() {
 
             {ratings?.sources && (
               <Card className="space-y-2 text-xs text-muted">
-                <div className="font-bold text-ink">Official Reference Threshold Sources</div>
+                <div className="font-bold text-ink">{t("soil.official_sources_title")}</div>
                 {ratings.sources.map((s: any, idx: number) => (
                   <div key={idx} className="flex items-center justify-between gap-2">
                     <span>{s.name}</span>

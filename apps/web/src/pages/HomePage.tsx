@@ -26,6 +26,7 @@ import { api } from "../lib/api";
 import { listQueuedScans, syncQueuedScans } from "../lib/offlineQueue";
 import { speakText } from "../lib/voice";
 import { useAppPrefs } from "../AppContext";
+import { getLocalCropName } from "../lib/cropNames";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
@@ -240,7 +241,7 @@ export function HomePage() {
               >
                 {plots.map((p: any) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} — {p.crop_id} ({p.area_conversions?.acres ?? ""} ac)
+                    {p.name} — {getLocalCropName(p.crop_id, lang)} ({p.area_conversions?.acres ?? ""} {t("map.acres")})
                   </option>
                 ))}
               </select>
@@ -275,18 +276,18 @@ export function HomePage() {
             <div>
               <h2 className="font-bold text-lg text-ink flex items-center gap-2">
                 <MapPin className="w-5 h-5 text-accent" />
-                {activeFarm ? `${activeFarm.name} — Zone Health Map` : "Farm Map & Health Zones"}
+                {activeFarm ? `${activeFarm.name} — ${t("dashboard.zone_map_title")}` : t("dashboard.zone_map_title")}
               </h2>
               {activeFarm && (
                 <p className="text-xs text-muted">
-                  {locationLine} • {activeFarm.area_conversions?.acres ?? ""} acres
+                  {locationLine} • {activeFarm.area_conversions?.acres ?? ""} {t("map.acres")}
                 </p>
               )}
             </div>
             <div className="flex items-center gap-2">
               {patrolSummary.last_source && <ProvenanceBadge source={patrolSummary.last_source} />}
               <Link to="/fields" className="text-xs font-bold text-accent hover:underline">
-                Edit Map / Plots →
+                {t("map.edit_map_link")}
               </Link>
             </div>
           </div>
@@ -333,17 +334,17 @@ export function HomePage() {
             </div>
             {robot ? (
               <div className="space-y-2 text-xs">
-                <div className="flex justify-between"><span className="text-muted">Unit</span><strong>{robot.name} ({robot.serial})</strong></div>
-                <div className="flex justify-between"><span className="text-muted">Firmware</span><strong>{robot.firmware || "v2.4.1"}</strong></div>
-                <div className="flex justify-between"><span className="text-muted">Battery</span><strong>{robot.battery_v ? `${robot.battery_v} V` : "—"}</strong></div>
-                <div className="flex justify-between"><span className="text-muted">Mode</span><strong>{robot.mode || "IDLE"}</strong></div>
-                <div className="flex justify-between"><span className="text-muted">Last seen</span><span>{robot.last_seen_at ? robot.last_seen_at.slice(0, 16).replace("T", " ") : "Never"}</span></div>
+                <div className="flex justify-between"><span className="text-muted">{t("dashboard.unit_label")}</span><strong>{robot.name} ({robot.serial})</strong></div>
+                <div className="flex justify-between"><span className="text-muted">{t("dashboard.firmware_label")}</span><strong>{robot.firmware || "v2.4.1"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">{t("dashboard.battery_label")}</span><strong>{robot.battery_v ? `${robot.battery_v} V` : "—"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">{t("dashboard.mode_label")}</span><strong>{robot.mode || "IDLE"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">{t("dashboard.last_seen_label")}</span><span>{robot.last_seen_at ? robot.last_seen_at.slice(0, 16).replace("T", " ") : "—"}</span></div>
               </div>
             ) : (
               <EmptyStateIllustration
                 icon="robot"
                 title={t("dashboard.no_robot")}
-                description="Request a GE-BOT-1 CHC patrol visit or pair your own unit."
+                description={t("dashboard.request_visit")}
                 action={<Button variant="secondary" onClick={handleRequestVisit} className="text-xs py-2">{t("dashboard.request_visit")}</Button>}
               />
             )}
@@ -358,19 +359,19 @@ export function HomePage() {
             {patrolSummary.last_patrol_at ? (
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
-                  <div className="text-muted">Last Patrol</div>
+                  <div className="text-muted">{t("dashboard.last_patrol")}</div>
                   <div className="font-bold text-ink">{patrolSummary.last_patrol_at.slice(0, 10)}</div>
                 </div>
                 <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
-                  <div className="text-muted">Cells Covered</div>
+                  <div className="text-muted">{t("dashboard.cells_covered")}</div>
                   <div className="font-bold text-ink">{patrolSummary.last_cells_covered || 0}</div>
                 </div>
                 <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
-                  <div className="text-muted">Distance</div>
+                  <div className="text-muted">{t("dashboard.distance_label")}</div>
                   <div className="font-bold text-ink">{Math.round(patrolSummary.last_distance_m || 0)} m</div>
                 </div>
                 <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
-                  <div className="text-muted">Total Patrols</div>
+                  <div className="text-muted">{t("dashboard.total_patrols")}</div>
                   <div className="font-bold text-ink">{patrolSummary.patrols_count || 0}</div>
                 </div>
               </div>
@@ -403,7 +404,7 @@ export function HomePage() {
                 <div className="flex items-center gap-2 text-right">
                   <div>
                     <div className="text-xs font-bold text-ink">{weather.current.wind_speed_kmh ?? "—"} km/h</div>
-                    <div className="text-[11px] text-muted">Gusts {weather.current.wind_gusts_kmh ?? "—"} km/h</div>
+                    <div className="text-[11px] text-muted">{t("dashboard.gusts_label")} {weather.current.wind_gusts_kmh ?? "—"} km/h</div>
                   </div>
                   <span
                     className="w-9 h-9 rounded-full bg-surface border border-borderline flex items-center justify-center"
@@ -457,14 +458,14 @@ export function HomePage() {
           ) : (
             <div className="text-xs text-muted flex items-center gap-1.5">
               <Droplets className="w-4 h-4 text-status-blue" />
-              No robot moisture reading yet.
+              {t("dashboard.no_moisture_yet")}
             </div>
           )}
 
           {shc ? (
             <div className="space-y-2 text-xs">
               <div className="flex items-center justify-between">
-                <span className="text-muted">SHC Date: {shc.sample_date}</span>
+                <span className="text-muted">{t("dashboard.shc_date")}: {shc.sample_date}</span>
                 <ProvenanceBadge source="entered_by_user" />
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -503,7 +504,7 @@ export function HomePage() {
             </Button>
           </div>
           {needsAttention.length === 0 ? (
-            <EmptyStateIllustration icon="healthy" title="All Observed Zones Clear" description={t("dashboard.empty_attention")} />
+            <EmptyStateIllustration icon="healthy" title={t("dashboard.all_clear")} description={t("dashboard.empty_attention")} />
           ) : (
             <div className="space-y-2.5 max-h-60 overflow-y-auto">
               {needsAttention.map((item: any) => (
@@ -512,11 +513,11 @@ export function HomePage() {
                     <span className="font-bold text-ink uppercase">{item.top_threat_id || item.decision_state}</span>
                     <StatusPill tone={item.decision_state} label={item.severity?.bucket || item.decision_state} />
                   </div>
-                  <div className="text-muted">Crop: {item.crop_id || "unknown"}</div>
+                  <div className="text-muted">{getLocalCropName(item.crop_id, lang) || "—"}</div>
                   <div className="flex items-center justify-between pt-1">
                     <ProvenanceBadge source={item.source || "phone"} />
                     <Link to={`/result/${item.scan_id}`} className="font-bold text-accent hover:underline">
-                      View Guidance →
+                      {t("dashboard.open_full")} →
                     </Link>
                   </div>
                 </div>
@@ -561,10 +562,10 @@ export function HomePage() {
           {latestPlan?.totals ? (
             <div className="space-y-1.5 text-xs">
               <div className="text-lg font-bold text-ink">{latestPlan.totals.cost_formatted}</div>
-              <div className="text-muted">{latestPlan.totals.bags} bags • {latestPlan.totals.kg} kg</div>
+              <div className="text-muted">{latestPlan.totals.bags} • {latestPlan.totals.kg} kg</div>
             </div>
           ) : (
-            <p className="text-xs text-muted">Compute whole-bag organic compost & vermicompost rates with cost.</p>
+            <p className="text-xs text-muted">{t("dashboard.fertilizer_empty")}</p>
           )}
           <Link to="/fertilizer" className="inline-block text-xs font-bold text-accent hover:underline pt-1">
             {t("dashboard.open_full")} →
@@ -578,13 +579,13 @@ export function HomePage() {
           </h3>
           {cropCalendar ? (
             <div className="space-y-1 text-xs">
-              <div className="text-base font-bold text-ink uppercase">{cropCalendar.crop_id}</div>
-              <div>Stage: <strong className="uppercase text-accent">{cropCalendar.stage}</strong></div>
-              <div className="text-muted">Days since sowing: {cropCalendar.days_since_sowing ?? "—"} / {cropCalendar.expected_duration_days}d</div>
-              <div className="text-muted">Est. Harvest: {cropCalendar.expected_harvest_date || "Not set"}</div>
+              <div className="text-base font-bold text-ink">{getLocalCropName(cropCalendar.crop_id, lang)}</div>
+              <div>{t("dashboard.stage_label")}: <strong className="text-accent">{t(`scan.stages.${cropCalendar.stage}`, { defaultValue: cropCalendar.stage })}</strong></div>
+              <div className="text-muted">{t("dashboard.days_sown")}: {cropCalendar.days_since_sowing ?? "—"} / {cropCalendar.expected_duration_days}d</div>
+              <div className="text-muted">{t("dashboard.est_harvest")}: {cropCalendar.expected_harvest_date || "—"}</div>
             </div>
           ) : (
-            <p className="text-xs text-muted">Select a plot to track stage progression.</p>
+            <p className="text-xs text-muted">{t("dashboard.plot_switcher")}</p>
           )}
         </Card>
 
@@ -594,7 +595,7 @@ export function HomePage() {
             {t("dashboard.alerts_nearby")}
           </h3>
           {nearbyOutbreaks.length === 0 && expertCases.length === 0 ? (
-            <p className="text-xs text-muted">No active nearby alerts or open expert cases.</p>
+            <p className="text-xs text-muted">{t("dashboard.no_alerts")}</p>
           ) : (
             <div className="space-y-1.5 text-xs">
               {nearbyOutbreaks.map((ob: any, i: number) => (

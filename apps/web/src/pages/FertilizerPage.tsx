@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Calculator, CheckCircle2, Info, Printer } from "lucide-react";
 import { useAppPrefs } from "../AppContext";
+import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
 
@@ -94,7 +95,7 @@ export function FertilizerPage() {
           {/* Controls */}
           <Card className="lg:col-span-4 space-y-4 no-print">
             <div>
-              <label className="text-xs font-bold uppercase text-muted">Select Plot</label>
+              <label className="text-xs font-bold uppercase text-muted">{t("fertilizer.select_plot")}</label>
               <select
                 value={selectedPlotId}
                 onChange={(e) => {
@@ -105,7 +106,7 @@ export function FertilizerPage() {
               >
                 {allPlots.map(({ farmName, plot }) => (
                   <option key={plot.id} value={plot.id}>
-                    {farmName} — {plot.name} ({plot.crop_id}, {plot.area_conversions?.acres ?? ""} ac)
+                    {farmName} — {plot.name} ({getLocalCropName(plot.crop_id, lang)}, {plot.area_conversions?.acres ?? ""} {t("map.acres")})
                   </option>
                 ))}
               </select>
@@ -205,7 +206,7 @@ export function FertilizerPage() {
                   <Card className="bg-amber-50 border-amber-300 space-y-1.5">
                     <div className="font-bold text-sm text-amber-900 flex items-center gap-1.5">
                       <AlertTriangle className="w-4 h-4 text-status-amber" />
-                      Agronomic & Field Safety Warnings
+                      {t("fertilizer.safety_warnings")}
                     </div>
                     <ul className="list-disc pl-5 text-xs text-amber-900 space-y-1">
                       {plan.warnings.map((w: any, i: number) => (
@@ -218,7 +219,7 @@ export function FertilizerPage() {
                 {/* Product Allocation Table */}
                 <Card className="space-y-3 overflow-x-auto max-w-full">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <h2 className="font-bold text-ink">Recommended Product Bags</h2>
+                    <h2 className="font-bold text-ink">{t("fertilizer.recommended_bags")}</h2>
                     <span className="text-xs text-muted">Rounded up to whole bags</span>
                   </div>
                   <div className="overflow-x-auto">

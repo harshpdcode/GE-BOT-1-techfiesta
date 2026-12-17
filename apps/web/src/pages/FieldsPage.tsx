@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Calculator, FlaskConical, MapPin, Plus, Sprout } from "lucide-react";
 import { api, CropItem, FarmItem, PlotCellItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
+import { getLocalCropName } from "../lib/cropNames";
 import { Button, Card, EmptyStateIllustration } from "../components/ui/Primitives";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
@@ -75,7 +76,7 @@ export function FieldsPage() {
             {t("nav.fields")}
           </h1>
           <p className="text-sm text-muted">
-            Draw your farm boundary on satellite imagery, split into plots, and assign standing crops.
+            {t("fields.subtitle")}
           </p>
         </div>
 
@@ -88,14 +89,14 @@ export function FieldsPage() {
             >
               {farms.map((f) => (
                 <option key={f.id} value={f.id}>
-                  {f.name} ({f.area_conversions?.acres ?? 0} ac)
+                  {f.name} ({f.area_conversions?.acres ?? 0} {t("map.acres")})
                 </option>
               ))}
             </select>
           )}
           <Button variant="secondary" onClick={() => setShowNewFarm(!showNewFarm)}>
             <Plus className="w-4 h-4" />
-            New Farm
+            {t("fields.new_farm")}
           </Button>
         </div>
       </div>
@@ -196,25 +197,26 @@ export function FieldsPage() {
               <Card key={p.id} className="space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-xs font-bold uppercase text-accent">{p.crop_id}</div>
+                    <div className="text-xs font-bold uppercase text-accent">{getLocalCropName(p.crop_id, lang)}</div>
                     <h3 className="text-lg font-bold text-ink">{p.name}</h3>
                     <div className="text-xs text-muted">
-                      {p.area_conversions?.acres ?? 0} ac • {p.area_conversions?.guntha ?? 0} guntha • Stage: {p.stage}
+                      {p.area_conversions?.acres ?? 0} {t("map.acres")} • {p.area_conversions?.guntha ?? 0} {t("map.guntha")} •{" "}
+                      {t(`scan.stages.${p.stage}`, { defaultValue: p.stage })}
                     </div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2 text-xs">
                   <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                    Green: {p.cell_summary?.green ?? 0}
+                    {t("fields.plots_green")}: {p.cell_summary?.green ?? 0}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
-                    Watch: {p.cell_summary?.yellow ?? 0}
+                    {t("fields.plots_watch")}: {p.cell_summary?.yellow ?? 0}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200">
-                    Risk: {p.cell_summary?.red ?? 0}
+                    {t("fields.plots_risk")}: {p.cell_summary?.red ?? 0}
                   </span>
                   <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
-                    Grey: {p.cell_summary?.grey ?? 0}
+                    {t("fields.plots_grey")}: {p.cell_summary?.grey ?? 0}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-borderline text-xs">
@@ -223,21 +225,21 @@ export function FieldsPage() {
                     onClick={() => setActivePlotId(p.id)}
                     className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
                   >
-                    <FlaskConical className="w-3.5 h-3.5" /> Soil Card
+                    <FlaskConical className="w-3.5 h-3.5" /> {t("nav.soil")}
                   </Link>
                   <Link
                     to="/rotation"
                     onClick={() => setActivePlotId(p.id)}
                     className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
                   >
-                    <Sprout className="w-3.5 h-3.5" /> Next Crop
+                    <Sprout className="w-3.5 h-3.5" /> {t("nav.rotation")}
                   </Link>
                   <Link
                     to="/fertilizer"
                     onClick={() => setActivePlotId(p.id)}
                     className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
                   >
-                    <Calculator className="w-3.5 h-3.5" /> Organic Plan
+                    <Calculator className="w-3.5 h-3.5" /> {t("nav.fertilizer")}
                   </Link>
                 </div>
               </Card>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AlertTriangle, Ban, CheckCircle2, ExternalLink, RefreshCw, Sprout } from "lucide-react";
 import { useAppPrefs } from "../AppContext";
+import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
 
@@ -74,7 +75,7 @@ export function NextCropPage() {
           >
             {allPlots.map(({ farmName, plot }) => (
               <option key={plot.id} value={plot.id}>
-                {farmName} — {plot.name} ({plot.crop_id})
+                {farmName} — {plot.name} ({getLocalCropName(plot.crop_id, lang)})
               </option>
             ))}
           </select>
@@ -134,8 +135,8 @@ export function NextCropPage() {
                   </div>
 
                   <div className="text-xs bg-canvas rounded-xl px-3 py-2 border border-borderline/60">
-                    <strong>{t("rotation.sowing_window")}:</strong> {rec.sowing_window} • Duration:{" "}
-                    <strong>{rec.duration_days} days</strong>
+                    <strong>{t("rotation.sowing_window")}:</strong> {rec.sowing_window} • {t("rotation.duration_label")}:{" "}
+                    <strong>{rec.duration_days} {t("result.days")}</strong>
                   </div>
 
                   <div className="space-y-1">

@@ -4,20 +4,24 @@ import "@geoman-io/leaflet-geoman-free";
 import * as turf from "@turf/turf";
 import { useTranslation } from "react-i18next";
 import {
+  Check,
   Compass,
   Grid2x2,
   Layers,
   LocateFixed,
-  Pencil,
+  MousePointerClick,
   Save,
   Search,
   Sparkles,
   Square,
   Trash2,
+  Undo2,
   WifiOff,
   X,
 } from "lucide-react";
 import { api, CropItem, FarmItem, PlotCellItem, PlotItem } from "../../lib/api";
+import { getLocalCropName } from "../../lib/cropNames";
+import { useAppPrefs } from "../../AppContext";
 import { Button, Card, ProvenanceBadge } from "../ui/Primitives";
 
 const ESRI_URL =
@@ -89,13 +93,20 @@ export function FarmMapEditor({
   draftKey = "gebot_map_draft",
 }: FarmMapEditorProps) {
   const { t } = useTranslation();
+  const { lang } = useAppPrefs();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const baseLayerRef = useRef<L.TileLayer | null>(null);
   const overlayGroupRef = useRef<L.FeatureGroup | null>(null);
+  const drawDraftGroupRef = useRef<L.FeatureGroup | null>(null);
 
   const [baseStyle, setBaseStyle] = useState<"satellite" | "street">("satellite");
   const [drawTarget, setDrawTarget] = useState<"boundary" | "plot">(farm?.boundary_geojson ? "plot" : "boundary");
+  const [pointDrawActive, setPointDrawActive] = useState(false);
+  const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
+  const pointDrawActiveRef = useRef(false);
+  pointDrawActiveRef.current = pointDrawActive;
+
   const [pendingGeojson, setPendingGeojson] = useState<any>(() => {
     try {
       const saved = localStorage.getItem(draftKey);
@@ -132,8 +143,16 @@ export function FarmMapEditor({
     };
   }, []);
 
+  const draftGeoPreview = useMemo(() => {
+    if (draftPoints.length >= 3) {
+      const ring = [...draftPoints.map(([lat, lon]) => [lon, lat]), [draftPoints[0][1], draftPoints[0][0]]];
+      return { type: "Polygon", coordinates: [ring] };
+    }
+    return null;
+  }, [draftPoints]);
+
   const previewArea = useMemo(() => {
-    const geo = pendingGeojson || farm?.boundary_geojson;
+    const geo = pendingGeojson || draftGeoPreview || farm?.boundary_geojson;
     if (!geo) return null;
     try {
       const feature = geo.type === "Feature" ? geo : turf.feature(geo);
@@ -150,7 +169,7 @@ export function FarmMapEditor({
     } catch {
       return null;
     }
-  }, [pendingGeojson, farm]);
+  }, [pendingGeojson, draftGeoPreview, farm]);
 
   // Initialize Leaflet map once
   useEffect(() => {
@@ -160,16 +179,28 @@ export function FarmMapEditor({
     const map = L.map(containerRef.current, {
       center,
       zoom: 17,
+      maxZoom: 21,
       zoomControl: true,
     });
     const tile = L.tileLayer(ESRI_URL, {
-      maxZoom: 19,
+      maxNativeZoom: 17,
+      maxZoom: 21,
       attribution: "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics",
     }).addTo(map);
     baseLayerRef.current = tile;
 
     const group = L.featureGroup().addTo(map);
     overlayGroupRef.current = group;
+
+    const draftGroup = L.featureGroup().addTo(map);
+    drawDraftGroupRef.current = draftGroup;
+
+    // Point-by-point interactive click handler
+    map.on("click", (e: L.LeafletMouseEvent) => {
+      if (!pointDrawActiveRef.current) return;
+      setErrorMsg("");
+      setDraftPoints((prev) => [...prev, [e.latlng.lat, e.latlng.lng]]);
+    });
 
     if (mode === "draw" && (map as any).pm) {
       (map as any).pm.setGlobalOptions({
@@ -186,7 +217,6 @@ export function FarmMapEditor({
         } catch {
           // ignore
         }
-        // Keep shape in overlay until saved
         group.addLayer(layer);
       });
     }
@@ -197,10 +227,11 @@ export function FarmMapEditor({
       mapRef.current = null;
       baseLayerRef.current = null;
       overlayGroupRef.current = null;
+      drawDraftGroupRef.current = null;
     };
   }, [draftKey, mode]);
 
-  // Switch tile layer
+  // Switch tile layer cleanly with maxNativeZoom so high zooms over-scale crisp tiles instead of showing "Map data not yet available"
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -208,7 +239,8 @@ export function FarmMapEditor({
       map.removeLayer(baseLayerRef.current);
     }
     const tile = L.tileLayer(baseStyle === "satellite" ? ESRI_URL : OSM_URL, {
-      maxZoom: 19,
+      maxNativeZoom: baseStyle === "satellite" ? 17 : 19,
+      maxZoom: 21,
       attribution:
         baseStyle === "satellite"
           ? "Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics"
@@ -217,6 +249,59 @@ export function FarmMapEditor({
     tile.bringToBack();
     baseLayerRef.current = tile;
   }, [baseStyle]);
+
+  // Render live point-by-point drawing lines, pins & polygon preview
+  useEffect(() => {
+    const map = mapRef.current;
+    const dGroup = drawDraftGroupRef.current;
+    if (!map || !dGroup) return;
+    dGroup.clearLayers();
+
+    if (containerRef.current) {
+      containerRef.current.style.cursor = pointDrawActive ? "crosshair" : "";
+    }
+
+    if (draftPoints.length === 0) return;
+
+    if (draftPoints.length >= 2) {
+      const line = L.polyline(draftPoints, {
+        color: "#F59E0B",
+        weight: 3,
+        dashArray: "6 5",
+      });
+      dGroup.addLayer(line);
+    }
+
+    if (draftPoints.length >= 3) {
+      const poly = L.polygon(draftPoints, {
+        color: "#1565D8",
+        weight: 2.5,
+        fillColor: "#1565D8",
+        fillOpacity: 0.22,
+      });
+      dGroup.addLayer(poly);
+    }
+
+    draftPoints.forEach((pt, idx) => {
+      const isFirst = idx === 0;
+      const pin = L.circleMarker(pt, {
+        radius: isFirst ? 8 : 6,
+        color: "#FFFFFF",
+        weight: 2,
+        fillColor: isFirst ? "#2F7D5B" : "#F59E0B",
+        fillOpacity: 1,
+      }).bindTooltip(isFirst && draftPoints.length >= 3 ? "Point 1 (Click to close)" : `Point ${idx + 1}`);
+      if (isFirst) {
+        pin.on("click", (ev: any) => {
+          L.DomEvent.stopPropagation(ev);
+          if (draftPoints.length >= 3) {
+            completePointDraw();
+          }
+        });
+      }
+      dGroup.addLayer(pin);
+    });
+  }, [draftPoints, pointDrawActive]);
 
   // Render farm boundary, plots, cells, robot path, disease pins
   useEffect(() => {
@@ -248,13 +333,17 @@ export function FarmMapEditor({
           fillOpacity: showZones && cells.length > 0 ? 0.08 : 0.25,
         },
       });
-      pLayer.on("click", () => {
+      pLayer.on("click", (ev: any) => {
+        if (pointDrawActiveRef.current) return; // let click drop boundary corner instead
+        L.DomEvent.stopPropagation(ev);
         setSelectedPlotId(p.id);
         setPlotCrop(p.crop_id);
         setPlotName(p.name);
         setPlotSowing(p.sowing_date || "");
       });
-      pLayer.bindTooltip(`${p.name} (${p.crop_id}) • ${p.area_conversions?.acres ?? ""} ac`, { sticky: true });
+      pLayer.bindTooltip(`${p.name} (${getLocalCropName(p.crop_id, lang)}) • ${p.area_conversions?.acres ?? ""} ${t("map.acres")}`, {
+        sticky: true,
+      });
       group.addLayer(pLayer);
     }
 
@@ -269,7 +358,9 @@ export function FarmMapEditor({
             fillOpacity: c.status === "grey" ? 0.28 : 0.52,
           },
         });
-        cLayer.on("click", async () => {
+        cLayer.on("click", async (ev: any) => {
+          if (pointDrawActiveRef.current) return;
+          L.DomEvent.stopPropagation(ev);
           setCellLoading(true);
           try {
             const detail = await api.cellDetail(c.id);
@@ -322,16 +413,42 @@ export function FarmMapEditor({
     try {
       const bounds = group.getBounds();
       if (bounds.isValid()) {
-        map.fitBounds(bounds, { padding: [24, 24], maxZoom: 18 });
+        map.fitBounds(bounds, { padding: [24, 24], maxZoom: 17 });
       }
     } catch {
       // ignore empty bounds
     }
-  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId]);
+  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId, lang]);
+
+  const startPointByPoint = () => {
+    setErrorMsg("");
+    setPendingGeojson(null);
+    setDraftPoints([]);
+    setPointDrawActive(true);
+  };
+
+  const completePointDraw = () => {
+    if (draftPoints.length < 3) {
+      setErrorMsg("Drop at least 3 corner points on the map before completing.");
+      return;
+    }
+    const ring = [...draftPoints.map(([lat, lon]) => [lon, lat]), [draftPoints[0][1], draftPoints[0][0]]];
+    const gj = { type: "Polygon", coordinates: [ring] };
+    setPendingGeojson(gj);
+    setDraftPoints([]);
+    setPointDrawActive(false);
+    try {
+      localStorage.setItem(draftKey, JSON.stringify(gj));
+    } catch {
+      // ignore
+    }
+  };
 
   const startShape = (shape: "Rectangle" | "Polygon") => {
     const map = mapRef.current as any;
     if (!map?.pm) return;
+    setPointDrawActive(false);
+    setDraftPoints([]);
     setErrorMsg("");
     map.pm.enableDraw(shape, { snappable: true, finishOn: "dblclick" });
   };
@@ -454,86 +571,130 @@ export function FarmMapEditor({
 
       {/* Draw Toolbar (Draw mode) */}
       {mode === "draw" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-canvas border border-borderline p-2.5">
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setDrawTarget("boundary")}
-              className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[42px] ${
-                drawTarget === "boundary" ? "bg-ink text-white" : "bg-surface border border-borderline text-ink"
-              }`}
-            >
-              1. Farm Boundary
-            </button>
-            {farm && (
+        <div className="space-y-2 rounded-2xl bg-canvas border border-borderline p-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() => setDrawTarget("plot")}
+                onClick={() => setDrawTarget("boundary")}
                 className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[42px] ${
-                  drawTarget === "plot" ? "bg-ink text-white" : "bg-surface border border-borderline text-ink"
+                  drawTarget === "boundary" ? "bg-ink text-white" : "bg-surface border border-borderline text-ink"
                 }`}
               >
-                2. Add Plot Inside
+                {t("map.draw_target_boundary")}
               </button>
+              {farm && (
+                <button
+                  type="button"
+                  onClick={() => setDrawTarget("plot")}
+                  className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[42px] ${
+                    drawTarget === "plot" ? "bg-ink text-white" : "bg-surface border border-borderline text-ink"
+                  }`}
+                >
+                  {t("map.draw_target_plot")}
+                </button>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={startPointByPoint}
+              className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[44px] inline-flex items-center gap-1.5 ${
+                pointDrawActive ? "bg-amber-500 text-white shadow-sm" : "bg-accent text-white"
+              }`}
+            >
+              <MousePointerClick className="w-4 h-4" />
+              {t("map.draw_points")}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => startShape("Rectangle")}
+              className="px-3 py-2 rounded-xl bg-surface border border-borderline text-ink text-xs font-bold min-h-[44px] inline-flex items-center gap-1.5"
+            >
+              <Square className="w-4 h-4 text-accent" />
+              {t("map.draw_rect")}
+            </button>
+
+            {pendingGeojson && (
+              <>
+                {drawTarget === "plot" && (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <input
+                      value={plotName}
+                      onChange={(e) => setPlotName(e.target.value)}
+                      placeholder="Plot Name"
+                      className="px-2.5 py-1.5 rounded-xl border border-borderline bg-surface text-xs min-h-[40px] w-28"
+                    />
+                    <select
+                      value={plotCrop}
+                      onChange={(e) => setPlotCrop(e.target.value)}
+                      className="px-2.5 py-1.5 rounded-xl border border-borderline bg-surface text-xs min-h-[40px]"
+                    >
+                      {(crops.length ? crops : [{ crop_id: "tomato", display_name: "Tomato" }, { crop_id: "wheat", display_name: "Wheat" }, { crop_id: "cotton", display_name: "Cotton" }, { crop_id: "groundnut", display_name: "Groundnut" }]).map((c) => (
+                        <option key={c.crop_id} value={c.crop_id}>
+                          {getLocalCropName(c.crop_id, lang) || c.display_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+                <Button onClick={handleSave} disabled={saving} className="text-xs py-2 px-3 min-h-[42px]">
+                  <Save className="w-4 h-4" />
+                  {saving ? "..." : drawTarget === "boundary" ? t("map.save_boundary") : t("map.assign_crop")}
+                </Button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPendingGeojson(null);
+                    localStorage.removeItem(draftKey);
+                  }}
+                  className="p-2 rounded-xl border border-borderline text-muted hover:text-status-red min-h-[40px]"
+                  title="Discard draft shape"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </>
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => startShape("Rectangle")}
-            className="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold min-h-[44px] inline-flex items-center gap-1.5"
-          >
-            <Square className="w-4 h-4" />
-            {t("map.draw_rect")}
-          </button>
-          <button
-            type="button"
-            onClick={() => startShape("Polygon")}
-            className="px-3 py-2 rounded-xl bg-surface border border-borderline text-ink text-xs font-bold min-h-[44px] inline-flex items-center gap-1.5"
-          >
-            <Pencil className="w-4 h-4 text-accent" />
-            {t("map.draw_poly")}
-          </button>
-
-          {pendingGeojson && (
-            <>
-              {drawTarget === "plot" && (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <input
-                    value={plotName}
-                    onChange={(e) => setPlotName(e.target.value)}
-                    placeholder="Plot Name"
-                    className="px-2.5 py-1.5 rounded-xl border border-borderline bg-surface text-xs min-h-[40px] w-28"
-                  />
-                  <select
-                    value={plotCrop}
-                    onChange={(e) => setPlotCrop(e.target.value)}
-                    className="px-2.5 py-1.5 rounded-xl border border-borderline bg-surface text-xs min-h-[40px]"
-                  >
-                    {(crops.length ? crops : [{ crop_id: "tomato", display_name: "Tomato" }, { crop_id: "wheat", display_name: "Wheat" }, { crop_id: "cotton", display_name: "Cotton" }, { crop_id: "groundnut", display_name: "Groundnut" }]).map((c) => (
-                      <option key={c.crop_id} value={c.crop_id}>
-                        {c.display_name || c.crop_id}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-              <Button onClick={handleSave} disabled={saving} className="text-xs py-2 px-3 min-h-[42px]">
-                <Save className="w-4 h-4" />
-                {saving ? "Saving..." : drawTarget === "boundary" ? t("map.save_boundary") : t("map.assign_crop")}
-              </Button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPendingGeojson(null);
-                  localStorage.removeItem(draftKey);
-                }}
-                className="p-2 rounded-xl border border-borderline text-muted hover:text-status-red min-h-[40px]"
-                title="Discard draft shape"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </>
+          {/* Active Point-by-Point Guidance Bar */}
+          {pointDrawActive && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs">
+              <span className="font-semibold text-amber-950">
+                {t("map.points_hint", { count: draftPoints.length })}
+              </span>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={draftPoints.length === 0}
+                  onClick={() => setDraftPoints((p) => p.slice(0, -1))}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface border border-borderline font-bold text-ink disabled:opacity-40 inline-flex items-center gap-1 min-h-[36px]"
+                >
+                  <Undo2 className="w-3.5 h-3.5" />
+                  {t("map.undo_point")}
+                </button>
+                <button
+                  type="button"
+                  disabled={draftPoints.length < 3}
+                  onClick={completePointDraw}
+                  className="px-3 py-1.5 rounded-lg bg-accent text-white font-bold disabled:opacity-40 inline-flex items-center gap-1 min-h-[36px]"
+                >
+                  <Check className="w-3.5 h-3.5" />
+                  {t("map.finish_shape")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPointDrawActive(false);
+                    setDraftPoints([]);
+                  }}
+                  className="px-2.5 py-1.5 rounded-lg bg-surface border border-borderline text-muted hover:text-status-red font-bold min-h-[36px]"
+                >
+                  {t("map.cancel_draw")}
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -544,15 +705,15 @@ export function FarmMapEditor({
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-surface border border-borderline cursor-pointer">
               <input type="checkbox" checked={showZones} onChange={(e) => setShowZones(e.target.checked)} className="w-4 h-4 min-h-0 accent-accent" />
-              <span>Health Grid</span>
+              <span>{t("map.health_grid")}</span>
             </label>
             <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-surface border border-borderline cursor-pointer">
               <input type="checkbox" checked={showPins} onChange={(e) => setShowPins(e.target.checked)} className="w-4 h-4 min-h-0 accent-accent" />
-              <span>Disease Pins</span>
+              <span>{t("map.disease_pins")}</span>
             </label>
             <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-surface border border-borderline cursor-pointer">
               <input type="checkbox" checked={showRobotPath} onChange={(e) => setShowRobotPath(e.target.checked)} className="w-4 h-4 min-h-0 accent-accent" />
-              <span>Robot Path</span>
+              <span>{t("map.robot_path")}</span>
             </label>
           </div>
           {onAsOfDateChange && (
@@ -603,7 +764,7 @@ export function FarmMapEditor({
               </button>
             </div>
             {cellLoading ? (
-              <div className="text-sm text-muted py-6 text-center">Loading cell inspection...</div>
+              <div className="text-sm text-muted py-6 text-center">...</div>
             ) : (
               selectedCell && (
                 <>
@@ -612,13 +773,12 @@ export function FarmMapEditor({
                       className="px-2.5 py-1 rounded-full text-xs font-bold text-white uppercase"
                       style={{ backgroundColor: ZONE_COLORS[selectedCell.status?.status || "grey"] }}
                     >
-                      {selectedCell.status?.status || "grey"}
+                      {t(`zones.${selectedCell.status?.status || "grey"}`)}
                     </span>
                     <ProvenanceBadge source={selectedCell.status?.source || "computed"} timestamp={selectedCell.status?.last_observed_at} />
                   </div>
                   <div className="text-xs text-muted">
-                    Row {selectedCell.cell?.row}, Col {selectedCell.cell?.col} • Leaf: <strong>{selectedCell.status?.leaf_state}</strong> • Soil:{" "}
-                    <strong>{selectedCell.status?.soil_state}</strong>
+                    ({selectedCell.cell?.row}, {selectedCell.cell?.col}) • {selectedCell.status?.leaf_state} • {selectedCell.status?.soil_state}
                   </div>
                   <div className="space-y-1">
                     <div className="text-xs font-bold text-ink">{t("zones.reasons")}</div>
@@ -633,8 +793,7 @@ export function FarmMapEditor({
                       <div className="text-xs font-bold text-ink">{t("zones.readings")}</div>
                       {selectedCell.readings.slice(0, 3).map((rd: any, i: number) => (
                         <div key={i} className="text-[11px] bg-canvas rounded-lg p-2 border border-borderline/60">
-                          Moisture raw: <strong>{rd.soil_moisture_raw}</strong> • Temp: <strong>{rd.air_temp_c}°C</strong> • RH:{" "}
-                          <strong>{rd.humidity_pct}%</strong>
+                          {rd.soil_moisture_raw} • {rd.air_temp_c}°C • {rd.humidity_pct}%
                         </div>
                       ))}
                     </div>
@@ -651,7 +810,6 @@ export function FarmMapEditor({
         <Card className="bg-canvas/70 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-bold uppercase text-accent">Selected Plot</div>
               <div className="font-bold text-ink">
                 {selectedPlot.name} ({selectedPlot.area_conversions?.acres ?? ""} {t("map.acres")})
               </div>
@@ -666,7 +824,7 @@ export function FarmMapEditor({
                 className="px-3 py-1.5 rounded-xl bg-red-50 text-status-red border border-status-red/30 text-xs font-bold min-h-[38px] inline-flex items-center gap-1"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Delete Plot
+                Delete
               </button>
             )}
           </div>
@@ -679,7 +837,7 @@ export function FarmMapEditor({
             >
               {crops.map((c) => (
                 <option key={c.crop_id} value={c.crop_id}>
-                  {c.display_name}
+                  {getLocalCropName(c.crop_id, lang) || c.display_name}
                 </option>
               ))}
             </select>
@@ -696,7 +854,7 @@ export function FarmMapEditor({
                 className="text-xs py-2 min-h-[42px]"
               >
                 <Sparkles className="w-4 h-4" />
-                Update Crop
+                {t("map.assign_crop")}
               </Button>
             )}
             {onSplitPlot && (
