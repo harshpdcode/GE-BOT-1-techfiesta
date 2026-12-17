@@ -1,6 +1,7 @@
-# Environment variables (never commit .env)
+# Environment variables (never commit .env or local credential notes)
 .env
 .env.local
+run.txt
 
 # Python
 __pycache__/
