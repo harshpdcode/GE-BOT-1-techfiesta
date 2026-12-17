@@ -80,3 +80,18 @@
 - **Verification:**
   - `.venv\Scripts\alembic.exe upgrade head` succeeded on SQLite schema.
   - `.venv\Scripts\pytest.exe -v tests/`: **24 passed** (`test_auth_and_idor.py`, `test_geometry_robot_agronomy.py`, `test_api.py`, `test_knowledge.py`, `test_ml.py`).
+
+## Upgrade Phases 7–9 — 11-Language UI, Interactive GIS & Agronomy Frontend, Visual QA & Test Users (2026-12-17)
+- **Status:** Complete (Visual QA 0 console errors & 0 overflow at 360/768/1440px; `check_i18n.py` passed; pytest verified)
+- **11-Language i18n & Noto Fonts (`apps/web/src/i18n.ts`, `apps/web/src/locales/*.json`, `locales/glossary.csv`, `knowledge/local_names_11.json`, `scripts/check_i18n.py`):**
+  - Bundled self-hosted `@fontsource/noto-sans-*` packs across 11 Indian languages (`en, gu, mr, hi` reviewed; `pa, bn, ta, te, kn, ml, or` flagged with review banner).
+  - Build-time `scripts/check_i18n.py` validates 232 keys × 11 languages, placeholders, glossary sources, and 21 crop names.
+- **Full Multi-User Frontend (`apps/web/src/pages/` & `apps/web/src/components/map/FarmMapEditor.tsx`):**
+  - `LoginPage`, `RegisterPage` (DPDPA 2023 consent), 6-step resumable `OnboardingPage` (LGD cascading picker + voice read-out + map draw).
+  - `FarmMapEditor`: Esri Satellite HD / OSM toggle, Leaflet-Geoman rectangle & polygon tools, plot grid splitting, geodesic area readout (`acres`, `hectares`, `guntha`), 5–25 m zone health grid with date slider and side cell inspection drawer.
+  - Upgraded `HomePage` 12-col farmer dashboard (farm/plot switcher, hero map, robot status, patrol summary, Open-Meteo wind direction compass + 5-day forecast, soil snapshot, needs attention, crop calendar, next-crop & organic fertilizer shortcuts, nearby outbreak alerts, SVG empty states, provenance badges).
+  - Built `SoilCardPage`, `NextCropPage`, `FertilizerPage`, and 9-tab `AdminPage` (`/admin`) Control Center + XLSX/PDF downloads.
+- **Visual QA & Test Accounts (`scripts/visual_qa.py`, `scripts/setup_test_users.py`, `docs/`):**
+  - Updated `README.md`, `docs/ARCHITECTURE.md`, `docs/SECURITY_PRIVACY.md`, `docs/DEMO_SCRIPT.md`, `docs/JUDGE_QA.md`, and `docs/SLIDES_CONTENT.md` (`mobilenetv3_large_100` alignment).
+  - Playwright Visual QA passed with **0 JS console errors** and **0 horizontal overflow** across `360px`, `768px`, and `1440px` screenshots in `docs/screenshots/`.
+  - Local `ge-bot-1.db` seeded with 1 Admin and 2 multi-plot Farmers via `scripts/setup_test_users.py`.

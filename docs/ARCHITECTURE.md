@@ -2,24 +2,32 @@
 
 ```mermaid
 flowchart LR
-  Farmer["Farmer PWA (React + Vite + IndexedDB + Voice)"] -->|"HTTPS / Image + Context"| API["FastAPI Backend (apps/api)"]
-  Officer["KVK Expert & Officer Dashboard"] -->|"RBAC X-Role / Filters"| API
+  Farmer["Farmer PWA (React + Vite + Leaflet/Geoman + IndexedDB + 11 Languages)"] -->|"HttpOnly JWT + X-CSRF-Token"| API["FastAPI Multi-User Backend (apps/api)"]
+  Admin["Admin & Agronomist Control Center (/admin)"] -->|"Audited RBAC (farmer|admin)"| API
+  Robot["GE-BOT-1 Field Robot / Simulator (APM 2.8 + ESP32-S3 + RPi)"] -->|"Device Bearer Token (/api/robot/*)"| API
 
-  subgraph Inference_and_Context["Explainable Decision Pipeline"]
-    QG["Image Quality Gate (Laplacian Blur + Brightness + Leaf %)" ] --> CV["MobileNetV3-Large ONNX + Temp Scaling (T=0.906)"]
-    CV --> Fusion["Fusion Engine (Image + Weather + Stage + Season + Neighbours)"]
-    OM["Open-Meteo 7d+5d Weather (1h SQLite Cache) + Indo-Blightcast"] --> Fusion
-    KB["Verified Knowledge Base (ICAR / SAU / CIB&RC only)"] --> Fusion
-    Fusion -->|"Likely / Possible / Uncertain / Healthy-at-Risk"| Guard["Gemini Guardrail (JSON 2nd Opinion + Numeric-Checked Simplifier)"]
+  subgraph Backend_Services["Explainable & Provenance-Tracked Services"]
+    Geo["GIS Service (shapely + pyproj.Geod + 5-25m Plot Cells)"]
+    Zone["Zone Health Engine (Green / Yellow / Red / Grey)"]
+    CV["MobileNetV3-Large ONNX (T=0.906) + Quality Gate"]
+    OM["Open-Meteo Weather, Wind & Rainfall Archive (1h Cache)"]
+    Agron["Rotation & Organic Fertilizer Engines (Sourced Rules + LP)"]
+    Rep["Playwright Chromium PDF & XLSX Exporter (Noto Fonts)"]
   end
 
-  API --> QG
-  API --> DB[("SQLite / PostgreSQL + Audit Log")]
+  API --> Geo
+  API --> Zone
+  API --> CV
+  API --> OM
+  API --> Agron
+  API --> Rep
+  API --> DB[("SQLite / PostgreSQL + Alembic + Audit Log")]
 ```
 
 ## Key Design Decisions
 
-1. **Single Python backend for ML & API:** ONNX Runtime (`ml/models/classifier.onnx`, ~15.7 ms CPU latency) runs directly inside FastAPI without heavy worker queues, Redis, or MinIO.
-2. **Evidence & Guardrail Separation:** Gemini never generates pesticide recommendations from memory. Recommendations always originate from `knowledge/interventions.csv` (`status = verified` only), and a numeric consistency guard discards any simplified Gemini text whose numbers deviate from the verified source record.
-3. **Offline-First Farmer PWA:** Scans taken without connectivity queue inside IndexedDB (`ge-bot-1-offline`) and automatically sync once connectivity returns. Self-hosted Noto Sans Devanagari and Gujarati fonts avoid tofu rendering on rural Android handsets.
-4. **Future Roadmap (Not Yet Implemented):** Automated ingestion of geo-tagged canopy imagery from the team's **GE-Bot-1** field rover can post directly to `POST /api/scan` via a field robot client token.
+1. **Zero Header Spoofing Auth & IDOR Protection:** Argon2id password hashing, 10-digit Indian mobile/email login, `HttpOnly` JWT access + rotating refresh cookies, CSRF double-submit tokens (`X-CSRF-Token`), and centralized `scoped_query` / `require_owned` filters across all farmer resources.
+2. **GIS Source of Truth on Server:** While Leaflet-Geoman and Turf provide responsive client previews at `360px+` mobile widths, `shapely` and `pyproj.Geod` recompute geodesic areas and validate containment/non-overlap on every plot write.
+3. **Provenance & Honest Color Mapping:** Cells without observations in the freshness window remain **grey** (`No data yet`), low-confidence scans become **yellow** (`Watch`), and simulated robot data uses the identical public `/api/robot/*` endpoints tagged `source = simulator`.
+4. **Hardware Sensor Boundaries:** The ESP32-S3 measures soil moisture, ambient temperature, humidity, and battery voltage (`measured_by_robot`); NPK, pH, EC, and organic carbon enter strictly through farmer-submitted Soil Health Cards (`entered_by_user`).
+5. **11-Language Offline PWA & Guardrailed AI:** Bundled Noto Sans font packs (`en, hi, gu, mr, pa, bn, ta, te, kn, ml, or`), build-validated keys (`scripts/check_i18n.py`), IndexedDB offline scan queue, and numeric-guarded Gemini fallback templates.

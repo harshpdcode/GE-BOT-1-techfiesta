@@ -1,39 +1,58 @@
-# GE-BOT-1 — AI-Based Crop Disease & Pest Early Warning
+# GE-BOT-1 — Multi-User Field Monitoring, Smart Robotics & Precision Agronomy
 
-**GE-BOT-1** combines calibrated leaf computer vision, 7-day + 5-day Open-Meteo weather-risk rules (including **INDO-BLIGHTCAST**), crop stage/season context, and nearby outbreak signals into explainable, local-language guidance (Gujarati, Marathi, Hindi, English) backed by verified Indian agricultural sources — with automatic escalation to KVK/SAU experts whenever the model is uncertain.
+**GE-BOT-1** upgrades calibrated crop disease vision (`mobilenetv3_large_100` ONNX) into a full multi-user farm monitoring platform: farmers register with Argon2id + `HttpOnly` JWT authentication, complete 6-step LGD-backed onboarding, draw farm boundaries and crop plots on Esri Satellite / OpenStreetMap imagery, inspect red/yellow/green/grey field health cells powered by **GE-BOT-1 robot patrols** (`measured_by_robot`) and phone leaf scans, track **Soil Health Card** limits (ICAR-IISS / TNAU), generate **rule-based next-crop rotation plans**, compute **whole-bag scientific organic fertilizer plans**, and download **Gujarati/Hindi/Marathi/English Farm Health PDF reports** via an audited Admin Control Center.
 
-> **Honesty & Safety Commitments:** Zero invented facts (`status=UNVERIFIED` rows never reach farmers) • All metrics read live from [`ml/reports/metrics.json`](ml/reports/metrics.json) • Numeric-checked Gemini simplifier • Simulated Pune/Gujarat fields clearly tagged `SIMULATED DEMO DATA`.
+> **Honesty, Provenance & Safety Rules:**
+> - **Provenance everywhere:** Every displayed value carries its source (`measured_by_robot`, `entered_by_user`, `computed`, `external_api`, `knowledge_base`, or `simulator`).
+> - **Unknown is NEVER green:** Unobserved or stale map cells stay **grey** (`No data yet`). Low-confidence findings count as **yellow (`Watch`)**, never `Red`.
+> - **Zero fake metrics & verified agronomy:** All ML figures come directly from [`ml/reports/metrics.json`](ml/reports/metrics.json); `UNVERIFIED` KB rows never reach farmers; robot sensors measure moisture, temp, humidity & GPS (NPK/pH/OC come strictly from farmer Soil Health Cards).
 
-## Quick Start (Under 10 Commands)
+## Quick Start
 
 ```powershell
-# 1. Create virtual environment & install Python dependencies
+# 1. Virtual environment & dependencies
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
 
-# 2. Configure environment variables (optional GEMINI_API_KEY stays server-side only)
+# 2. Configure .env (GEMINI_API_KEY stays server-side only)
 copy .env.example .env
 
-# 3. Verify knowledge base URLs & run test suite
+# 3. Run Alembic schema migrations (preserves existing rows)
+.\.venv\Scripts\alembic.exe upgrade head
+
+# 4. Create the first Admin account via CLI (never stored in git)
+.\.venv\Scripts\python.exe -m apps.api.cli create-admin
+
+# 5. Optional: Create realistic sample farmer + admin accounts with populated farms, plots & robot patrol
+.\.venv\Scripts\python.exe -m scripts.setup_test_users
+
+# 6. Validate 11-language translations & run full backend test suite
+.\.venv\Scripts\python.exe scripts\check_i18n.py
 .\.venv\Scripts\pytest.exe -v tests\
 
-# 4. Seed 40 simulated demo fields/alerts across Pune & Gujarat (optional for dashboard demo)
-.\.venv\Scripts\python.exe scripts\seed_demo.py
-
-# 5. Build the React PWA frontend (pre-bundled Noto Sans Gujarati & Devanagari fonts)
+# 7. Build the React + Leaflet-Geoman + 11-language Noto PWA frontend
 cd apps\web; npm install; npm run build; cd ..\..
 
-# 6. Start the full-stack FastAPI server (serves API + built PWA on port 8000)
+# 8. Start FastAPI server (API + Web UI on port 8000)
 .\.venv\Scripts\uvicorn.exe apps.api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000` (or `/design`, `/expert`, `/dashboard`, `/evidence`, `/docs` for OpenAPI).
+## Key URLs
+- `/` — Farmer Dashboard (Zone Health Map, Robot Status, Weather & Wind Compass, Soil Snapshot, Needs Attention, Next Crop, Organic Plan, Crop Calendar, Alerts)
+- `/login`, `/register`, `/onboarding` — Argon2id + cookie session auth & 6-step LGD farm onboarding
+- `/fields` — Interactive Esri Satellite / OSM map editor (rectangle & polygon tools, NxM plot splitting, server `pyproj.Geod` area, `5–25 m` health grid)
+- `/scan` — Guided foliar leaf scanner (offline IndexedDB queue + plot/cell tagging)
+- `/soil` — Guided Soil Health Card entry & ICAR-IISS / TNAU ratings
+- `/rotation` — Rule-based Next-Crop rotation engine (legume N-credit trade-offs + sourced climate/family filters)
+- `/fertilizer` — Bounded-LP Organic Fertilizer & Compost Calculator (animal vs crop waste, whole-bag rounding, INR currency formatting)
+- `/admin` — Admin Control Center (Overview KPIs, User inspection + PDF/XLSX export + temp password reset, Expert Case Queue, Robot Fleet tokens, Service Requests, Organic Products, KB Verification, Translations, Audit Log)
+- `/evidence` — Live Model Card & metrics read from [`ml/reports/metrics.json`](ml/reports/metrics.json)
 
 ## Repository Layout
-
-- `knowledge/` — Verified crop/region/season/threat/intervention CSVs, `weather_rules.json` (Indo-Blightcast + TNAU rules + generic fallback), `helplines.json` (KCC `1800-180-1551`), and `verification_report.md`.
-- `ml/` — Dataset registry (`DATASETS.md`), split deduplication (`prepare_splits.py`), two-stage MobileNetV3-Large trainer + temperature calibration + ONNX export (`train.py`), lesion severity estimator (`severity.py`), evaluation (`eval.py` -> `reports/metrics.json`, `reports/report.md`), and Colab GPU notebook (`notebooks/train_ge_bot_1.ipynb`).
-- `apps/api/` — FastAPI backend, SQLite/PostgreSQL models, explainable decision fusion engine, Open-Meteo 1h weather cache, Gemini guardrails, EXIF stripper, and RBAC routes.
-- `apps/web/` — Offline-first React + TypeScript + Tailwind + Framer Motion + Leaflet + Recharts + IndexedDB PWA.
-- `scripts/` — Knowledge verifier (`verify_knowledge.py`), demo seeder (`seed_demo.py`), own-field collection guide (`collect_field_data.md`).
-- `docs/` — `ARCHITECTURE.md`, `SECURITY_PRIVACY.md`, `DEMO_SCRIPT.md`, `JUDGE_QA.md`, `RESEARCH_LOG.md`, `TRANSLATION_REVIEW.md`, `PROGRESS.md`.
+- `alembic/` — Schema migrations (`0001_upgrade_schema`).
+- `apps/api/` — FastAPI app, routers (`auth`, `onboarding`, `farms`, `soil`, `robot`, `agronomy`, `admin`), services (`geo_service`, `zone_engine`, `mission_planner`, `rotation_engine`, `fertilizer_engine`, `weather_service`, `report_service`).
+- `apps/web/` — React 18 + Vite + TypeScript + Tailwind + Framer Motion + Leaflet/Geoman + Turf + 11-language i18next PWA.
+- `knowledge/` — Verified crop/threat/intervention CSVs, `soil_ratings.json`, `zone_rules.json`, `lgd_locations.json`, `crop_nutrient_targets.csv`, `fertilizer_constants.json`, `rotation_crops.csv`, `local_names_11.json`.
+- `locales/glossary.csv` & `scripts/check_i18n.py` — 11-language domain glossary and build-time translation validator.
+- `scripts/` — `setup_test_users.py`, `simulate_robot.py` (talks to public `/api/robot/*` API), `visual_qa.py` (Playwright multi-viewport QA), `verify_knowledge.py`.
+- `docs/` — `UPGRADE_PLAN.md`, `SECURITY_PRIVACY.md`, `DEMO_SCRIPT.md`, `JUDGE_QA.md`, `SLIDES_CONTENT.md`, `PROGRESS.md`, `screenshots/`.

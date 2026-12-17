@@ -32,15 +32,17 @@ const STAGES = ["seedling", "vegetative", "flowering", "fruiting", "harvest"];
 export function ScanPage() {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const { lang, includeSimulated } = useAppPrefs();
+  const { lang, includeSimulated, activePlotId } = useAppPrefs();
 
   const [crops, setCrops] = useState<CropItem[]>([]);
   const [fields, setFields] = useState<FieldItem[]>([]);
+  const [plots, setPlots] = useState<{ id: string; name: string; farmName: string; crop_id: string }[]>([]);
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const [cropId, setCropId] = useState<string>("tomato");
   const [stage, setStage] = useState<string>("vegetative");
   const [fieldId, setFieldId] = useState<string>("");
+  const [plotId, setPlotId] = useState<string>(activePlotId || "");
   const [symptoms, setSymptoms] = useState<{ spots: boolean; wilting: boolean; insects: boolean }>({
     spots: false,
     wilting: false,
@@ -58,6 +60,13 @@ export function ScanPage() {
       setFields(r.fields);
       if (r.fields.length > 0 && !fieldId) setFieldId(r.fields[0].id);
     }).catch(() => {});
+    api.farms().then((r) => {
+      const list = (r.farms || []).flatMap((f) =>
+        (f.plots || []).map((p) => ({ id: p.id, name: p.name, farmName: f.name, crop_id: p.crop_id }))
+      );
+      setPlots(list);
+      if (!plotId && list[0]) setPlotId(list[0].id);
+    }).catch(() => {});
   }, [lang, includeSimulated]);
 
   const handleSubmit = async () => {
@@ -70,6 +79,7 @@ export function ScanPage() {
     if (cropId && cropId !== "unknown") fd.append("crop_id", cropId);
     fd.append("stage", stage);
     if (fieldId) fd.append("field_id", fieldId);
+    if (plotId) fd.append("plot_id", plotId);
     fd.append("language", lang);
     fd.append("symptom_answers", JSON.stringify(symptoms));
     fd.append("exif_consent", String(exifConsent));
@@ -216,6 +226,24 @@ export function ScanPage() {
               })}
             </div>
           </div>
+
+          {plots.length > 0 && (
+            <div className="space-y-1.5">
+              <label className="font-semibold text-sm text-muted block">{t("dashboard.plot_switcher")}</label>
+              <select
+                value={plotId}
+                onChange={(e) => setPlotId(e.target.value)}
+                className="w-full rounded-[14px] border border-borderline bg-surface px-3 py-2.5 text-ink"
+              >
+                <option value="">No specific plot</option>
+                {plots.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.farmName} — {p.name} ({p.crop_id})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {fields.length > 0 && (
             <div className="space-y-1.5">

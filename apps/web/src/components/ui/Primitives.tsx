@@ -238,3 +238,95 @@ export function ActionCard({ index, item }: { index: number; item: InterventionI
     </motion.div>
   );
 }
+
+export type ProvenanceSource =
+  | "measured_by_robot"
+  | "robot"
+  | "entered_by_user"
+  | "computed"
+  | "external_api"
+  | "knowledge_base"
+  | "simulator"
+  | "simulated"
+  | "team_provided_unverified"
+  | string;
+
+export function ProvenanceBadge({
+  source,
+  timestamp,
+  className = "",
+}: {
+  source: ProvenanceSource;
+  timestamp?: string | null;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const s = (source || "computed").toLowerCase();
+  const styles: Record<string, { bg: string; label: string }> = {
+    measured_by_robot: { bg: "bg-emerald-50 text-emerald-800 border-emerald-200", label: t("provenance.measured_by_robot") },
+    robot: { bg: "bg-emerald-50 text-emerald-800 border-emerald-200", label: t("provenance.measured_by_robot") },
+    entered_by_user: { bg: "bg-blue-50 text-blue-800 border-blue-200", label: t("provenance.entered_by_user") },
+    computed: { bg: "bg-slate-100 text-slate-700 border-slate-200", label: t("provenance.computed") },
+    external_api: { bg: "bg-sky-50 text-sky-800 border-sky-200", label: t("provenance.external_api") },
+    knowledge_base: { bg: "bg-accent-soft text-accent-deep border-accent/25", label: t("provenance.knowledge_base") },
+    simulator: { bg: "bg-amber-100 text-amber-900 border-amber-300", label: t("provenance.simulator") },
+    simulated: { bg: "bg-amber-100 text-amber-900 border-amber-300", label: t("provenance.simulator") },
+    team_provided_unverified: { bg: "bg-amber-50 text-amber-900 border-amber-200", label: t("provenance.team_provided_unverified") },
+  };
+  const cfg = styles[s] || { bg: "bg-canvas text-muted border-borderline", label: source };
+  const shortTime = timestamp ? String(timestamp).slice(0, 16).replace("T", " ") : "";
+
+  return (
+    <span
+      title={shortTime ? `${cfg.label} (${shortTime})` : cfg.label}
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${cfg.bg} ${className}`}
+    >
+      <span>{cfg.label}</span>
+      {shortTime && <span className="opacity-75 hidden sm:inline">• {shortTime}</span>}
+    </span>
+  );
+}
+
+export function EmptyStateIllustration({
+  title,
+  description,
+  action,
+  icon = "field",
+}: {
+  title: string;
+  description: string;
+  action?: React.ReactNode;
+  icon?: "field" | "robot" | "soil" | "healthy";
+}) {
+  return (
+    <div className="rounded-[16px] border border-dashed border-borderline bg-canvas/60 p-6 text-center flex flex-col items-center justify-center gap-3">
+      <svg width="64" height="56" viewBox="0 0 64 56" fill="none" aria-hidden="true">
+        <rect x="4" y="8" width="56" height="40" rx="12" fill="#E6F1EA" stroke="#2F7D5B" strokeOpacity="0.35" />
+        {icon === "robot" ? (
+          <>
+            <rect x="20" y="20" width="24" height="16" rx="4" fill="#2F7D5B" />
+            <circle cx="27" cy="28" r="2.5" fill="#FFFFFF" />
+            <circle cx="37" cy="28" r="2.5" fill="#FFFFFF" />
+            <line x1="32" y1="14" x2="32" y2="20" stroke="#1F5A41" strokeWidth="2.5" />
+          </>
+        ) : icon === "soil" ? (
+          <>
+            <path d="M16 36 C24 28, 40 28, 48 36" stroke="#8B5E3C" strokeWidth="3" strokeLinecap="round" />
+            <path d="M32 32 V18 M32 24 C26 24, 24 18, 29 16 M32 22 C38 22, 40 16, 35 14" stroke="#2F7D5B" strokeWidth="2.5" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <path d="M16 38 L28 24 L38 32 L48 20" stroke="#2F7D5B" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="48" cy="20" r="3" fill="#D98E04" />
+          </>
+        )}
+      </svg>
+      <div className="space-y-1 max-w-md">
+        <div className="font-bold text-ink">{title}</div>
+        <p className="text-sm text-muted">{description}</p>
+      </div>
+      {action}
+    </div>
+  );
+}
+

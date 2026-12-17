@@ -1,33 +1,99 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BarChart3, Camera, CloudRain, MessageCircle, RefreshCw, ShieldCheck, Sprout, Stethoscope } from "lucide-react";
-import { motion } from "framer-motion";
-import { api, EscalationItem } from "../lib/api";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Bot,
+  Calculator,
+  Calendar,
+  Camera,
+  CloudRain,
+  Droplets,
+  FlaskConical,
+  LogIn,
+  MapPin,
+  Navigation,
+  Play,
+  RefreshCw,
+  ShieldAlert,
+  Sprout,
+  UserPlus,
+  Volume2,
+} from "lucide-react";
+import { api } from "../lib/api";
 import { listQueuedScans, syncQueuedScans } from "../lib/offlineQueue";
 import { speakText } from "../lib/voice";
 import { useAppPrefs } from "../AppContext";
-import { Button, Card, MetricTile, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, EmptyStateIllustration, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
+import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
 export function HomePage() {
   const { t } = useTranslation();
   const nav = useNavigate();
-  const { languagePicked, markLanguagePicked, lang, includeSimulated } = useAppPrefs();
+  const {
+    user,
+    loadingUser,
+    languagePicked,
+    markLanguagePicked,
+    lang,
+    includeSimulated,
+    activeFarmId,
+    setActiveFarmId,
+    activePlotId,
+    setActivePlotId,
+  } = useAppPrefs();
+
   const [queueCount, setQueueCount] = useState(0);
   const [syncing, setSyncing] = useState(false);
-  const [resolvedReplies, setResolvedReplies] = useState<EscalationItem[]>([]);
-  const [health, setHealth] = useState<any>(null);
-  const [metrics, setMetrics] = useState<any>(null);
+  const [dash, setDash] = useState<any>(null);
+  const [asOfDate, setAsOfDate] = useState("");
+  const [cells, setCells] = useState<any[]>([]);
+  const [loadingDash, setLoadingDash] = useState(false);
+  const [patrolMsg, setPatrolMsg] = useState("");
 
   useEffect(() => {
     listQueuedScans().then((items) => setQueueCount(items.length)).catch(() => {});
-    api.escalations(includeSimulated)
-      .then((res) => setResolvedReplies(res.escalations.filter((e) => e.status === "resolved" && e.expert_reply).slice(0, 3)))
-      .catch(() => {});
-    api.health().then(setHealth).catch(() => {});
-    api.metrics().then(setMetrics).catch(() => {});
-  }, [includeSimulated]);
+  }, []);
+
+  const loadDashboard = async () => {
+    if (!user) return;
+    setLoadingDash(true);
+    try {
+      const data = await api.farmerDashboard({
+        farm_id: activeFarmId || undefined,
+        plot_id: activePlotId || undefined,
+        language: lang,
+        include_simulated: includeSimulated,
+      });
+      setDash(data);
+      if (data?.active_farm?.id && data.active_farm.id !== activeFarmId) {
+        setActiveFarmId(data.active_farm.id);
+      }
+      const chosenPlotId = activePlotId || data?.active_plot_id || data?.plots?.[0]?.id || "";
+      if (chosenPlotId && chosenPlotId !== activePlotId) {
+        setActivePlotId(chosenPlotId);
+      }
+      if (chosenPlotId) {
+        const cRes = await api.plotCells(chosenPlotId, asOfDate || undefined).catch(() => null);
+        if (cRes?.cells) setCells(cRes.cells);
+      } else {
+        setCells([]);
+      }
+    } catch {
+      // ignore
+    } finally {
+      setLoadingDash(false);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      loadDashboard();
+    }
+  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate]);
 
   const handleSync = async () => {
     setSyncing(true);
@@ -42,9 +108,33 @@ export function HomePage() {
     }
   };
 
+  const handleStartPatrol = async () => {
+    if (!dash?.active_farm?.id) return;
+    try {
+      const res = await api.startPatrol(dash.active_farm.id);
+      setPatrolMsg(`Patrol planned (${res.planned_points?.length || 0} inspection points).`);
+      loadDashboard();
+    } catch (e: any) {
+      setPatrolMsg(e.message || "Could not start patrol");
+    }
+  };
+
+  const handleRequestVisit = async () => {
+    try {
+      await api.createServiceRequest({
+        farm_id: dash?.active_farm?.id || null,
+        request_type: "robot_visit",
+        notes: "Requested from farmer dashboard",
+      });
+      setPatrolMsg("GE-BOT-1 visit request submitted to your district operator.");
+    } catch (e: any) {
+      setPatrolMsg(e.message || "Request failed");
+    }
+  };
+
   if (!languagePicked) {
     return (
-      <div className="max-w-2xl mx-auto py-4 space-y-6">
+      <div className="max-w-3xl mx-auto py-4 space-y-6">
         <div className="space-y-1">
           <h1 className="text-3xl font-bold text-ink">{t("lang_picker.title")}</h1>
           <p className="text-muted">{t("lang_picker.subtitle")}</p>
@@ -57,12 +147,57 @@ export function HomePage() {
     );
   }
 
-  const fieldAccPct = metrics?.field_test?.accepted_accuracy_at_threshold
-    ? `${(metrics.field_test.accepted_accuracy_at_threshold * 100).toFixed(1)}%`
-    : "—";
+  if (!loadingUser && !user) {
+    return (
+      <div className="max-w-3xl mx-auto py-6 space-y-6">
+        <Card className="space-y-5 bg-surface">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-soft text-accent-deep text-xs font-bold">
+            <Sprout className="w-4 h-4" />
+            GE-BOT-1 • Go Earth Smart Robotics
+          </div>
+          <h1 className="text-3xl font-bold text-ink leading-tight">{t("home.hero_title")}</h1>
+          <p className="text-muted">{t("home.hero_sub")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Button onClick={() => nav("/login")}>
+              <LogIn className="w-5 h-5" />
+              {t("auth.login_btn")}
+            </Button>
+            <Button variant="secondary" onClick={() => nav("/register")}>
+              <UserPlus className="w-5 h-5" />
+              {t("auth.register_btn")}
+            </Button>
+            <Button variant="secondary" onClick={() => nav("/scan")}>
+              <Camera className="w-5 h-5" />
+              {t("home.start_scan")}
+            </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  const farms = dash?.farms || [];
+  const activeFarm = dash?.active_farm || null;
+  const plots = dash?.plots || [];
+  const activePlot = plots.find((p: any) => p.id === (activePlotId || dash?.active_plot_id)) || plots[0] || null;
+  const robot = dash?.robot || null;
+  const patrolSummary = dash?.patrol_summary || {};
+  const weather = dash?.weather_and_wind || null;
+  const soil = dash?.soil_snapshot || {};
+  const shc = soil.soil_health_card || null;
+  const needsAttention = dash?.needs_attention || [];
+  const cropCalendar = dash?.crop_calendar || null;
+  const nearbyOutbreaks = dash?.nearby_anonymized_outbreaks || [];
+  const expertCases = dash?.expert_cases || [];
+  const nextCropTop = dash?.latest_next_crop?.top_3?.[0] || null;
+  const latestPlan = dash?.latest_fertilizer_plan || null;
+
+  const locationLine = activeFarm
+    ? [activeFarm.village, activeFarm.taluka, activeFarm.district].filter(Boolean).join(", ")
+    : "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {queueCount > 0 && (
         <Card className="border-status-amber/60 bg-amber-50 flex flex-wrap items-center justify-between gap-3">
           <div className="font-semibold text-amber-950">
@@ -75,89 +210,408 @@ export function HomePage() {
         </Card>
       )}
 
-      {/* Executive Status Strip (matching reference 3-card overview) */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <MetricTile
-          accent="blue"
-          label="KNOWLEDGE VERIFIED"
-          value={`${health?.knowledge?.verified_interventions ?? 116} Steps`}
-          leftSub={`${health?.knowledge?.crops ?? 15} Regional Crops`}
-          rightSub="CIB&RC / TNAU"
-          icon={<ShieldCheck className="w-5 h-5" />}
-        />
-        <MetricTile
-          accent="green"
-          label="AI FIELD MODEL (ACCEPTED)"
-          value={fieldAccPct}
-          leftSub={health?.model?.loaded ? "ONNX CPU Active" : "Fallback"}
-          rightSub="30 Classes"
-          icon={<Sprout className="w-5 h-5" />}
-        />
-        <MetricTile
-          accent="amber"
-          label="WEATHER EARLY WARNING"
-          value="Open-Meteo"
-          leftSub="Indo-Blightcast + 7 rules"
-          rightSub="1h Cache"
-          icon={<CloudRain className="w-5 h-5" />}
-        />
+      {/* Top Farm & Plot Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-surface border border-borderline rounded-[16px] p-3.5 shadow-sm overflow-hidden">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto min-w-0">
+          <div className="w-full sm:w-auto min-w-0">
+            <div className="text-[10px] font-bold uppercase text-muted">{t("dashboard.farm_switcher")}</div>
+            <select
+              value={activeFarm?.id || ""}
+              onChange={(e) => {
+                setActiveFarmId(e.target.value);
+                setActivePlotId("");
+              }}
+              className="mt-0.5 w-full sm:w-auto max-w-full px-3 py-1.5 rounded-xl border border-borderline bg-canvas text-sm font-bold min-h-[40px] truncate"
+            >
+              {farms.map((f: any) => (
+                <option key={f.id} value={f.id}>
+                  {f.name} ({f.district})
+                </option>
+              ))}
+            </select>
+          </div>
+          {plots.length > 0 && (
+            <div className="w-full sm:w-auto min-w-0">
+              <div className="text-[10px] font-bold uppercase text-muted">{t("dashboard.plot_switcher")}</div>
+              <select
+                value={activePlot?.id || ""}
+                onChange={(e) => setActivePlotId(e.target.value)}
+                className="mt-0.5 w-full sm:w-auto max-w-full px-3 py-1.5 rounded-xl border border-borderline bg-canvas text-sm font-semibold min-h-[40px] truncate"
+              >
+                {plots.map((p: any) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} — {p.crop_id} ({p.area_conversions?.acres ?? ""} ac)
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" onClick={() => nav("/scan")} className="text-xs py-2 min-h-[42px]">
+            <Camera className="w-4 h-4 text-accent" />
+            {t("dashboard.scan_leaf")}
+          </Button>
+          {activeFarm && (
+            <Button onClick={handleStartPatrol} className="text-xs py-2 min-h-[42px]">
+              <Play className="w-4 h-4" />
+              {t("dashboard.start_patrol")}
+            </Button>
+          )}
+        </div>
       </div>
 
-      {/* Primary Farmer Scan Hero */}
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
-        <Card className="p-6 sm:p-7 bg-surface space-y-5">
-          <div className="max-w-2xl space-y-1.5">
-            <h1 className="text-2xl sm:text-3xl font-bold text-ink leading-tight">{t("home.hero_title")}</h1>
-            <p className="text-muted leading-relaxed">{t("home.hero_sub")}</p>
-          </div>
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Link to="/scan" className="w-full sm:w-auto">
-              <Button className="w-full text-base px-7">
-                <Camera className="w-5 h-5" /> {t("home.start_scan")}
-              </Button>
-            </Link>
-            <Link to="/dashboard" className="w-full sm:w-auto">
-              <Button variant="secondary" className="w-full">
-                <BarChart3 className="w-5 h-5 text-[#1565D8]" /> Satellite &amp; Risk Dashboard
-              </Button>
-            </Link>
-            <Link to="/ask" className="w-full sm:w-auto">
-              <Button variant="secondary" className="w-full">
-                <MessageCircle className="w-5 h-5 text-accent" /> {t("home.ask_helper")}
-              </Button>
-            </Link>
-          </div>
-        </Card>
-      </motion.div>
-
-      {resolvedReplies.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-bold text-ink flex items-center gap-2">
-            <Stethoscope className="w-5 h-5 text-accent" /> {t("home.expert_replies")}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {resolvedReplies.map((rep) => (
-              <Card key={rep.id} className="space-y-2 border-t-[3px] border-t-accent">
-                <div className="flex items-center justify-between gap-2">
-                  <StatusPill tone="healthy" label={rep.confirmed_threat_id || "Expert Reply"} />
-                  {rep.simulated && (
-                    <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">SIMULATED</span>
-                  )}
-                </div>
-                <p className="text-ink">{rep.expert_reply}</p>
-                <div className="flex items-center gap-3 pt-1">
-                  <Button variant="secondary" onClick={() => speakText(rep.expert_reply || "", rep.reply_language || lang)}>
-                    {t("result.listen")}
-                  </Button>
-                  <Link to={`/result/${rep.scan_id}`} className="text-sm font-semibold text-[#1565D8] underline min-h-0">
-                    Open scan
-                  </Link>
-                </div>
-              </Card>
-            ))}
-          </div>
-        </section>
+      {patrolMsg && (
+        <div className="rounded-xl bg-accent-soft border border-accent/30 px-3.5 py-2 text-xs font-semibold text-accent-deep">
+          {patrolMsg}
+        </div>
       )}
+
+      {/* Row 1 (12-col): 8-col Hero Map + 4-col Robot & Patrol Stack */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Card className="lg:col-span-8 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="font-bold text-lg text-ink flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-accent" />
+                {activeFarm ? `${activeFarm.name} — Zone Health Map` : "Farm Map & Health Zones"}
+              </h2>
+              {activeFarm && (
+                <p className="text-xs text-muted">
+                  {locationLine} • {activeFarm.area_conversions?.acres ?? ""} acres
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {patrolSummary.last_source && <ProvenanceBadge source={patrolSummary.last_source} />}
+              <Link to="/fields" className="text-xs font-bold text-accent hover:underline">
+                Edit Map / Plots →
+              </Link>
+            </div>
+          </div>
+
+          {!activeFarm?.boundary_geojson ? (
+            <EmptyStateIllustration
+              title={t("dashboard.empty_map")}
+              description="Draw your boundary rectangle or polygon on satellite imagery to start monitoring."
+              action={
+                <Button onClick={() => nav("/fields")} className="text-xs">
+                  Open Map Editor
+                </Button>
+              }
+            />
+          ) : (
+            <FarmMapEditor
+              mode="view"
+              farm={activeFarm}
+              plots={plots}
+              cells={cells}
+              asOfDate={asOfDate}
+              onAsOfDateChange={setAsOfDate}
+              heightClass="h-[360px]"
+            />
+          )}
+        </Card>
+
+        <div className="lg:col-span-4 space-y-4">
+          {/* Card 2: Robot Status */}
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-ink flex items-center gap-2">
+                <Bot className="w-5 h-5 text-accent" />
+                {t("dashboard.robot_status")}
+              </h3>
+              {robot ? (
+                <StatusPill
+                  tone={robot.status === "online" ? "healthy" : "unknown"}
+                  label={robot.status === "online" ? t("dashboard.robot_online") : t("dashboard.robot_offline")}
+                />
+              ) : (
+                <ProvenanceBadge source="computed" />
+              )}
+            </div>
+            {robot ? (
+              <div className="space-y-2 text-xs">
+                <div className="flex justify-between"><span className="text-muted">Unit</span><strong>{robot.name} ({robot.serial})</strong></div>
+                <div className="flex justify-between"><span className="text-muted">Firmware</span><strong>{robot.firmware || "v2.4.1"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">Battery</span><strong>{robot.battery_v ? `${robot.battery_v} V` : "—"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">Mode</span><strong>{robot.mode || "IDLE"}</strong></div>
+                <div className="flex justify-between"><span className="text-muted">Last seen</span><span>{robot.last_seen_at ? robot.last_seen_at.slice(0, 16).replace("T", " ") : "Never"}</span></div>
+              </div>
+            ) : (
+              <EmptyStateIllustration
+                icon="robot"
+                title={t("dashboard.no_robot")}
+                description="Request a GE-BOT-1 CHC patrol visit or pair your own unit."
+                action={<Button variant="secondary" onClick={handleRequestVisit} className="text-xs py-2">{t("dashboard.request_visit")}</Button>}
+              />
+            )}
+          </Card>
+
+          {/* Card 3: Patrol Summary */}
+          <Card className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-ink">{t("dashboard.patrol_summary")}</h3>
+              {patrolSummary.last_source && <ProvenanceBadge source={patrolSummary.last_source} />}
+            </div>
+            {patrolSummary.last_patrol_at ? (
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+                  <div className="text-muted">Last Patrol</div>
+                  <div className="font-bold text-ink">{patrolSummary.last_patrol_at.slice(0, 10)}</div>
+                </div>
+                <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+                  <div className="text-muted">Cells Covered</div>
+                  <div className="font-bold text-ink">{patrolSummary.last_cells_covered || 0}</div>
+                </div>
+                <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+                  <div className="text-muted">Distance</div>
+                  <div className="font-bold text-ink">{Math.round(patrolSummary.last_distance_m || 0)} m</div>
+                </div>
+                <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+                  <div className="text-muted">Total Patrols</div>
+                  <div className="font-bold text-ink">{patrolSummary.patrols_count || 0}</div>
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-muted">{t("dashboard.empty_patrol")}</p>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      {/* Row 2 (12-col): Weather/Wind + Soil Snapshot + Needs Attention */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <Card className="lg:col-span-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-ink flex items-center gap-2">
+              <CloudRain className="w-5 h-5 text-status-blue" />
+              {t("dashboard.weather_wind")}
+            </h3>
+            <ProvenanceBadge source={weather?.source || "external_api"} timestamp={weather?.fetched_at} />
+          </div>
+          {weather?.current && weather.current.temp_c !== null && weather.current.temp_c !== undefined ? (
+            <>
+              <div className="flex items-center justify-between bg-canvas rounded-2xl p-3 border border-borderline/70">
+                <div>
+                  <div className="text-2xl font-bold text-ink">{weather.current.temp_c}°C</div>
+                  <div className="text-xs text-muted">
+                    RH: <strong>{weather.current.humidity_pct ?? "—"}%</strong> • Rain: <strong>{weather.current.precip_mm ?? 0} mm</strong>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 text-right">
+                  <div>
+                    <div className="text-xs font-bold text-ink">{weather.current.wind_speed_kmh ?? "—"} km/h</div>
+                    <div className="text-[11px] text-muted">Gusts {weather.current.wind_gusts_kmh ?? "—"} km/h</div>
+                  </div>
+                  <span
+                    className="w-9 h-9 rounded-full bg-surface border border-borderline flex items-center justify-center"
+                    title={`${t("dashboard.wind_direction")}: ${weather.current.wind_dir_deg ?? 0}°`}
+                  >
+                    <Navigation
+                      className="w-4 h-4 text-status-blue"
+                      style={{ transform: `rotate(${weather.current.wind_dir_deg || 0}deg)` }}
+                    />
+                  </span>
+                </div>
+              </div>
+              <div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
+                {(weather.forecast_5d || []).slice(0, 5).map((d: any) => (
+                  <div key={d.date} className="rounded-xl bg-canvas p-1.5 border border-borderline/60">
+                    <div className="font-bold text-muted">{d.date.slice(5)}</div>
+                    <div className="font-bold text-ink">{d.temp_max_c}°</div>
+                    <div className="text-[10px] text-status-blue">{d.rain_prob_pct ?? 0}%</div>
+                  </div>
+                ))}
+              </div>
+              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="block text-[11px] text-muted hover:text-ink underline">
+                {weather.attribution || "Weather data by Open-Meteo.com"}
+              </a>
+            </>
+          ) : (
+            <div className="text-xs text-muted">{loadingDash ? "Loading Open-Meteo weather..." : "Weather forecast unavailable (offline/rate limit)."}</div>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-ink flex items-center gap-2">
+              <FlaskConical className="w-5 h-5 text-accent" />
+              {t("dashboard.soil_snapshot")}
+            </h3>
+            <Link to="/soil" className="text-xs font-bold text-accent hover:underline">
+              {t("dashboard.edit_shc")} →
+            </Link>
+          </div>
+          {soil.robot_reading ? (
+            <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60 flex items-center justify-between text-xs">
+              <div>
+                <div className="font-bold text-ink">
+                  Moisture: {soil.robot_reading.soil_moisture_pct ? `${soil.robot_reading.soil_moisture_pct}%` : `Raw ${soil.robot_reading.soil_moisture_raw} (uncalibrated)`}
+                </div>
+                <div className="text-muted">Air {soil.robot_reading.air_temp_c}°C • RH {soil.robot_reading.humidity_pct}%</div>
+              </div>
+              <ProvenanceBadge source={soil.robot_reading.provenance || "measured_by_robot"} />
+            </div>
+          ) : (
+            <div className="text-xs text-muted flex items-center gap-1.5">
+              <Droplets className="w-4 h-4 text-status-blue" />
+              No robot moisture reading yet.
+            </div>
+          )}
+
+          {shc ? (
+            <div className="space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-muted">SHC Date: {shc.sample_date}</span>
+                <ProvenanceBadge source="entered_by_user" />
+              </div>
+              <div className="grid grid-cols-3 gap-1.5">
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">N: <strong>{shc.n_kg_ha}</strong></div>
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">P: <strong>{shc.p_kg_ha}</strong></div>
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">K: <strong>{shc.k_kg_ha}</strong></div>
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">pH: <strong>{shc.ph}</strong></div>
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">EC: <strong>{shc.ec_dsm}</strong></div>
+                <div className="rounded-lg bg-canvas px-2 py-1 border border-borderline">OC: <strong>{shc.oc_pct}%</strong></div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-xs text-muted">Enter your Soil Health Card to unlock calibrated NPK & organic plans.</div>
+          )}
+        </Card>
+
+        <Card className="lg:col-span-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-ink flex items-center gap-2">
+              <ShieldAlert className="w-5 h-5 text-status-red" />
+              {t("dashboard.needs_attention")}
+            </h3>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                speakText(
+                  needsAttention.length
+                    ? `${needsAttention.length} issues found. ${needsAttention[0].top_threat_id || needsAttention[0].decision_state}`
+                    : t("dashboard.empty_attention"),
+                  lang
+                )
+              }
+              className="px-2 py-1 min-h-[34px] text-xs"
+            >
+              <Volume2 className="w-4 h-4" />
+            </Button>
+          </div>
+          {needsAttention.length === 0 ? (
+            <EmptyStateIllustration icon="healthy" title="All Observed Zones Clear" description={t("dashboard.empty_attention")} />
+          ) : (
+            <div className="space-y-2.5 max-h-60 overflow-y-auto">
+              {needsAttention.map((item: any) => (
+                <div key={item.scan_id} className="rounded-xl bg-canvas border border-borderline p-3 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-ink uppercase">{item.top_threat_id || item.decision_state}</span>
+                    <StatusPill tone={item.decision_state} label={item.severity?.bucket || item.decision_state} />
+                  </div>
+                  <div className="text-muted">Crop: {item.crop_id || "unknown"}</div>
+                  <div className="flex items-center justify-between pt-1">
+                    <ProvenanceBadge source={item.source || "phone"} />
+                    <Link to={`/result/${item.scan_id}`} className="font-bold text-accent hover:underline">
+                      View Guidance →
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      {/* Row 3 (12-col): Next Crop + Organic Plan + Crop Calendar + Alerts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-sm text-ink">{t("dashboard.next_crop_card")}</h3>
+            <ProvenanceBadge source="computed" />
+          </div>
+          {nextCropTop ? (
+            <div className="space-y-1.5 text-xs">
+              <div className="text-lg font-bold text-accent">{nextCropTop.name}</div>
+              <div className="text-muted">Score: <strong>{nextCropTop.score}/100</strong> • {nextCropTop.sowing_window}</div>
+              <p className="text-muted line-clamp-2">{nextCropTop.why?.[0]}</p>
+              <Link to="/rotation" className="inline-block font-bold text-accent hover:underline pt-1">
+                {t("dashboard.open_full")} →
+              </Link>
+            </div>
+          ) : (
+            <div className="text-xs text-muted">
+              Add a plot to view rule-based rotation choices.{" "}
+              <Link to="/rotation" className="font-bold text-accent hover:underline">Open →</Link>
+            </div>
+          )}
+        </Card>
+
+        <Card className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-sm text-ink flex items-center gap-1.5">
+              <Calculator className="w-4 h-4 text-accent" />
+              {t("dashboard.fertilizer_card")}
+            </h3>
+            <ProvenanceBadge source="computed" />
+          </div>
+          {latestPlan?.totals ? (
+            <div className="space-y-1.5 text-xs">
+              <div className="text-lg font-bold text-ink">{latestPlan.totals.cost_formatted}</div>
+              <div className="text-muted">{latestPlan.totals.bags} bags • {latestPlan.totals.kg} kg</div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted">Compute whole-bag organic compost & vermicompost rates with cost.</p>
+          )}
+          <Link to="/fertilizer" className="inline-block text-xs font-bold text-accent hover:underline pt-1">
+            {t("dashboard.open_full")} →
+          </Link>
+        </Card>
+
+        <Card className="space-y-2.5">
+          <h3 className="font-bold text-sm text-ink flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-status-amber" />
+            {t("dashboard.crop_calendar")}
+          </h3>
+          {cropCalendar ? (
+            <div className="space-y-1 text-xs">
+              <div className="text-base font-bold text-ink uppercase">{cropCalendar.crop_id}</div>
+              <div>Stage: <strong className="uppercase text-accent">{cropCalendar.stage}</strong></div>
+              <div className="text-muted">Days since sowing: {cropCalendar.days_since_sowing ?? "—"} / {cropCalendar.expected_duration_days}d</div>
+              <div className="text-muted">Est. Harvest: {cropCalendar.expected_harvest_date || "Not set"}</div>
+            </div>
+          ) : (
+            <p className="text-xs text-muted">Select a plot to track stage progression.</p>
+          )}
+        </Card>
+
+        <Card className="space-y-2.5">
+          <h3 className="font-bold text-sm text-ink flex items-center gap-1.5">
+            <Bell className="w-4 h-4 text-status-red" />
+            {t("dashboard.alerts_nearby")}
+          </h3>
+          {nearbyOutbreaks.length === 0 && expertCases.length === 0 ? (
+            <p className="text-xs text-muted">No active nearby alerts or open expert cases.</p>
+          ) : (
+            <div className="space-y-1.5 text-xs">
+              {nearbyOutbreaks.map((ob: any, i: number) => (
+                <div key={i} className="rounded-lg bg-amber-50 border border-amber-200 px-2.5 py-1.5 text-amber-900 flex items-center gap-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{ob.count} anonymised cases of {ob.threat_id} ({ob.distance_band})</span>
+                </div>
+              ))}
+              {expertCases.slice(0, 2).map((ec: any) => (
+                <div key={ec.id} className="rounded-lg bg-canvas border border-borderline px-2.5 py-1.5">
+                  <strong className="text-ink">Case {ec.status}:</strong> {ec.expert_reply || "Awaiting KVK agronomist review"}
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   );
 }

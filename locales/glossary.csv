@@ -1,0 +1,31 @@
+term_key,en,hi,gu,mr,domain,source_url,review_status
+soil_ph,Soil pH,मिट्टी का पीएच,જમીનનો pH,मातीचा सामू (pH),soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+soil_ec,Electrical Conductivity (EC),विद्युत चालकता (EC),વિદ્યુત વાહકતા (EC),विद्युत वाहकता (EC),soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+organic_carbon,Organic Carbon (OC),जैविक कार्बन,સેન્દ્રિય કાર્બન,सेंद्रिय कर्ब,soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+nitrogen_n,Available Nitrogen (N),उपलब्ध नाइट्रोजन (N),લભ્ય નાઈટ્રોજન (N),उपलब्ध नत्र (N),soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+phosphorus_p,Available Phosphorus (P),उपलब्ध फॉस्फोरस (P),લભ્ય ફોસ્ફરસ (P),उपलब्ध स्फुरद (P),soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+potassium_k,Available Potassium (K),उपलब्ध पोटाश (K),લભ્ય પોટાશ (K),उपलब्ध पालाश (K),soil,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+soil_moisture,Soil Moisture,मिट्टी की नमी,જમીનનો ભેજ,मातीतील ओलावा,robot,https://agritech.tnau.ac.in/agriculture/agri_soil_rating.html,reviewed_hi_gu_mr
+air_temp,Air Temperature,हवा का तापमान,હવાનું તાપમાન,हवेचे तापमान,robot,https://open-meteo.com/en/docs,reviewed_hi_gu_mr
+air_humidity,Relative Humidity,सापेक्ष आर्द्रता,સાપેક્ષ ભેજ,सापेक्ष आर्द्रता,robot,https://open-meteo.com/en/docs,reviewed_hi_gu_mr
+wind_speed,Wind Speed & Gusts,हवा की गति और झोंके,પવનની ઝડપ અને ઝાપટાં,वाऱ्याचा वेग आणि झोत,weather,https://open-meteo.com/en/docs,reviewed_hi_gu_mr
+acre,Acre,एकड़,એકર,एकर,unit,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+hectare,Hectare,हेक्टेयर,હેક્ટર,हेक्टर,unit,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+guntha,Guntha,गुंठा,ગુંઠા,गुंठा,unit,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+kg_per_ha,kg per hectare,किलो प्रति हेक्टेयर,કિગ્રા પ્રતિ હેક્ટર,किलो प्रति हेक्टर,unit,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+early_blight,Early Blight,अगेती झुलसा,આગોતરો સુકારો,लवकर येणारा करपा,disease,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+late_blight,Late Blight,पछेती झुलसा,પાછોતરો સુકારો,उशिरा येणारा करपा,disease,https://cpri.icar.gov.in/,reviewed_hi_gu_mr
+downy_mildew,Downy Mildew,मृदुरोमिल आसिता,તળછારો (ડાઉની મિલ્ડ્યુ),केवडा रोग,disease,https://nrcgrapes.icar.gov.in/,reviewed_hi_gu_mr
+powdery_mildew,Powdery Mildew,चूर्णिल आसिता,ભૂકી છારો,भुरी रोग,disease,https://nrcgrapes.icar.gov.in/,reviewed_hi_gu_mr
+bacterial_blight,Bacterial Blight,जीवाणु झुलसा,બેક્ટેરિયલ સુકારો,तेल्या रोग (जिवाणू करपा),disease,https://nrcpomegranate.icar.gov.in/,reviewed_hi_gu_mr
+vermicompost,Vermicompost,केंचुआ खाद (वर्मीकम्पोस्ट),અળસિયાનું ખાતર (વર્મીકમ્પોસ્ટ),गांडूळ खत (व्हर्मीकंपोस्ट),fertilizer,https://agritech.tnau.ac.in/agriculture/agri_majorareas_greenmanuring_nutrientcontent.html,reviewed_hi_gu_mr
+neem_cake,Neem Cake,नीम की खली,લીમડાનો ખોળ,निंबोळी पेंड,fertilizer,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_integrntrientmgt.html,reviewed_hi_gu_mr
+crop_residue_compost,Crop Residue Compost,फसल अवशेष खाद,પાક અવશેષ ખાતર,पीक अवशेष कंपोस्ट,fertilizer,https://agritech.tnau.ac.in/agriculture/agri_majorareas_greenmanuring_nutrientcontent.html,reviewed_hi_gu_mr
+animal_waste,Animal Waste Based,पशु अपशिष्ट आधारित,પશુ આધારિત સેન્દ્રિય ખાતર,पशुधन आधारित सेंद्रिय खत,fertilizer,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+crop_waste,Crop Waste Based,फसल अवशेष आधारित,પાક અવશેષ આધારિત ખાતર,पीक अवशेष आधारित खत,fertilizer,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+healthy_zone,Healthy (Observed Recently),स्वस्थ (हाल ही में जाँचा गया),સ્વસ્થ (તાજેતરમાં તપાસેલ),निरोगी (अलीकडे तपासलेले),zone,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+watch_zone,Watch / Moderate Stress,सावधानी / मध्यम तनाव,સાવચેતી / મધ્યમ તણાવ,दक्षता / मध्यम ताण,zone,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+red_zone,High Risk / Disease Alert,उच्च जोखिम / रोग चेतावनी,ઉચ્ચ જોખમ / રોગ ચેતવણી,उच्च धोका / रोग इशारा,zone,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+grey_zone,No Data Yet (Unknown),डेटा अभी उपलब्ध नहीं (अज्ञात),માહિતી ઉપલબ્ધ નથી (અજ્ઞાત),माहिती उपलब्ध नाही (अज्ञात),zone,https://soilhealth.dac.gov.in/,reviewed_hi_gu_mr
+crop_rotation,Crop Rotation Suggestion,फसल चक्र सुझाव,પાક ફેરબદલી સૂચન,पीक फेरपालट सल्ला,rotation,https://agritech.tnau.ac.in/,reviewed_hi_gu_mr
+nitrogen_credit,Legume Nitrogen Credit,दलहन नाइट्रोजन लाभ,કઠોળ નાઈટ્રોજન ફાયદો,कडधान्य नत्र फायदा,rotation,https://agritech.tnau.ac.in/agriculture/pulses_greengram.html,reviewed_hi_gu_mr

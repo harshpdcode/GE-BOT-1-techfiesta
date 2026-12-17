@@ -1,113 +1,250 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { MapPin, Plus } from "lucide-react";
-import { api, CropItem, FieldItem } from "../lib/api";
+import { Calculator, FlaskConical, MapPin, Plus, Sprout } from "lucide-react";
+import { api, CropItem, FarmItem, PlotCellItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
-import { Button, Card, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, EmptyStateIllustration } from "../components/ui/Primitives";
+import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
 export function FieldsPage() {
   const { t } = useTranslation();
-  const { includeSimulated, lang } = useAppPrefs();
-  const [fields, setFields] = useState<FieldItem[]>([]);
+  const { lang, activeFarmId, setActiveFarmId, setActivePlotId } = useAppPrefs();
+  const [farms, setFarms] = useState<FarmItem[]>([]);
   const [crops, setCrops] = useState<CropItem[]>([]);
-  const [showAdd, setShowAdd] = useState(false);
-  const [form, setForm] = useState({ name: "", crop_id: "tomato", stage: "vegetative", district: "Pune", state: "Maharashtra", lat: 18.5204, lon: 73.8567 });
+  const [cells, setCells] = useState<PlotCellItem[]>([]);
+  const [showNewFarm, setShowNewFarm] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newState, setNewState] = useState("Maharashtra");
+  const [newDistrict, setNewDistrict] = useState("Pune");
+  const [msg, setMsg] = useState("");
 
-  const load = () => {
-    api.fields(includeSimulated).then((r) => setFields(r.fields)).catch(() => {});
+  const loadFarms = async () => {
+    try {
+      const res = await api.farms();
+      const fs = res.farms || [];
+      setFarms(fs);
+      const selected = fs.find((f) => f.id === activeFarmId) || fs[0];
+      if (selected) {
+        setActiveFarmId(selected.id);
+        if (selected.plots?.[0]) {
+          const c = await api.plotCells(selected.plots[0].id).catch(() => null);
+          if (c?.cells) setCells(c.cells);
+        } else {
+          setCells([]);
+        }
+      }
+    } catch {
+      // ignore
+    }
   };
 
   useEffect(() => {
-    load();
-    api.crops(lang).then((r) => setCrops(r.crops)).catch(() => {});
-  }, [includeSimulated, lang]);
+    api.crops(lang).then((r) => setCrops(r.crops || [])).catch(() => {});
+    loadFarms();
+  }, [lang]);
 
-  const handleAdd = async (e: React.FormEvent) => {
+  const activeFarm = farms.find((f) => f.id === activeFarmId) || farms[0] || null;
+
+  const createNewFarm = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) return;
-    await api.createField({ ...form, simulated: false });
-    setShowAdd(false);
-    setForm({ ...form, name: "" });
-    load();
+    if (!newName.trim()) return;
+    const defaultBoundary = {
+      type: "Polygon",
+      coordinates: [[[73.855, 18.52], [73.857, 18.52], [73.857, 18.522], [73.855, 18.522], [73.855, 18.52]]],
+    };
+    const res = await api.createFarm({
+      name: newName.trim(),
+      state: newState,
+      district: newDistrict,
+      boundary_geojson: defaultBoundary,
+    });
+    setNewName("");
+    setShowNewFarm(false);
+    setActiveFarmId(res.id);
+    setMsg("Farm created! Now draw its exact boundary on the satellite map.");
+    await loadFarms();
   };
 
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-ink">{t("nav.fields")}</h1>
-        <Button onClick={() => setShowAdd((s) => !s)}>
-          <Plus className="w-5 h-5" /> Add Field
-        </Button>
-      </div>
+        <div>
+          <h1 className="text-2xl font-bold text-ink flex items-center gap-2">
+            <MapPin className="w-6 h-6 text-accent" />
+            {t("nav.fields")}
+          </h1>
+          <p className="text-sm text-muted">
+            Draw your farm boundary on satellite imagery, split into plots, and assign standing crops.
+          </p>
+        </div>
 
-      {showAdd && (
-        <Card>
-          <form onSubmit={handleAdd} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              required
-              placeholder="Field name (e.g. Narayangaon Plot 1)"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="rounded-[12px] border border-borderline bg-canvas px-3 py-2 text-ink"
-            />
+        <div className="flex flex-wrap items-center gap-2">
+          {farms.length > 0 && (
             <select
-              value={form.crop_id}
-              onChange={(e) => setForm({ ...form, crop_id: e.target.value })}
-              className="rounded-[12px] border border-borderline bg-canvas px-3 py-2 text-ink"
+              value={activeFarm?.id || ""}
+              onChange={(e) => setActiveFarmId(e.target.value)}
+              className="px-3 py-2 rounded-xl border border-borderline bg-surface text-sm font-bold min-h-[44px]"
             >
-              {crops.map((c) => (
-                <option key={c.crop_id} value={c.crop_id}>{c.display_name}</option>
+              {farms.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name} ({f.area_conversions?.acres ?? 0} ac)
+                </option>
               ))}
             </select>
-            <select
-              value={form.state}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  state: e.target.value,
-                  district: e.target.value === "Gujarat" ? "Anand" : "Pune",
-                  lat: e.target.value === "Gujarat" ? 22.5645 : 18.5204,
-                  lon: e.target.value === "Gujarat" ? 72.9289 : 73.8567,
-                })
-              }
-              className="rounded-[12px] border border-borderline bg-canvas px-3 py-2 text-ink"
-            >
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Gujarat">Gujarat</option>
-            </select>
-            <input
-              placeholder="District"
-              value={form.district}
-              onChange={(e) => setForm({ ...form, district: e.target.value })}
-              className="rounded-[12px] border border-borderline bg-canvas px-3 py-2 text-ink"
-            />
-            <Button type="submit" className="sm:col-span-2">Save Field</Button>
+          )}
+          <Button variant="secondary" onClick={() => setShowNewFarm(!showNewFarm)}>
+            <Plus className="w-4 h-4" />
+            New Farm
+          </Button>
+        </div>
+      </div>
+
+      {msg && (
+        <div className="rounded-xl bg-accent-soft border border-accent/30 px-3.5 py-2 text-xs font-semibold text-accent-deep">
+          {msg}
+        </div>
+      )}
+
+      {showNewFarm && (
+        <Card>
+          <form onSubmit={createNewFarm} className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+            <div>
+              <label className="text-xs font-bold uppercase text-muted">Farm Name</label>
+              <input required value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="e.g. East Orchard" className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm" />
+            </div>
+            <div>
+              <label className="text-xs font-bold uppercase text-muted">State</label>
+              <select value={newState} onChange={(e) => setNewState(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm">
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Gujarat">Gujarat</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-bold uppercase text-muted">District</label>
+              <input value={newDistrict} onChange={(e) => setNewDistrict(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm" />
+            </div>
+            <Button type="submit">Create Farm</Button>
           </form>
         </Card>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {fields.map((f) => (
-          <Link key={f.id} to={`/fields/${f.id}`}>
-            <Card className="h-full hover:border-accent/60 transition-colors space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <h3 className="font-bold text-ink">{f.name}</h3>
-                  <p className="text-sm text-muted flex items-center gap-1">
-                    <MapPin className="w-4 h-4" /> {f.village_or_block ? `${f.village_or_block}, ` : ""}{f.district}, {f.state}
-                  </p>
+      {!activeFarm ? (
+        <EmptyStateIllustration
+          title="No farm created yet"
+          description="Click New Farm above or complete onboarding to draw your boundary and divide plots."
+          action={<Button onClick={() => setShowNewFarm(true)}>Create First Farm</Button>}
+        />
+      ) : (
+        <>
+          <Card>
+            <FarmMapEditor
+              mode="draw"
+              farm={activeFarm}
+              plots={activeFarm.plots || []}
+              cells={cells}
+              crops={crops}
+              onSaveBoundary={async (gj) => {
+                await api.updateFarm(activeFarm.id, {
+                  name: activeFarm.name,
+                  state: activeFarm.state,
+                  district: activeFarm.district,
+                  taluka: activeFarm.taluka,
+                  village: activeFarm.village,
+                  land_type: activeFarm.land_type,
+                  water_source: activeFarm.water_source,
+                  irrigation_method: activeFarm.irrigation_method,
+                  soil_type: activeFarm.soil_type,
+                  practice: activeFarm.practice,
+                  boundary_geojson: gj,
+                });
+                setMsg("Farm boundary updated and area recomputed server-side.");
+                await loadFarms();
+              }}
+              onCreatePlot={async (gj, cropId, name, sowingDate) => {
+                await api.createPlot(activeFarm.id, {
+                  name,
+                  crop_id: cropId,
+                  sowing_date: sowingDate || null,
+                  geometry_geojson: gj,
+                });
+                setMsg(`Plot "${name}" saved and health grid generated.`);
+                await loadFarms();
+              }}
+              onUpdatePlot={async (plotId, payload) => {
+                await api.updatePlot(plotId, payload);
+                setMsg("Plot updated.");
+                await loadFarms();
+              }}
+              onSplitPlot={async (plotId, rows, cols) => {
+                await api.splitPlot(plotId, { rows, cols });
+                setMsg(`Plot split into ${rows * cols} equal parts.`);
+                await loadFarms();
+              }}
+              onDeletePlot={async (plotId) => {
+                await api.deletePlot(plotId);
+                setMsg("Plot deleted.");
+                await loadFarms();
+              }}
+              heightClass="h-[440px]"
+            />
+          </Card>
+
+          {/* Plots List */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {(activeFarm.plots || []).map((p) => (
+              <Card key={p.id} className="space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-xs font-bold uppercase text-accent">{p.crop_id}</div>
+                    <h3 className="text-lg font-bold text-ink">{p.name}</h3>
+                    <div className="text-xs text-muted">
+                      {p.area_conversions?.acres ?? 0} ac • {p.area_conversions?.guntha ?? 0} guntha • Stage: {p.stage}
+                    </div>
+                  </div>
                 </div>
-                <StatusPill tone={f.risk_level} label={f.risk_level.toUpperCase()} />
-              </div>
-              <div className="flex items-center justify-between text-sm pt-2 border-t border-borderline/60">
-                <span>Crop: <strong className="capitalize">{f.crop_id}</strong> ({f.stage})</span>
-                {f.simulated && <span className="text-xs px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold">SIMULATED</span>}
-              </div>
-            </Card>
-          </Link>
-        ))}
-      </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                    Green: {p.cell_summary?.green ?? 0}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                    Watch: {p.cell_summary?.yellow ?? 0}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-800 border border-red-200">
+                    Risk: {p.cell_summary?.red ?? 0}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                    Grey: {p.cell_summary?.grey ?? 0}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-2 pt-2 border-t border-borderline text-xs">
+                  <Link
+                    to="/soil"
+                    onClick={() => setActivePlotId(p.id)}
+                    className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+                  >
+                    <FlaskConical className="w-3.5 h-3.5" /> Soil Card
+                  </Link>
+                  <Link
+                    to="/rotation"
+                    onClick={() => setActivePlotId(p.id)}
+                    className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+                  >
+                    <Sprout className="w-3.5 h-3.5" /> Next Crop
+                  </Link>
+                  <Link
+                    to="/fertilizer"
+                    onClick={() => setActivePlotId(p.id)}
+                    className="inline-flex items-center gap-1 font-bold text-accent hover:underline"
+                  >
+                    <Calculator className="w-3.5 h-3.5" /> Organic Plan
+                  </Link>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

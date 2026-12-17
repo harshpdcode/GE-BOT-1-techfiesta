@@ -1,16 +1,21 @@
-# GE-BOT-1 Security & Privacy Practices
+# GE-BOT-1 Security & Privacy Notice (India DPDPA 2023 Aligned)
 
-1. **Server-Side Secrets Only:**
-   - `GEMINI_API_KEY` is read strictly server-side from `.env` (`.env` is `.gitignore`d; only `.env.example` is committed). No API credentials are ever bundled into `apps/web/`.
-2. **EXIF GPS Privacy Stripping by Default:**
-   - Every uploaded crop photo is decoded and re-encoded via Pillow (`apps/api/utils/image_utils.py`), stripping EXIF GPS coordinates and camera device identifiers unless `exif_consent=true` is explicitly checked by the farmer.
-3. **Minimal Personal Data:**
-   - Demo smallholder accounts (`farmer_demo`) operate without collecting Aadhaar, phone numbers, bank details, or unnecessary personal identifiers.
-4. **Active Retraining Consent:**
-   - Confirmed scan images from experts are appended to `ml/feedback/confirmed_labels.csv` **only** when `farmer_consent_retrain=true` and `simulated=false`.
-5. **Upload Validation & Abuse Protection:**
-   - Uploads restrict allowed image formats (`.jpg`, `.jpeg`, `.png`, `.webp`) and enforce an 8 MB ceiling. `/api/scan` and `/api/chat` apply sliding-window rate limits.
-6. **Role-Based Access Control (RBAC) & Audit Trail:**
-   - `PATCH /api/escalations/{id}` rejects `farmer` tokens with HTTP `403`, allowing only `expert` and `admin` roles, and logs mutations in `audit_log`.
-7. **Data Deletion:**
-   - Because all local state is stored in `ge-bot-1.db` and `apps/api/uploads/`, deleting a scan record and its associated file removes user imagery cleanly.
+## Authentication & Session Security
+- Passwords hashed with **Argon2id** (`argon2-cffi`); minimum 8 characters; no default or shared credentials exist in source control.
+- Login accepts 10-digit Indian mobile number or email. Repeated failures trigger temporary account lockout (5 attempts -> 15 min cooldown).
+- Access & rotating refresh tokens are stored in **`HttpOnly; SameSite=Lax`** cookies (with `Secure` controlled by `COOKIE_SECURE` in deployment).
+- Every state-changing request (`POST`, `PUT`, `PATCH`, `DELETE`) requires matching `X-CSRF-Token` double-submit validation (`gebot_csrf`).
+- Device endpoints (`/api/robot/*`) authenticate exclusively with per-robot SHA-256 hashed bearer tokens and reject out-of-geofence telemetry.
+
+## Two-Role RBAC & IDOR Prevention
+- Roles are strictly `farmer` and `admin` (plus `is_agronomist` flag on admin accounts for reviewing escalated crop cases).
+- All farmer resources (`farms`, `plots`, `scans`, `soil_tests`, `fertilizer_plans`, `crop_suggestions`, `service_requests`) pass through `scoped_query` / `require_owned` filters enforced on `user_id`.
+- Admins cannot impersonate farmers, never see plaintext passwords or password hashes, and every admin inspection of farmer records writes an entry to `audit_log`.
+
+## DPDPA 2023 Farmer Consent & Data Minimisation
+- Registration captures explicit checkboxes for:
+  1. Storing farm boundaries, Soil Health Card inputs, and crop records.
+  2. Analysing leaf images for disease warnings & optional agronomy review.
+  3. Optional reading of EXIF GPS tags (disabled by default; stripped via Pillow before saving unless consented).
+- Outbreak alerts shared across farmers round coordinates to ~1 km and omit farmer names and farm titles.
+- Farmers or admins can export a complete user data JSON bundle (`GET /api/admin/users/{id}/export`) or delete/deactivate user data on request.

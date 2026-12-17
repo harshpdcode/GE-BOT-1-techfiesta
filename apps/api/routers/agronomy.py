@@ -450,6 +450,7 @@ async def get_farmer_dashboard(
             "name": active_farm.name,
             "state": active_farm.state,
             "district": active_farm.district,
+            "taluka": active_farm.taluka,
             "village": active_farm.village,
             "centroid_lat": active_farm.centroid_lat,
             "centroid_lon": active_farm.centroid_lon,
@@ -457,12 +458,23 @@ async def get_farmer_dashboard(
             "area_conversions": area_conversions(active_farm.area_m2),
             "simulated": active_farm.simulated,
         },
-        "plots": [{"id": p.id, "name": p.name, "crop_id": p.crop_id, "stage": p.stage, "area_conversions": area_conversions(p.area_m2)} for p in plots],
+        "plots": [
+            {
+                "id": p.id,
+                "name": p.name,
+                "crop_id": p.crop_id,
+                "stage": p.stage,
+                "geometry_geojson": json.loads(p.geometry_geojson),
+                "area_conversions": area_conversions(p.area_m2),
+            }
+            for p in plots
+        ],
         "active_plot_id": active_plot.id if active_plot else None,
         "robot": {
             "id": robot.id,
             "name": robot.name,
             "serial": robot.serial,
+            "firmware": robot.firmware,
             "status": robot.status,
             "battery_v": robot.battery_v,
             "mode": robot.mode,

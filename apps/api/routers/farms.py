@@ -242,6 +242,7 @@ def list_farms(actor: Actor = Depends(get_current_actor), db: Session = Depends(
             "soil_type": f.soil_type,
             "practice": f.practice,
             "plots_count": len(plots),
+            "plots": [_serialize_plot(db, p) for p in plots],
             "robot_id": robot.id if robot else None,
             "simulated": f.simulated,
             "created_at": f.created_at.isoformat() if f.created_at else None,
