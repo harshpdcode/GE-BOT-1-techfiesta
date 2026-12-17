@@ -1,0 +1,152 @@
+{
+  "source_name": "Local Government Directory (LGD), Ministry of Panchayati Raj, Govt. of India",
+  "source_url": "https://lgdirectory.gov.in/",
+  "retrieved_at": "2026-12-17",
+  "note": "Subset of LGD state/district/sub-district(taluka)/village codes & demo coordinates for Maharashtra and Gujarat onboarding belts; expandable by CSV/JSON import without code changes.",
+  "states": [
+    {
+      "state_lgd": "27",
+      "name": "Maharashtra",
+      "local_names": { "en": "Maharashtra", "hi": "महाराष्ट्र", "mr": "महाराष्ट्र", "gu": "મહારાષ્ટ્ર" },
+      "districts": [
+        {
+          "district_lgd": "490",
+          "name": "Pune",
+          "local_names": { "en": "Pune", "hi": "पुणे", "mr": "पुणे", "gu": "પુણે" },
+          "talukas": [
+            {
+              "taluka_lgd": "4192",
+              "name": "Junnar",
+              "villages": [
+                { "village_lgd": "555210", "name": "Narayangaon", "mr": "नारायणगाव", "lat": 19.1204, "lon": 73.9749 },
+                { "village_lgd": "555195", "name": "Otur", "mr": "ओतूर", "lat": 19.2564, "lon": 73.9878 },
+                { "village_lgd": "555180", "name": "Alephata", "mr": "आळेफाटा", "lat": 19.1806, "lon": 74.0982 }
+              ]
+            },
+            {
+              "taluka_lgd": "4191",
+              "name": "Ambegaon",
+              "villages": [
+                { "village_lgd": "555320", "name": "Manchar", "mr": "मंचर", "lat": 19.0053, "lon": 73.9437 },
+                { "village_lgd": "555312", "name": "Ghodegaon", "mr": "घोडेगाव", "lat": 19.0512, "lon": 73.8342 }
+              ]
+            },
+            {
+              "taluka_lgd": "4200",
+              "name": "Baramati",
+              "villages": [
+                { "village_lgd": "556110", "name": "Malegaon Bk", "mr": "माळेगाव बु.", "lat": 18.1492, "lon": 74.5138 },
+                { "village_lgd": "556125", "name": "Supe", "mr": "सुपा", "lat": 18.3522, "lon": 74.3956 }
+              ]
+            }
+          ]
+        },
+        {
+          "district_lgd": "488",
+          "name": "Nashik",
+          "local_names": { "en": "Nashik", "hi": "नाशिक", "mr": "नाशिक", "gu": "નાસિક" },
+          "talukas": [
+            {
+              "taluka_lgd": "4150",
+              "name": "Niphad",
+              "villages": [
+                { "village_lgd": "551010", "name": "Niphad", "mr": "निफाड", "lat": 20.0750, "lon": 74.1050 },
+                { "village_lgd": "551034", "name": "Pimpalgaon Baswant", "mr": "पिंपळगाव बसवंत", "lat": 20.1670, "lon": 73.9910 }
+              ]
+            }
+          ]
+        },
+        {
+          "district_lgd": "495",
+          "name": "Satara",
+          "local_names": { "en": "Satara", "hi": "सतारा", "mr": "सातारा", "gu": "સાતારા" },
+          "talukas": [
+            {
+              "taluka_lgd": "4262",
+              "name": "Koregaon",
+              "villages": [
+                { "village_lgd": "563410", "name": "Rahimatpur", "mr": "रहिमतपूर", "lat": 17.5960, "lon": 74.1980 },
+                { "village_lgd": "563415", "name": "Pusegaon", "mr": "पुसेगाव", "lat": 17.7520, "lon": 74.3420 }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "state_lgd": "24",
+      "name": "Gujarat",
+      "local_names": { "en": "Gujarat", "hi": "गुजरात", "mr": "गुजरात", "gu": "ગુજરાત" },
+      "districts": [
+        {
+          "district_lgd": "440",
+          "name": "Anand",
+          "local_names": { "en": "Anand", "hi": "आनंद", "mr": "आनंद", "gu": "આણંદ" },
+          "talukas": [
+            {
+              "taluka_lgd": "3865",
+              "name": "Anand",
+              "villages": [
+                { "village_lgd": "516810", "name": "Vasad", "gu": "વાસદ", "lat": 22.4560, "lon": 73.0620 },
+                { "village_lgd": "516822", "name": "Ode", "gu": "ઓડ", "lat": 22.6160, "lon": 73.1120 },
+                { "village_lgd": "516801", "name": "Boriavi", "gu": "બોરિયાવી", "lat": 22.6080, "lon": 72.9270 }
+              ]
+            },
+            {
+              "taluka_lgd": "3868",
+              "name": "Borsad",
+              "villages": [
+                { "village_lgd": "516950", "name": "Bhadran", "gu": "ભાદરણ", "lat": 22.3620, "lon": 72.8970 }
+              ]
+            }
+          ]
+        },
+        {
+          "district_lgd": "441",
+          "name": "Banaskantha",
+          "local_names": { "en": "Banaskantha", "hi": "बनासकांठा", "mr": "बनासकांठा", "gu": "બનાસકાંઠા" },
+          "talukas": [
+            {
+              "taluka_lgd": "3736",
+              "name": "Deesa",
+              "villages": [
+                { "village_lgd": "507120", "name": "Bhiladi", "gu": "ભીલડી", "lat": 24.2120, "lon": 72.0110 },
+                { "village_lgd": "507145", "name": "Agthala", "gu": "અગથળા", "lat": 24.2890, "lon": 72.1420 }
+              ]
+            }
+          ]
+        },
+        {
+          "district_lgd": "459",
+          "name": "Rajkot",
+          "local_names": { "en": "Rajkot", "hi": "राजकोट", "mr": "राजकोट", "gu": "રાજકોટ" },
+          "talukas": [
+            {
+              "taluka_lgd": "3821",
+              "name": "Gondal",
+              "villages": [
+                { "village_lgd": "512710", "name": "Moviya", "gu": "મોવિયા", "lat": 21.8740, "lon": 70.7520 },
+                { "village_lgd": "512725", "name": "Vinchhiya", "gu": "વિંછીયા", "lat": 22.2260, "lon": 71.3620 }
+              ]
+            }
+          ]
+        },
+        {
+          "district_lgd": "462",
+          "name": "Surat",
+          "local_names": { "en": "Surat", "hi": "સુરત", "mr": "सूरत", "gu": "સુરત" },
+          "talukas": [
+            {
+              "taluka_lgd": "3930",
+              "name": "Bardoli",
+              "villages": [
+                { "village_lgd": "522810", "name": "Mota", "gu": "મોટા", "lat": 21.1580, "lon": 73.1120 },
+                { "village_lgd": "522820", "name": "Kadod", "gu": "કડોદ", "lat": 21.2240, "lon": 73.2260 }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

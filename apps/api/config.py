@@ -38,15 +38,29 @@ class Settings(BaseSettings):
 
     # Security & upload limits
     jwt_secret: str = "dev-local-secret-change-in-production"
+    access_token_minutes: int = 20
+    refresh_token_days: int = 14
+    cookie_secure: bool = False
+    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173,http://127.0.0.1:8000,http://localhost:8000"
     demo_mode: bool = True
+    allow_simulator: bool = True
     max_upload_mb: int = 8
+    rate_limit_login_per_min: int = 15
     rate_limit_scan_per_min: int = 30
     rate_limit_chat_per_min: int = 20
+    rate_limit_robot_per_min: int = 120
+
+    # GIS & Zone Defaults
+    default_cell_size_m: float = 10.0
+    zone_freshness_days: int = 7
+    leaf_scan_window_days: int = 14
+    robot_offline_minutes: int = 10
 
     # Configurable knowledge / ML paths
     knowledge_dir: Path = ROOT_DIR / "knowledge"
     ml_dir: Path = ROOT_DIR / "ml"
     uploads_dir: Path = ROOT_DIR / "apps" / "api" / "uploads"
+    reports_dir: Path = ROOT_DIR / "apps" / "api" / "reports_out"
     feedback_dir: Path = ROOT_DIR / "ml" / "feedback"
     tts_cache_dir: Path = ROOT_DIR / "apps" / "api" / "tts_cache"
 
@@ -55,6 +69,7 @@ class Settings(BaseSettings):
 def get_settings() -> Settings:
     settings = Settings()
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)
+    settings.reports_dir.mkdir(parents=True, exist_ok=True)
     settings.feedback_dir.mkdir(parents=True, exist_ok=True)
     settings.tts_cache_dir.mkdir(parents=True, exist_ok=True)
     return settings

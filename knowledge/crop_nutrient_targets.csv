@@ -1,0 +1,20 @@
+crop_id,n_kg_ha,p2o5_kg_ha,k2o_kg_ha,fym_t_ha,basal_n_pct,basal_p_pct,basal_k_pct,veg_n_pct,veg_k_pct,flower_n_pct,flower_k_pct,source_name,source_url,retrieved_at
+tomato,200,250,250,25,25,100,35,45,35,30,30,TNAU Horticulture Tomato Hybrid Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_tomato_index.html,2026-12-17
+potato,120,240,120,15,50,100,50,50,50,0,0,TNAU Horticulture Potato Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_potato.html,2026-12-17
+brinjal,100,50,30,25,50,100,100,50,0,0,0,TNAU Horticulture Brinjal Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_brinjal_index.html,2026-12-17
+chilli,120,80,80,30,25,100,100,50,0,25,0,TNAU Crop Protection / Vegetable Production,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_chilli.html,2026-12-17
+maize,135,62.5,50,12.5,25,100,100,50,0,25,0,TNAU Maize Production Guide,https://agritech.tnau.ac.in/agriculture/millets_maize.html,2026-12-17
+wheat,80,40,40,12.5,50,100,100,50,0,0,0,TNAU Cereals Wheat Guide,https://agritech.tnau.ac.in/agriculture/cereals_wheat.html,2026-12-17
+bajra,70,35,35,12.5,25,100,100,50,0,25,0,TNAU Nutrient Management Cumbu,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_cumbu.html,2026-12-17
+groundnut,25,50,75,12.5,100,100,50,0,50,0,0,TNAU Groundnut Production,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_oilseeds_groundnut.html,2026-12-17
+soybean,20,80,40,12.5,100,100,100,0,0,0,0,TNAU Nutrient Management Soybean,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_soybean.html,2026-12-17
+moong,25,50,25,5,100,100,100,0,0,0,0,TNAU Pulses Greengram Guide,https://agritech.tnau.ac.in/agriculture/pulses_greengram.html,2026-12-17
+chickpea,25,50,25,5,100,100,100,0,0,0,0,TNAU Nutrient Management Bengalgram,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_bengalgram.html,2026-12-17
+cotton,80,40,40,12.5,50,100,50,50,50,0,0,TNAU Cotton Production,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cash%20crops_cotton.html,2026-12-17
+sugarcane,300,100,200,12.5,25,100,25,50,50,25,25,TNAU Nutrient Management Sugarcane,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_sugarcane.html,2026-12-17
+onion,100,150,75,25,50,100,100,50,0,0,0,TNAU Bellary Onion Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_bellaryonion.html,2026-12-17
+castor,60,30,30,12.5,50,100,50,50,50,0,0,TNAU Nutrient Management Castor,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_castor.html,2026-12-17
+cumin,30,15,0,10,50,100,0,50,0,0,0,SAU/TNAU Spices Indicative Baseline (verify state SAU PoP),https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_spices_cumin.html,2026-12-17
+sunflower,60,90,60,12.5,50,100,100,50,0,0,0,TNAU Nutrient Management Sunflower,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_sunflower.html,2026-12-17
+grape,150,120,240,25,40,100,40,30,30,30,30,TNAU Horticulture Grapes (per-ha scaled indicative from vine dose),https://agritech.tnau.ac.in/horticulture/horti_fruits_grapes.html,2026-12-17
+pomegranate,160,100,320,20,40,100,40,30,30,30,30,TNAU Horticulture Pomegranate (scaled at ~400 plants/ha),https://agritech.tnau.ac.in/horticulture/horti_fruits_pomegranate.html,2026-12-17

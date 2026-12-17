@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0.0",
+  "soil_test_adjustment": {
+    "method": "STCR_blanket_adjustment_assumption_note",
+    "source_name": "ICAR AICRP on Soil Test Crop Response (STCR) general guidance",
+    "source_url": "https://soilhealth.dac.gov.in/",
+    "retrieved_at": "2026-12-17",
+    "apply_quantitative_multiplier": true,
+    "low_factor": 1.25,
+    "medium_factor": 1.00,
+    "high_factor": 0.75,
+    "provenance": "ASSUMPTION",
+    "note": "Exact district STCR regression equations vary by crop and soil type; without a site-specific STCR equation, +/-25% adjustment for Low/High SHC classes is marked ASSUMPTION."
+  },
+  "first_season_availability": {
+    "source_name": "ICAR organic manure mineralization trials summary",
+    "source_url": "https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_integrntrientmgt.html",
+    "provenance": "ASSUMPTION",
+    "factors_by_source_type": {
+      "animal_waste": { "n": 0.40, "p": 0.50, "k": 0.70 },
+      "crop_waste": { "n": 0.55, "p": 0.55, "k": 0.80 }
+    },
+    "note": "Organics release nutrients progressively via microbial mineralization (ICAR vermicompost trials report ~30-40% N availability in the first season). Tagged ASSUMPTION for calculator transparency."
+  },
+  "practical_rate_caps_kg_ha": {
+    "vermicompost": {
+      "max_kg_ha": 5000,
+      "source_note": "ICAR field trials use vermicompost mostly at 1 to 5 t/ha (2.5-5.0 t/ha; wheat trials showed 5 t/ha as effective as higher rates).",
+      "provenance": "knowledge_base"
+    },
+    "oilcake": {
+      "max_kg_ha": 1250,
+      "source_note": "ICAR/SAU oilcake trials evaluate neem cake typically at 500 to 1,250 kg/ha.",
+      "provenance": "knowledge_base"
+    },
+    "biomass_extract": {
+      "max_kg_ha": 5000,
+      "source_note": "Practical field upper bound for organic biomass extract / compost.",
+      "provenance": "ASSUMPTION"
+    },
+    "wood_ash": {
+      "max_kg_ha": 1000,
+      "source_note": "High C:N (50:1) & alkaline bio-potash ash capped at 1,000 kg/ha to avoid pH/salinity spike.",
+      "provenance": "ASSUMPTION"
+    }
+  },
+  "warnings": {
+    "wood_ash_high_ph": 8.0,
+    "wood_ash_high_ec": 2.0,
+    "high_cn_ratio": 30.0,
+    "heavy_rain_48h_mm": 25.0,
+    "heavy_rain_provenance": "ASSUMPTION (delay surface manure/amendment application if >= 25 mm rain forecast within 48h to prevent runoff)",
+    "soil_test_stale_days": 730
+  }
+}

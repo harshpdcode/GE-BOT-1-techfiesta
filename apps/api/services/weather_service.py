@@ -102,7 +102,9 @@ async def fetch_weather(db: Session, lat: float, lon: float) -> dict[str, Any]:
     params = {
         "latitude": round(lat, 4),
         "longitude": round(lon, 4),
-        "hourly": "temperature_2m,relative_humidity_2m,precipitation,dew_point_2m",
+        "current": "temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
+        "hourly": "temperature_2m,relative_humidity_2m,precipitation,precipitation_probability,dew_point_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m",
+        "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant",
         "past_days": 7,
         "forecast_days": 5,
         "timezone": "auto",
@@ -114,6 +116,8 @@ async def fetch_weather(db: Session, lat: float, lon: float) -> dict[str, Any]:
             data = resp.json()
         data["attribution"] = "Weather data by Open-Meteo.com"
         data["attribution_url"] = "https://open-meteo.com/en/docs"
+        data["fetched_at"] = now.isoformat()
+        data["source"] = "external_api"
         data["status"] = "live"
         data["from_cache"] = False
         if cached:
@@ -131,10 +135,109 @@ async def fetch_weather(db: Session, lat: float, lon: float) -> dict[str, Any]:
             return payload
         return {
             "status": "weather_unavailable",
+            "source": "external_api",
             "attribution": "Weather data by Open-Meteo.com",
             "attribution_url": "https://open-meteo.com/en/docs",
+            "current": {},
+            "daily": {},
             "hourly": {"time": [], "temperature_2m": [], "relative_humidity_2m": [], "precipitation": [], "dew_point_2m": []},
         }
+
+
+async def fetch_annual_rainfall_normal_mm(db: Session, lat: float, lon: float) -> dict[str, Any]:
+    """Fetch last full year observed rainfall sum from Open-Meteo archive API with DB cache."""
+    key = f"rain_norm:{round(lat, 2):.2f},{round(lon, 2):.2f}"
+    cached = db.query(WeatherCache).filter(WeatherCache.cache_key == key).first()
+    now = datetime.now(timezone.utc)
+    if cached:
+        fetched = cached.fetched_at if cached.fetched_at.tzinfo else cached.fetched_at.replace(tzinfo=timezone.utc)
+        if (now - fetched) < timedelta(days=7):
+            return json.loads(cached.payload_json)
+
+    yr = now.year - 1
+    url = "https://archive-api.open-meteo.com/v1/archive"
+    params = {
+        "latitude": round(lat, 4),
+        "longitude": round(lon, 4),
+        "start_date": f"{yr}-01-01",
+        "end_date": f"{yr}-12-31",
+        "daily": "precipitation_sum",
+        "timezone": "auto",
+    }
+    try:
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            resp = await client.get(url, params=params)
+            resp.raise_for_status()
+            data = resp.json()
+        sums = [float(x) for x in data.get("daily", {}).get("precipitation_sum", []) if x is not None]
+        out = {
+            "annual_rainfall_mm": round(sum(sums), 1),
+            "year": yr,
+            "source": "external_api",
+            "source_name": "Open-Meteo Historical Weather Archive",
+            "attribution_url": "https://open-meteo.com/en/docs/historical-weather-api",
+        }
+        if cached:
+            cached.payload_json = json.dumps(out)
+            cached.fetched_at = now
+        else:
+            db.add(WeatherCache(cache_key=key, lat=lat, lon=lon, payload_json=json.dumps(out), fetched_at=now))
+        db.commit()
+        return out
+    except Exception:
+        if cached:
+            return json.loads(cached.payload_json)
+        return {"annual_rainfall_mm": None, "source": "weather_unavailable"}
+
+
+def extract_forecast_summary(weather_payload: dict[str, Any]) -> dict[str, Any]:
+    """Build current + 5-day forecast summary including wind speed, gusts, direction, and 48h heavy rain flag."""
+    cur = weather_payload.get("current", {}) or {}
+    daily = weather_payload.get("daily", {}) or {}
+    hourly = weather_payload.get("hourly", {}) or {}
+
+    days = []
+    dates = daily.get("time", [])
+    tmaxs = daily.get("temperature_2m_max", [])
+    tmins = daily.get("temperature_2m_min", [])
+    rains = daily.get("precipitation_sum", [])
+    rprobs = daily.get("precipitation_probability_max", [])
+    wspeeds = daily.get("wind_speed_10m_max", [])
+    wgusts = daily.get("wind_gusts_10m_max", [])
+    wdirs = daily.get("wind_direction_10m_dominant", [])
+
+    # Show last 5 days of daily array (forecast_days=5 -> last 5 entries)
+    start_idx = max(0, len(dates) - 5)
+    for i in range(start_idx, len(dates)):
+        days.append({
+            "date": dates[i],
+            "temp_max_c": tmaxs[i] if i < len(tmaxs) else None,
+            "temp_min_c": tmins[i] if i < len(tmins) else None,
+            "rain_mm": rains[i] if i < len(rains) else None,
+            "rain_prob_pct": rprobs[i] if i < len(rprobs) else None,
+            "wind_max_kmh": wspeeds[i] if i < len(wspeeds) else None,
+            "wind_gust_kmh": wgusts[i] if i < len(wgusts) else None,
+            "wind_dir_deg": wdirs[i] if i < len(wdirs) else None,
+        })
+
+    rain_next_48h = round(sum(float(x or 0.0) for x in rains[start_idx : start_idx + 2]), 1) if rains else 0.0
+    return {
+        "source": weather_payload.get("source", "external_api"),
+        "status": weather_payload.get("status", "unknown"),
+        "fetched_at": weather_payload.get("fetched_at"),
+        "attribution": "Weather data by Open-Meteo.com",
+        "attribution_url": "https://open-meteo.com/en/docs",
+        "current": {
+            "temp_c": cur.get("temperature_2m"),
+            "humidity_pct": cur.get("relative_humidity_2m"),
+            "precip_mm": cur.get("precipitation"),
+            "wind_speed_kmh": cur.get("wind_speed_10m"),
+            "wind_gusts_kmh": cur.get("wind_gusts_10m"),
+            "wind_dir_deg": cur.get("wind_direction_10m"),
+        },
+        "forecast_5d": days,
+        "rain_next_48h_mm": rain_next_48h,
+    }
 
 
 def evaluate_weather_risk(weather_payload: dict[str, Any], crop_id: str | None = None, threat_id: str | None = None) -> dict[str, Any]:

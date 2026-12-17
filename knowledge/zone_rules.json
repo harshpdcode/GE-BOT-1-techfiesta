@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0.0",
+  "freshness_window_days": 7,
+  "leaf_scan_window_days": 14,
+  "low_confidence_cutoff": 0.80,
+  "soil_moisture_thresholds": {
+    "source": "team_assumption",
+    "note": "ESP32-S3 capacitive soil moisture raw values (0-4095 ADC, lower raw = wetter or higher raw depending on probe; calibrated % requires stored dry_raw/wet_raw curve).",
+    "calibrated_pct": {
+      "dry_severe_below": 18.0,
+      "dry_watch_below": 30.0,
+      "ok_max": 75.0,
+      "wet_watch_above": 75.0,
+      "wet_severe_above": 88.0
+    },
+    "uncalibrated_raw_ratio": {
+      "dry_severe_above_norm": 0.82,
+      "dry_watch_above_norm": 0.70,
+      "wet_watch_below_norm": 0.22,
+      "wet_severe_below_norm": 0.12
+    }
+  },
+  "plant_greenness_exg": {
+    "source": "team_assumption",
+    "note": "Excess-Green Index (ExG = 2G - R - B normalized 0..1) computed from robot leaf imagery is a relative canopy indicator only, never a disease diagnosis.",
+    "watch_below": 0.04
+  },
+  "status_precedence": ["red", "yellow", "green", "grey"],
+  "rules": [
+    {
+      "status": "grey",
+      "source": "team_assumption",
+      "description": "No leaf scan within leaf_scan_window_days (14d) AND no sensor reading within freshness_window_days (7d). Unknown is never coloured green."
+    },
+    {
+      "status": "red",
+      "source": "team_assumption",
+      "description": "Likely/confirmed disease or pest with calibrated confidence >= 0.80 AND severity moderate/high/severe, OR quarantine pathogen flagged, OR severe soil moisture stress."
+    },
+    {
+      "status": "yellow",
+      "source": "team_assumption",
+      "description": "Low-confidence/possible finding, low severity infection, soil moisture watch band, soil pH/EC stress, or partial/missing sensor/scan coverage within freshness window."
+    },
+    {
+      "status": "green",
+      "source": "team_assumption",
+      "description": "Recent healthy observation within freshness window with ok soil moisture and no alerts or active disease findings."
+    }
+  ]
+}

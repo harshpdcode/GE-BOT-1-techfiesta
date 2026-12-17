@@ -64,3 +64,19 @@
   - Confirmed zero remaining `X-Role` / `X-User-Id` references outside negative spoof tests.
   - Added `test_header_auth_is_rejected_and_removed` proving unauthenticated and spoofed `X-Role: admin` / `X-Role: expert` requests fail with `401`.
   - `apps/web`: `tsc -b && vite build` passed cleanly; `.venv\Scripts\pytest.exe -v tests/`: **18 passed**.
+
+## Upgrade Phases 1–6 — Auth, Onboarding, GIS Map Backend, Robot Telemetry, Rule-Based Agronomy & Admin Reports (2026-12-17)
+- **Status:** Complete (all 24 backend & integration tests passing; Alembic migration verified)
+- **Auth & RBAC (`apps/api/services/auth_service.py`, `apps/api/routers/auth.py`, `apps/api/routers/onboarding.py`, `apps/api/cli.py`, `knowledge/lgd_locations.json`):**
+  - Argon2id password hashing, 10-digit Indian mobile / email login, 5-attempt lockout, rotating `HttpOnly` JWT access/refresh cookies, CSRF double-submit protection (`X-CSRF-Token`), `scoped_query` / `require_owned` IDOR enforcement, CLI-only `create-admin`, and 6-step resumable LGD-backed onboarding.
+- **Database & Alembic (`alembic/`, `apps/api/models.py`):**
+  - Additive schema migration `0001_upgrade_schema` creating `refresh_tokens`, `farms`, `plots`, `plot_cells`, `cell_status`, `robots`, `patrol_sessions`, `robot_telemetry`, `sensor_readings`, `soil_tests`, `organic_products`, `fertilizer_plans`, `crop_suggestions`, `service_requests`, `reports`, `translations_review`, `app_settings`, and preserving legacy tables.
+- **GIS, Robot API & Zone Engine (`apps/api/services/geo_service.py`, `mission_planner.py`, `zone_engine.py`, `apps/api/routers/farms.py`, `robot.py`, `scripts/simulate_robot.py`, `knowledge/zone_rules.json`):**
+  - Server-side `pyproj.Geod` area & `shapely` containment/overlap checks, polygon grid/line split, 5–25 m health cells (unknown=`grey`, low-confidence=`yellow`, never `green`), 3m-inset mission planner, device bearer-token `/api/robot/*` API with idempotency, geofence, range validation, and public-API simulator.
+- **Soil Health Card, Weather, Rotation & Organic Fertilizer Engines (`apps/api/routers/soil.py`, `agronomy.py`, `apps/api/services/weather_service.py`, `rotation_engine.py`, `fertilizer_engine.py`, `knowledge/soil_ratings.json`, `rotation_crops.csv`, `crop_nutrient_targets.csv`, `fertilizer_constants.json`):**
+  - Verified ICAR-IISS / TNAU Soil Health Card ratings, Open-Meteo wind speed/gust/direction & historical rainfall normals, transparent rule-based Next-Crop engine (wheat -> bajra vs moong/groundnut N-credit comparison), and LP-bounded Organic Fertilizer calculator (animal vs crop waste filter, availability `ASSUMPTION` tags, whole-bag rounding, INR grouping, pH/EC wood-ash & heavy-rain guardrails).
+- **Admin Control Center & Report Generation (`apps/api/routers/admin.py`, `apps/api/services/report_service.py`):**
+  - Playwright Chromium PDF farm reports with embedded Noto fonts, `.xlsx` multi-user workbook export, user/robot/product/KB/translation/audit-log management, and audited admin access.
+- **Verification:**
+  - `.venv\Scripts\alembic.exe upgrade head` succeeded on SQLite schema.
+  - `.venv\Scripts\pytest.exe -v tests/`: **24 passed** (`test_auth_and_idor.py`, `test_geometry_robot_agronomy.py`, `test_api.py`, `test_knowledge.py`, `test_ml.py`).

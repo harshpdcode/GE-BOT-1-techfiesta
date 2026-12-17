@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -19,24 +19,27 @@ from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
 from apps.api.database import Base, SessionLocal, get_db, get_engine
-from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Scan, User
+from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Plot, PlotCell, Scan, User
+from apps.api.routers import admin, agronomy, auth as auth_router, farms, onboarding, robot, soil
 from apps.api.schemas import ChatRequest, EscalationCreate, EscalationPatch, FieldCreate, TtsRequest
 from apps.api.services.classifier_service import get_classifier_service
 from apps.api.services.community_service import compute_neighbour_signal, maybe_raise_outbreak_alerts
 from apps.api.services.decision_engine import evaluate_stage_and_season, make_decision
 from apps.api.services.gemini_service import get_gemini_service
+from apps.api.services.geo_service import find_cell_for_point
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.weather_service import evaluate_weather_risk, fetch_weather
-from apps.api.utils.auth import Actor, enforce_rate_limit, get_current_actor, require_roles
+from apps.api.services.zone_engine import compute_canopy_exg, compute_cell_status
+from apps.api.utils.auth import Actor, enforce_rate_limit, get_current_actor, get_optional_actor, require_owned, require_roles, scoped_query
 from apps.api.utils.image_utils import save_validated_upload
 
 
 def seed_default_users(db: Session) -> None:
+    """Ensure legacy demo user rows for scripts/seed_demo.py exist (no login password; simulated=True)."""
     defaults = [
-        {"id": "farmer_demo", "name": "Demo Smallholder Farmer", "role": "farmer", "language": "gu", "district": "Anand", "simulated": True},
-        {"id": "expert_kvk_pune", "name": "Demo KVK Agronomist (Pune)", "role": "admin", "language": "mr", "district": "Pune", "simulated": True},
-        {"id": "expert_sau_anand", "name": "Demo SAU Plant Pathologist (Anand)", "role": "admin", "language": "gu", "district": "Anand", "simulated": True},
-        {"id": "admin_fpo_demo", "name": "Demo FPO Coordinator", "role": "admin", "language": "en", "district": "Pune", "simulated": True},
+        {"id": "farmer_demo", "name": "Demo Smallholder Farmer", "role": "farmer", "language": "gu", "district": "Anand", "simulated": True, "is_active": False},
+        {"id": "expert_kvk_pune", "name": "Demo KVK Agronomist (Pune)", "role": "admin", "is_agronomist": True, "language": "mr", "district": "Pune", "simulated": True, "is_active": False},
+        {"id": "expert_sau_anand", "name": "Demo SAU Plant Pathologist (Anand)", "role": "admin", "is_agronomist": True, "language": "gu", "district": "Anand", "simulated": True, "is_active": False},
     ]
     for u in defaults:
         if not db.query(User).filter(User.id == u["id"]).first():
@@ -50,6 +53,7 @@ def init_app_state() -> None:
     try:
         get_knowledge_store().sync_to_db(db)
         seed_default_users(db)
+        agronomy.seed_default_organic_products(db)
     finally:
         db.close()
     get_classifier_service()
@@ -64,20 +68,40 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(
     title="GE-BOT-1 API",
-    description="AI-Based Crop Disease and Pest Early Warning Backend",
-    version="1.0.0",
+    description="AI-Based Multi-User Crop Disease, Satellite Zoning & Robot Telemetry Platform",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
+settings = get_settings()
+allow_origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allow_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-CSRF-Token", "Authorization"],
 )
 
-settings = get_settings()
+
+@app.middleware("http")
+async def security_headers_middleware(request: Request, call_next):
+    resp = await call_next(request)
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    resp.headers["X-Frame-Options"] = "DENY"
+    resp.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    return resp
+
+
+app.include_router(auth_router.router)
+app.include_router(onboarding.router)
+app.include_router(farms.router)
+app.include_router(soil.router)
+app.include_router(robot.router)
+app.include_router(agronomy.router)
+app.include_router(admin.router)
+
 app.mount("/uploads", StaticFiles(directory=str(settings.uploads_dir)), name="uploads")
 
 
@@ -250,8 +274,18 @@ def get_evidence_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @app.get("/api/fields")
-def list_fields(include_simulated: bool = True, db: Session = Depends(get_db)) -> dict[str, Any]:
+def list_fields(
+    include_simulated: bool = True,
+    actor: Actor | None = Depends(get_optional_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if not settings.allow_simulator:
+        include_simulated = False
     q = db.query(FieldModel)
+    if actor and actor.role == "farmer":
+        q = q.filter((FieldModel.user_id == actor.user_id) | (FieldModel.simulated.is_(True) if include_simulated else False))
+    elif actor is None:
+        q = q.filter(FieldModel.simulated.is_(True)) if include_simulated else q.filter(FieldModel.id == "__none__")
     if not include_simulated:
         q = q.filter(FieldModel.simulated.is_(False))
     fields = q.order_by(FieldModel.created_at.desc()).all()
@@ -320,10 +354,18 @@ def create_field(
 
 
 @app.get("/api/fields/{field_id}")
-def get_field_detail(field_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+def get_field_detail(
+    field_id: str,
+    actor: Actor | None = Depends(get_optional_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
     fld = db.query(FieldModel).filter(FieldModel.id == field_id).first()
     if not fld:
         raise HTTPException(status_code=404, detail="Field not found.")
+    if not fld.simulated:
+        if not actor:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+        require_owned(fld, actor, label="Field")
     scans = db.query(Scan).filter(Scan.field_id == field_id).order_by(Scan.created_at.desc()).limit(10).all()
     alerts = db.query(Alert).filter(Alert.field_id == field_id).order_by(Alert.created_at.desc()).all()
     escalations = db.query(Escalation).filter(Escalation.field_id == field_id).order_by(Escalation.created_at.desc()).all()
@@ -403,6 +445,8 @@ async def create_scan(
     crop_id: str | None = Form(default=None),
     stage: str = Form(default="vegetative"),
     field_id: str | None = Form(default=None),
+    plot_id: str | None = Form(default=None),
+    cell_id: str | None = Form(default=None),
     lat: float | None = Form(default=18.5204),
     lon: float | None = Form(default=73.8567),
     state: str | None = Form(default="Maharashtra"),
@@ -416,10 +460,20 @@ async def create_scan(
     actor: Actor = Depends(get_current_actor),
 ) -> dict[str, Any]:
     saved_path, exif_stripped = await save_validated_upload(image, keep_exif_consent=exif_consent)
+    exg = compute_canopy_exg(saved_path)
+
+    matched_plot: Plot | None = None
+    if plot_id:
+        matched_plot = require_owned(db.query(Plot).filter(Plot.id == plot_id).first(), actor, label="Plot")
+        crop_id = crop_id or matched_plot.crop_id
+        stage = stage or matched_plot.stage
+        lat = lat or matched_plot.centroid_lat
+        lon = lon or matched_plot.centroid_lon
 
     if field_id:
         fld = db.query(FieldModel).filter(FieldModel.id == field_id).first()
         if fld:
+            require_owned(fld, actor, label="Field")
             lat, lon, state = fld.lat, fld.lon, fld.state
             crop_id = crop_id or fld.crop_id
             stage = stage or fld.stage
@@ -449,10 +503,21 @@ async def create_scan(
     top_threat_id = top_threat["threat_id"] if top_threat else None
     resolved_crop = crop_id if crop_id not in ("", "unknown", None) else (res["predictions"][0]["crop_id"] if res["predictions"] else None)
 
+    resolved_cell_id = cell_id
+    if matched_plot and not resolved_cell_id and lat is not None and lon is not None:
+        p_cells = db.query(PlotCell).filter(PlotCell.plot_id == matched_plot.id).all()
+        found_c = find_cell_for_point(p_cells, lat, lon)
+        if found_c:
+            resolved_cell_id = found_c.id
+        elif p_cells:
+            resolved_cell_id = p_cells[0].id
+
     sid = f"scn_{uuid.uuid4().hex[:12]}"
     scan_row = Scan(
         id=sid,
         field_id=field_id,
+        plot_id=matched_plot.id if matched_plot else None,
+        cell_id=resolved_cell_id,
         user_id=actor.user_id,
         image_path=str(saved_path),
         exif_stripped=exif_stripped,
@@ -461,6 +526,8 @@ async def create_scan(
         stage=stage,
         language=language,
         tier=res["tier"],
+        source="phone",
+        canopy_exg=exg,
         symptom_answers_json=json.dumps(symp),
         quality_json=json.dumps(res["quality"]),
         predictions_json=json.dumps(res["predictions"]),
@@ -514,6 +581,11 @@ async def create_scan(
             )
         )
 
+    if matched_plot and resolved_cell_id:
+        cell_obj = db.query(PlotCell).filter(PlotCell.id == resolved_cell_id).first()
+        if cell_obj:
+            compute_cell_status(db, cell_obj, plot=matched_plot)
+
     db.commit()
     if top_threat:
         maybe_raise_outbreak_alerts(db, scan_row, res["risk"].get("neighbour", {}), top_threat["name_en"])
@@ -531,10 +603,18 @@ async def create_scan(
 
 
 @app.get("/api/scan/{scan_id}")
-def get_scan(scan_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
+def get_scan(
+    scan_id: str,
+    actor: Actor | None = Depends(get_optional_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
     sc = db.query(Scan).filter(Scan.id == scan_id).first()
     if not sc:
         raise HTTPException(status_code=404, detail="Scan not found.")
+    if not sc.simulated:
+        if not actor:
+            raise HTTPException(status_code=401, detail="Authentication required.")
+        require_owned(sc, actor, label="Scan")
     data = _serialize_scan(sc, include_interventions=True)
     esc = db.query(Escalation).filter(Escalation.scan_id == scan_id).order_by(Escalation.created_at.desc()).first()
     data["escalation"] = (
@@ -633,14 +713,13 @@ def create_escalation(
     db: Session = Depends(get_db),
     actor: Actor = Depends(get_current_actor),
 ) -> dict[str, Any]:
-    sc = db.query(Scan).filter(Scan.id == payload.scan_id).first()
-    if not sc:
-        raise HTTPException(status_code=404, detail="Scan not found.")
+    sc = require_owned(db.query(Scan).filter(Scan.id == payload.scan_id).first(), actor, label="Scan")
     eid = f"esc_{uuid.uuid4().hex[:10]}"
     esc = Escalation(
         id=eid,
         scan_id=sc.id,
         field_id=sc.field_id,
+        plot_id=sc.plot_id,
         farmer_id=actor.user_id,
         status="pending",
         urgency=payload.urgency,
@@ -658,9 +737,16 @@ def create_escalation(
 def list_escalations(
     status: str | None = None,
     include_simulated: bool = True,
+    actor: Actor | None = Depends(get_optional_actor),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     q = db.query(Escalation)
+    if not settings.allow_simulator:
+        include_simulated = False
+    if actor and actor.role == "farmer":
+        q = q.filter(Escalation.farmer_id == actor.user_id)
+    elif actor is None:
+        q = q.filter(Escalation.simulated.is_(True)) if include_simulated else q.filter(Escalation.id == "__none__")
     if not include_simulated:
         q = q.filter(Escalation.simulated.is_(False))
     if status:
@@ -694,10 +780,12 @@ def list_escalations(
 
 
 @app.get("/api/escalations/{escalation_id}")
-def get_escalation(escalation_id: str, db: Session = Depends(get_db)) -> dict[str, Any]:
-    esc = db.query(Escalation).filter(Escalation.id == escalation_id).first()
-    if not esc:
-        raise HTTPException(status_code=404, detail="Escalation not found.")
+def get_escalation(
+    escalation_id: str,
+    actor: Actor = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    esc = require_owned(db.query(Escalation).filter(Escalation.id == escalation_id).first(), actor, owner_field="farmer_id", label="Escalation")
     sc = db.query(Scan).filter(Scan.id == esc.scan_id).first()
     return {
         "id": esc.id,

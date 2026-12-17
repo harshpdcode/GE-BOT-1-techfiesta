@@ -19,7 +19,8 @@ from apps.api.services.decision_engine import make_decision
 from apps.api.services.gemini_service import check_numeric_consistency, get_gemini_service
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.weather_service import compute_indo_blightcast_p_days
-from apps.api.utils.auth import ACCESS_COOKIE_NAME, rate_limiter, sign_session_token
+from apps.api.utils.auth import ACCESS_COOKIE_NAME, rate_limiter
+import jwt
 
 
 def _make_jpeg_bytes(sharp_leaf: bool = True, with_exif: bool = False) -> bytes:
@@ -315,14 +316,23 @@ def test_header_auth_is_rejected_and_removed(client: TestClient):
 
 
 def _auth_cookies(user_id: str, role: str, is_agronomist: bool = False) -> dict[str, str]:
-    tok = sign_session_token(
-        {"sub": user_id, "role": role, "is_agronomist": is_agronomist, "exp": time.time() + 600},
+    tok = jwt.encode(
+        {"sub": user_id, "role": role, "is_agronomist": is_agronomist, "exp": int(time.time() + 600)},
         get_settings().jwt_secret,
+        algorithm="HS256",
     )
     return {ACCESS_COOKIE_NAME: tok}
 
 
 def test_exif_stripping_role_access_and_chat_fallback(client: TestClient):
+    from apps.api.models import User
+    db = SessionLocal()
+    try:
+        db.query(User).filter(User.id.in_(["farmer_demo", "expert_kvk_pune"])).update({"is_active": True})
+        db.commit()
+    finally:
+        db.close()
+
     farmer_cookies = _auth_cookies("farmer_demo", "farmer")
     admin_cookies = _auth_cookies("expert_kvk_pune", "admin", is_agronomist=True)
 

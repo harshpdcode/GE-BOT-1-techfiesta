@@ -1,0 +1,22 @@
+crop_id,name_en,family,group_type,ph_min,ph_max,ec_max_dsm,min_rain_mm,max_rain_mm,water_requirement,nutrient_demand,legume_n_credit_pct_rdn,duration_days,local_name_hi,local_name_mr,local_name_gu,source_name,source_url,retrieved_at
+tomato,Tomato,Solanaceae,vegetable,5.5,7.5,2.5,450,1500,high,heavy,0,115,टमाटर,टोमॅटो,ટામેટાં,TNAU Tomato Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_tomato_index.html,2026-12-17
+potato,Potato,Solanaceae,tuber,5.0,7.5,2.0,450,1400,high,heavy,0,100,आलू,बटाटा,બટાકા,TNAU Potato Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_potato.html,2026-12-17
+brinjal,Brinjal,Solanaceae,vegetable,5.5,7.8,2.5,450,1500,high,heavy,0,135,बैंगन,वांगी,રીંગણ,TNAU Brinjal Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_brinjal_index.html,2026-12-17
+chilli,Chilli,Solanaceae,vegetable,5.5,7.8,2.5,450,1500,medium,heavy,0,150,मिर्च,मिरची,મરચાં,TNAU Chilli Protection,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_chilli.html,2026-12-17
+maize,Maize,Poaceae,cereal,5.5,8.0,2.5,500,1500,medium,heavy,0,105,मक्का,मका,મકાઈ,TNAU Maize Guide,https://agritech.tnau.ac.in/agriculture/millets_maize.html,2026-12-17
+wheat,Wheat,Poaceae,cereal,6.0,8.2,4.5,350,1200,medium,heavy,0,120,गेहूं,गहू,ઘઉં,TNAU Wheat Guide,https://agritech.tnau.ac.in/agriculture/cereals_wheat.html,2026-12-17
+bajra,Pearl Millet (Bajra),Poaceae,cereal,5.5,8.5,4.5,250,950,low,medium,0,85,बाजरा,बाजरी,બાજરી,TNAU Cumbu Production / SDAU-AAU Gujarat cereal rotation,https://agritech.tnau.ac.in/agriculture/millets_cumbu.html,2026-12-17
+groundnut,Groundnut,Fabaceae,legume_oilseed,6.0,7.8,3.0,450,1250,medium,low,25,115,मूंगफली,भुईमूग,મગફળી,TNAU Groundnut / SDAU-AAU INM 25% RDN credit,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_oilseeds_groundnut.html,2026-12-17
+soybean,Soybean,Fabaceae,legume_oilseed,6.0,7.8,3.5,500,1400,medium,low,25,100,सोयाबीन,सोयाबीन,સોયાબીન,TNAU Soybean Nutrient Guide,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_soybean.html,2026-12-17
+moong,Green Gram (Moong),Fabaceae,legume,6.0,8.0,2.5,300,1100,low,low,25,65,मूंग,मूग,મગ,TNAU Greengram / Gujarat legume-cereal rotation,https://agritech.tnau.ac.in/agriculture/pulses_greengram.html,2026-12-17
+chickpea,Chickpea (Gram),Fabaceae,legume,6.0,8.2,3.0,300,1000,low,low,25,110,चना,हरभरा,ચણા,TNAU Bengalgram Production,https://agritech.tnau.ac.in/agriculture/pulses_bengalgram.html,2026-12-17
+guar,Cluster Bean (Guar),Fabaceae,legume,6.5,8.5,4.0,200,850,low,low,20,95,ग्वार,गवार,ગવાર,TNAU Clusterbean Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_clusterbeans.html,2026-12-17
+cotton,Cotton,Malvaceae,fibre,6.0,8.5,5.0,500,1400,medium,heavy,0,165,कपास,कापूस,કપાસ,TNAU Cotton Protection,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_cash%20crops_cotton.html,2026-12-17
+sugarcane,Sugarcane,Poaceae,sugar,5.5,8.5,3.5,800,2500,high,heavy,0,330,गन्ना,ऊस,શેરડી,TNAU Sugarcane Nutrient Guide,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_sugarcane.html,2026-12-17
+onion,Onion,Amaryllidaceae,bulb,6.0,7.8,2.0,400,1200,medium,heavy,0,125,प्याज,कांदा,ડુંગળી,TNAU Bellary Onion Guide,https://agritech.tnau.ac.in/horticulture/horti_vegetables_bellaryonion.html,2026-12-17
+castor,Castor,Euphorbiaceae,oilseed,5.5,8.2,4.0,300,1100,low,medium,0,155,अरंडी,एरंड,એરંડા,TNAU Castor Nutrient Guide,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_castor.html,2026-12-17
+cumin,Cumin (Jeera),Apiaceae,spice,6.5,8.2,3.0,200,900,low,low,0,110,जीरा,जिरे,જીરું,TNAU Cumin Protection,https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_spices_cumin.html,2026-12-17
+sesame,Sesame (Til),Pedaliaceae,oilseed,5.5,8.0,3.0,300,1000,low,low,0,90,तिल,तीळ,તલ,TNAU Sesame Index,https://agritech.tnau.ac.in/agriculture/agri_cropproduction_oilseeds%20index%20sesame.html,2026-12-17
+sunflower,Sunflower,Asteraceae,oilseed,6.0,8.2,3.5,350,1100,medium,medium,0,95,सूरजमुखी,सूर्यफूल,સૂર્યમુખી,TNAU Sunflower Nutrient Guide,https://agritech.tnau.ac.in/agriculture/agri_nutrientmgt_sunflower.html,2026-12-17
+grape,Grape,Vitaceae,perennial_fruit,6.5,8.0,2.0,500,1500,high,heavy,0,150,अंगूर,द्राक्ष,દ્રાક્ષ,TNAU Grape Guide,https://agritech.tnau.ac.in/horticulture/horti_fruits_grapes.html,2026-12-17
+pomegranate,Pomegranate,Lythraceae,perennial_fruit,6.0,8.5,4.0,350,1200,medium,medium,0,180,अनार,डाळिंब,દાડમ,TNAU Pomegranate Guide,https://agritech.tnau.ac.in/horticulture/horti_fruits_pomegranate.html,2026-12-17

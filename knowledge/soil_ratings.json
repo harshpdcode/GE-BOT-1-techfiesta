@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0.0",
+  "source_name": "Soil Health Card Scheme (Dept. of Agriculture & Farmers Welfare / ICAR-IISS) & TNAU Soil Rating Chart",
+  "source_url": "https://soilhealth.dac.gov.in/",
+  "secondary_source_url": "https://agritech.tnau.ac.in/agriculture/agri_soil_rating.html",
+  "retrieved_at": "2026-12-17",
+  "stale_after_days": 730,
+  "parameters": {
+    "ph": {
+      "label": "Soil pH (1:2 soil-water)",
+      "unit": "pH",
+      "min_valid": 3.0,
+      "max_valid": 10.5,
+      "acidic_below": 6.5,
+      "neutral_min": 6.5,
+      "neutral_max": 7.0,
+      "alkaline_above": 7.0,
+      "note": "ICAR-IISS / SHC critical limits (<6.5 Acidic, 6.5-7.0 Neutral, >7.0 Alkaline)."
+    },
+    "ec_dsm": {
+      "label": "Electrical Conductivity (EC)",
+      "unit": "dS/m",
+      "min_valid": 0.0,
+      "max_valid": 20.0,
+      "normal_below": 1.0,
+      "shc_normal_below": 4.0,
+      "note": "SHC normal < 4.0 dS/m; TNAU highlights < 1.0 dS/m normal and 1.0-2.0 critical for germination."
+    },
+    "oc_pct": {
+      "label": "Organic Carbon (OC)",
+      "unit": "%",
+      "min_valid": 0.01,
+      "max_valid": 10.0,
+      "low_below": 0.5,
+      "high_above": 0.75
+    },
+    "n_kg_ha": {
+      "label": "Available Nitrogen (N)",
+      "unit": "kg/ha",
+      "min_valid": 10.0,
+      "max_valid": 2000.0,
+      "low_below": 280.0,
+      "high_above": 560.0
+    },
+    "p_kg_ha": {
+      "label": "Available Phosphorus (P)",
+      "unit": "kg/ha",
+      "min_valid": 0.5,
+      "max_valid": 500.0,
+      "low_below": 10.0,
+      "high_above": 25.0
+    },
+    "k_kg_ha": {
+      "label": "Available Potassium (K)",
+      "unit": "kg/ha",
+      "min_valid": 5.0,
+      "max_valid": 3000.0,
+      "low_below": 110.0,
+      "high_above": 280.0,
+      "note": "TNAU / ICAR-IISS rating (<110 Low, 110-280 Medium, >280 High; regional labs also use 120 kg/ha low cutoff)."
+    },
+    "s": {
+      "label": "Available Sulphur (S)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 500.0,
+      "deficient_below": 10.0
+    },
+    "zn": {
+      "label": "DTPA Zinc (Zn)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 50.0,
+      "deficient_below": 0.6
+    },
+    "fe": {
+      "label": "DTPA Iron (Fe)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 200.0,
+      "deficient_below": 4.5
+    },
+    "cu": {
+      "label": "DTPA Copper (Cu)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 50.0,
+      "deficient_below": 0.2
+    },
+    "mn": {
+      "label": "DTPA Manganese (Mn)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 150.0,
+      "deficient_below": 2.0
+    },
+    "b": {
+      "label": "Hot-water Boron (B)",
+      "unit": "ppm (mg/kg)",
+      "min_valid": 0.0,
+      "max_valid": 25.0,
+      "deficient_below": 0.5
+    }
+  }
+}

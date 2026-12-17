@@ -1,0 +1,594 @@
+"""Admin-only control center endpoints (users, fleet, service requests, cases, KB, products, translations, reports, audit)."""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import secrets
+import uuid
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import FileResponse, Response
+from pydantic import BaseModel, Field as PydField
+from sqlalchemy.orm import Session
+
+from apps.api.config import get_settings
+from apps.api.database import get_db
+from apps.api.models import (
+    Alert,
+    AppSetting,
+    AuditLog,
+    CropSuggestion,
+    Escalation,
+    Farm,
+    FertilizerPlan,
+    KnowledgeIntervention,
+    OrganicProduct,
+    PatrolSession,
+    Plot,
+    ReportRecord,
+    Robot,
+    Scan,
+    SensorReading,
+    ServiceRequest,
+    SoilTest,
+    TranslationReview,
+    User,
+)
+from apps.api.services.auth_service import hash_password, hash_token, serialize_user
+from apps.api.services.classifier_service import get_classifier_service
+from apps.api.services.gemini_service import get_gemini_service
+from apps.api.services.geo_service import area_conversions
+from apps.api.services.knowledge_service import get_knowledge_store
+from apps.api.services.report_service import export_table_xlsx, generate_farm_pdf_report
+from apps.api.utils.auth import Actor, require_roles
+
+router = APIRouter(prefix="/api/admin", tags=["admin"])
+settings = get_settings()
+
+
+def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: str, details: dict[str, Any] | None = None) -> None:
+    db.add(
+        AuditLog(
+            actor_role=actor.role,
+            actor_id=actor.user_id,
+            action=action,
+            target_type=target_type,
+            target_id=target_id,
+            details_json=json.dumps(details or {}),
+        )
+    )
+
+
+@router.get("/overview")
+def admin_overview(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    week_ago = datetime.now(timezone.utc) - timedelta(days=7)
+    cutoff_robot = datetime.now(timezone.utc) - timedelta(minutes=settings.robot_offline_minutes)
+
+    total_users = db.query(User).count()
+    active_week = db.query(User).filter(User.last_login_at >= week_ago).count()
+    farms = db.query(Farm).all()
+    total_area_m2 = sum(f.area_m2 for f in farms)
+    robots = db.query(Robot).all()
+    robots_online = sum(
+        1 for r in robots
+        if r.last_seen_at and (r.last_seen_at if r.last_seen_at.tzinfo else r.last_seen_at.replace(tzinfo=timezone.utc)) >= cutoff_robot
+    )
+    patrols_week = db.query(PatrolSession).filter(PatrolSession.started_at >= week_ago).count()
+    scans_total = db.query(Scan).count()
+    open_cases = db.query(Escalation).filter(Escalation.status != "resolved").count()
+
+    # Disease prevalence by crop & region
+    prev_by_crop: dict[str, int] = {}
+    for s in db.query(Scan).filter(Scan.top_threat_id.isnot(None)).all():
+        key = f"{s.crop_id or 'unknown'}: {s.top_threat_id}"
+        prev_by_crop[key] = prev_by_crop.get(key, 0) + 1
+
+    # Data quality indicators
+    plots = db.query(Plot).all()
+    plots_with_soil = {st.plot_id for st in db.query(SoilTest).all()}
+    plots_without_soil = [p.id for p in plots if p.id not in plots_with_soil]
+    plots_without_sowing = [p.id for p in plots if not p.sowing_date]
+    offline_robots = [r.serial for r in robots if not (r.last_seen_at and (r.last_seen_at if r.last_seen_at.tzinfo else r.last_seen_at.replace(tzinfo=timezone.utc)) >= cutoff_robot)]
+
+    clf = get_classifier_service()
+    gem = get_gemini_service()
+    metrics_path = settings.ml_dir / "reports" / "metrics.json"
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8")) if metrics_path.exists() else {}
+
+    return {
+        "kpis": {
+            "total_users": total_users,
+            "active_this_week": active_week,
+            "total_farms": len(farms),
+            "total_mapped_acres": round(total_area_m2 / 4046.8564224, 2),
+            "robots_online": robots_online,
+            "robots_total": len(robots),
+            "patrols_this_week": patrols_week,
+            "total_scans": scans_total,
+            "open_cases": open_cases,
+        },
+        "disease_prevalence": sorted([{"label": k, "count": v} for k, v in prev_by_crop.items()], key=lambda x: x["count"], reverse=True)[:10],
+        "data_quality": {
+            "plots_without_soil_test": len(plots_without_soil),
+            "plots_without_sowing_date": len(plots_without_sowing),
+            "robots_offline": offline_robots,
+        },
+        "system_health": {
+            "classifier_loaded": clf.model_loaded,
+            "classifier_status": clf.status_message,
+            "gemini_available": gem.available,
+            "gemini_status": gem.boot_status,
+            "metrics_arch": metrics.get("architecture"),
+            "field_top1_accuracy": metrics.get("field_test", {}).get("top1_accuracy"),
+        },
+    }
+
+
+@router.get("/users")
+def admin_list_users(
+    q: str | None = None,
+    state: str | None = None,
+    district: str | None = None,
+    role: str | None = None,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    query = db.query(User)
+    if q:
+        like = f"%{q.strip()}%"
+        query = query.filter((User.name.ilike(like)) | (User.phone.ilike(like)) | (User.email.ilike(like)))
+    if state:
+        query = query.filter(User.state == state)
+    if district:
+        query = query.filter(User.district == district)
+    if role:
+        query = query.filter(User.role == role)
+    users = query.order_by(User.created_at.desc()).all()
+    out = []
+    for u in users:
+        s = serialize_user(u)
+        s["farms_count"] = db.query(Farm).filter(Farm.user_id == u.id).count()
+        s["scans_count"] = db.query(Scan).filter(Scan.user_id == u.id).count()
+        out.append(s)
+    return {"users": out}
+
+
+@router.get("/users/{user_id}")
+def admin_get_user_full_record(user_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    _audit(db, actor, "admin_read_user", "user", user.id)
+    db.commit()
+
+    farms = db.query(Farm).filter(Farm.user_id == user.id).all()
+    plots = db.query(Plot).filter(Plot.user_id == user.id).all()
+    robots = db.query(Robot).filter(Robot.owner_user_id == user.id).all()
+    patrols = db.query(PatrolSession).filter(PatrolSession.user_id == user.id).order_by(PatrolSession.started_at.desc()).limit(20).all()
+    scans = db.query(Scan).filter(Scan.user_id == user.id).order_by(Scan.created_at.desc()).limit(30).all()
+    soil_tests = db.query(SoilTest).filter(SoilTest.user_id == user.id).order_by(SoilTest.created_at.desc()).all()
+    fert_plans = db.query(FertilizerPlan).filter(FertilizerPlan.user_id == user.id).order_by(FertilizerPlan.created_at.desc()).all()
+    suggestions = db.query(CropSuggestion).filter(CropSuggestion.user_id == user.id).order_by(CropSuggestion.computed_at.desc()).all()
+    escalations = db.query(Escalation).filter(Escalation.farmer_id == user.id).order_by(Escalation.created_at.desc()).all()
+    activity = db.query(AuditLog).filter((AuditLog.actor_id == user.id) | (AuditLog.target_id == user.id)).order_by(AuditLog.created_at.desc()).limit(40).all()
+
+    return {
+        "user": serialize_user(user),  # Never exposes password_hash
+        "farms": [{"id": f.id, "name": f.name, "state": f.state, "district": f.district, "village": f.village, "area_conversions": area_conversions(f.area_m2), "boundary_geojson": json.loads(f.boundary_geojson) if f.boundary_geojson else None, "simulated": f.simulated} for f in farms],
+        "plots": [{"id": p.id, "farm_id": p.farm_id, "name": p.name, "crop_id": p.crop_id, "stage": p.stage, "area_conversions": area_conversions(p.area_m2)} for p in plots],
+        "robots": [{"id": r.id, "name": r.name, "serial": r.serial, "status": r.status, "battery_v": r.battery_v} for r in robots],
+        "patrols": [{"id": ps.id, "status": ps.status, "started_at": ps.started_at.isoformat(), "distance_m": ps.distance_m, "source": ps.source} for ps in patrols],
+        "scans": [{"id": s.id, "crop_id": s.crop_id, "decision_state": s.decision_state, "top_threat_id": s.top_threat_id, "source": s.source, "created_at": s.created_at.isoformat()} for s in scans],
+        "soil_tests": [{"id": st.id, "plot_id": st.plot_id, "sample_date": st.sample_date, "n_kg_ha": st.n_kg_ha, "p_kg_ha": st.p_kg_ha, "k_kg_ha": st.k_kg_ha, "ph": st.ph} for st in soil_tests],
+        "fertilizer_plans": [{"id": fp.id, "plot_id": fp.plot_id, "version": fp.version, "results": json.loads(fp.results_json)} for fp in fert_plans],
+        "crop_suggestions": [{"id": cs.id, "plot_id": cs.plot_id, "results": json.loads(cs.results_json)} for cs in suggestions],
+        "escalations": [{"id": e.id, "status": e.status, "urgency": e.urgency, "reason": e.reason, "expert_reply": e.expert_reply} for e in escalations],
+        "audit_activity": [{"id": a.id, "action": a.action, "actor_id": a.actor_id, "target_type": a.target_type, "created_at": a.created_at.isoformat()} for a in activity],
+    }
+
+
+@router.patch("/users/{user_id}/status")
+def admin_toggle_user_active(user_id: str, is_active: bool, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    user.is_active = is_active
+    _audit(db, actor, "admin_toggle_user_active", "user", user_id, {"is_active": is_active})
+    db.commit()
+    return {"id": user.id, "is_active": user.is_active}
+
+
+@router.post("/users/{user_id}/temp-password")
+def admin_issue_temp_password(user_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    temp_pw = f"GeBot-{secrets.token_urlsafe(6)}"
+    user.password_hash = hash_password(temp_pw)
+    user.must_change_password = True
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    _audit(db, actor, "admin_issue_temp_password", "user", user_id)
+    db.commit()
+    return {"user_id": user.id, "temporary_password": temp_pw, "must_change_password": True}
+
+
+@router.get("/users/{user_id}/export")
+def admin_export_user(user_id: str, format: str = "json", actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    data = admin_get_user_full_record(user_id, actor=actor, db=db)
+    if format == "csv":
+        buf = io.StringIO()
+        w = csv.writer(buf)
+        w.writerow(["section", "id", "details"])
+        w.writerow(["user", data["user"]["id"], json.dumps(data["user"])])
+        for f in data["farms"]:
+            w.writerow(["farm", f["id"], f["name"]])
+        for p in data["plots"]:
+            w.writerow(["plot", p["id"], f"{p['name']} ({p['crop_id']})"])
+        for s in data["scans"]:
+            w.writerow(["scan", s["id"], f"{s['crop_id']} -> {s['decision_state']}"])
+        return Response(content=buf.getvalue(), media_type="text/csv", headers={"Content-Disposition": f"attachment; filename={user_id}_export.csv"})
+    return data
+
+
+@router.delete("/users/{user_id}")
+def admin_delete_user(user_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, str]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    if user.id == actor.user_id:
+        raise HTTPException(status_code=400, detail="Admin cannot delete their own currently signed-in account.")
+    db.query(SoilTest).filter(SoilTest.user_id == user_id).delete()
+    db.query(FertilizerPlan).filter(FertilizerPlan.user_id == user_id).delete()
+    db.query(CropSuggestion).filter(CropSuggestion.user_id == user_id).delete()
+    db.query(Scan).filter(Scan.user_id == user_id).delete()
+    db.query(Plot).filter(Plot.user_id == user_id).delete()
+    db.query(Farm).filter(Farm.user_id == user_id).delete()
+    db.delete(user)
+    _audit(db, actor, "admin_delete_user", "user", user_id)
+    db.commit()
+    return {"status": "deleted", "user_id": user_id}
+
+
+class RobotRegisterPayload(BaseModel):
+    name: str
+    serial: str
+    farm_id: str | None = None
+    firmware: str = "1.0.0"
+    calibration_dry_raw: float | None = None
+    calibration_wet_raw: float | None = None
+
+
+@router.get("/robots")
+def admin_list_robots(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    rows = db.query(Robot).order_by(Robot.created_at.desc()).all()
+    return {
+        "robots": [
+            {
+                "id": r.id,
+                "name": r.name,
+                "serial": r.serial,
+                "owner_user_id": r.owner_user_id,
+                "farm_id": r.farm_id,
+                "pairing_code": r.pairing_code,
+                "firmware": r.firmware,
+                "battery_v": r.battery_v,
+                "status": r.status,
+                "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None,
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.post("/robots", status_code=201)
+def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    if db.query(Robot).filter(Robot.serial == payload.serial.strip()).first():
+        raise HTTPException(status_code=409, detail="Robot with this serial already exists.")
+    rid = f"rob_{uuid.uuid4().hex[:10]}"
+    raw_tok = f"gebot_rob_{secrets.token_urlsafe(24)}"
+    pairing_code = secrets.token_hex(3).upper()
+    owner_uid = None
+    if payload.farm_id:
+        farm = db.query(Farm).filter(Farm.id == payload.farm_id).first()
+        if not farm:
+            raise HTTPException(status_code=404, detail="Assigned farm not found.")
+        owner_uid = farm.user_id
+
+    cal = {}
+    if payload.calibration_dry_raw is not None and payload.calibration_wet_raw is not None:
+        cal = {"dry_raw": payload.calibration_dry_raw, "wet_raw": payload.calibration_wet_raw}
+
+    rob = Robot(
+        id=rid,
+        name=payload.name.strip(),
+        serial=payload.serial.strip(),
+        owner_user_id=owner_uid,
+        farm_id=payload.farm_id,
+        token_hash=hash_token(raw_tok),
+        pairing_code=pairing_code,
+        firmware=payload.firmware,
+        calibration_json=json.dumps(cal),
+    )
+    db.add(rob)
+    _audit(db, actor, "admin_register_robot", "robot", rid, {"serial": payload.serial, "farm_id": payload.farm_id})
+    db.commit()
+    return {"id": rid, "serial": rob.serial, "one_time_token": raw_tok, "pairing_code": pairing_code}
+
+
+@router.post("/robots/{robot_id}/rotate-token")
+def admin_rotate_robot_token(robot_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    rob = db.query(Robot).filter(Robot.id == robot_id).first()
+    if not rob:
+        raise HTTPException(status_code=404, detail="Robot not found.")
+    raw_tok = f"gebot_rob_{secrets.token_urlsafe(24)}"
+    rob.token_hash = hash_token(raw_tok)
+    _audit(db, actor, "admin_rotate_robot_token", "robot", robot_id)
+    db.commit()
+    return {"id": rob.id, "one_time_token": raw_tok}
+
+
+@router.post("/robots/{robot_id}/assign")
+def admin_assign_robot(robot_id: str, farm_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    rob = db.query(Robot).filter(Robot.id == robot_id).first()
+    farm = db.query(Farm).filter(Farm.id == farm_id).first()
+    if not rob or not farm:
+        raise HTTPException(status_code=404, detail="Robot or Farm not found.")
+    rob.farm_id = farm.id
+    rob.owner_user_id = farm.user_id
+    _audit(db, actor, "admin_assign_robot", "robot", robot_id, {"farm_id": farm_id})
+    db.commit()
+    return {"id": rob.id, "farm_id": farm.id, "owner_user_id": farm.user_id}
+
+
+@router.get("/service-requests")
+def admin_list_service_requests(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    rows = db.query(ServiceRequest).order_by(ServiceRequest.created_at.desc()).all()
+    return {
+        "service_requests": [
+            {
+                "id": r.id,
+                "user_id": r.user_id,
+                "farm_id": r.farm_id,
+                "request_type": r.request_type,
+                "preferred_date": r.preferred_date,
+                "status": r.status,
+                "assigned_robot_id": r.assigned_robot_id,
+                "admin_notes": r.admin_notes,
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.patch("/service-requests/{req_id}")
+def admin_update_service_request(
+    req_id: str,
+    status: str,
+    assigned_robot_id: str | None = None,
+    admin_notes: str | None = None,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    sr = db.query(ServiceRequest).filter(ServiceRequest.id == req_id).first()
+    if not sr:
+        raise HTTPException(status_code=404, detail="Service request not found.")
+    sr.status = status
+    if assigned_robot_id is not None:
+        sr.assigned_robot_id = assigned_robot_id
+    if admin_notes is not None:
+        sr.admin_notes = admin_notes
+    _audit(db, actor, "admin_update_service_request", "service_request", req_id, {"status": status})
+    db.commit()
+    return {"id": sr.id, "status": sr.status}
+
+
+class ProductUpdatePayload(BaseModel):
+    name: str
+    source_type: str
+    n_pct: float
+    p_pct: float
+    k_pct: float
+    c_n_ratio: float
+    max_practical_kg_ha: float
+    bag_kg: float
+    price_per_bag: float
+    status: str = "team_provided_unverified"
+    source_url: str | None = None
+    notes: str = ""
+    active: bool = True
+
+
+@router.post("/products", status_code=201)
+@router.put("/products/{product_id}")
+def admin_upsert_product(
+    payload: ProductUpdatePayload,
+    product_id: str | None = None,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    pid = product_id or f"prod_{uuid.uuid4().hex[:8]}"
+    prod = db.query(OrganicProduct).filter(OrganicProduct.id == pid).first()
+    today = datetime.now(timezone.utc).date().isoformat()
+    if prod is None:
+        prod = OrganicProduct(id=pid, price_updated_at=today, **payload.model_dump())
+        db.add(prod)
+    else:
+        for k, v in payload.model_dump().items():
+            setattr(prod, k, v)
+        prod.price_updated_at = today
+    _audit(db, actor, "admin_upsert_product", "organic_product", pid, {"status": payload.status})
+    db.commit()
+    return {"id": prod.id, "name": prod.name, "status": prod.status}
+
+
+class KbInterventionPayload(BaseModel):
+    threat_id: str
+    crop_id: str
+    type: str
+    active_ingredient_or_practice: str
+    formulation: str = "N/A"
+    dose: str
+    water_volume: str = "N/A"
+    waiting_period_days: str = "0"
+    application_notes: str
+    safety_notes: str
+    evidence_tier: str = "B"
+    source_name: str
+    source_url: str = PydField(..., min_length=10)
+    source_type: str = "university_pop"
+
+
+@router.get("/knowledge")
+def admin_browse_kb(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    kb = get_knowledge_store()
+    kb.ensure_loaded()
+    return {
+        "verification": kb.verification_summary,
+        "interventions": kb.interventions,
+        "weather_rules": kb.weather_rules.get("rules", []),
+    }
+
+
+@router.post("/knowledge/interventions", status_code=201)
+def admin_add_kb_intervention(
+    payload: KbInterventionPayload,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    if not payload.source_url.startswith("https://") and not payload.source_url.startswith("http://"):
+        raise HTTPException(status_code=400, detail="Every knowledge-base row requires a valid http(s) source_url.")
+    today = datetime.now(timezone.utc).date().isoformat()
+    row = KnowledgeIntervention(
+        **payload.model_dump(),
+        retrieved_at=today,
+        verified_by=actor.user_id,
+        status="UNVERIFIED",  # Must pass verification script before farmer exposure
+    )
+    db.add(row)
+    _audit(db, actor, "admin_add_kb_intervention", "kb_intervention", payload.threat_id, {"source_url": payload.source_url})
+    db.commit()
+    return {"id": row.id, "status": row.status}
+
+
+@router.post("/knowledge/verify")
+def admin_run_kb_verify(actor: Actor = Depends(require_roles("admin"))) -> dict[str, Any]:
+    from scripts.verify_knowledge import main as verify_main
+
+    code = verify_main()
+    kb = get_knowledge_store()
+    kb.load()
+    return {"exit_code": code, "summary": kb.verification_summary}
+
+
+@router.get("/translations")
+def admin_list_translations(
+    language: str | None = None,
+    status: str | None = None,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    q = db.query(TranslationReview)
+    if language:
+        q = q.filter(TranslationReview.language == language)
+    if status:
+        q = q.filter(TranslationReview.status == status)
+    rows = q.limit(300).all()
+    return {
+        "translations": [
+            {
+                "id": r.id,
+                "key": r.key,
+                "language": r.language,
+                "value": r.value,
+                "back_translation": r.back_translation,
+                "status": r.status,
+                "reviewer_id": r.reviewer_id,
+            }
+            for r in rows
+        ]
+    }
+
+
+@router.patch("/translations/{tr_id}")
+def admin_review_translation(
+    tr_id: int,
+    value: str | None = None,
+    status: str = "reviewed",
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    tr = db.query(TranslationReview).filter(TranslationReview.id == tr_id).first()
+    if not tr:
+        raise HTTPException(status_code=404, detail="Translation row not found.")
+    if value is not None:
+        tr.value = value
+    tr.status = status
+    tr.reviewer_id = actor.user_id
+    _audit(db, actor, "admin_review_translation", "translation", str(tr_id), {"status": status})
+    db.commit()
+    return {"id": tr.id, "status": tr.status, "value": tr.value}
+
+
+@router.get("/audit-log")
+def admin_audit_log(
+    actor_id: str | None = None,
+    action: str | None = None,
+    limit: int = Query(default=100, le=500),
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    q = db.query(AuditLog)
+    if actor_id:
+        q = q.filter(AuditLog.actor_id == actor_id)
+    if action:
+        q = q.filter(AuditLog.action == action)
+    rows = q.order_by(AuditLog.created_at.desc()).limit(limit).all()
+    return {
+        "audit_log": [
+            {
+                "id": a.id,
+                "actor_role": a.actor_role,
+                "actor_id": a.actor_id,
+                "action": a.action,
+                "target_type": a.target_type,
+                "target_id": a.target_id,
+                "details": json.loads(a.details_json or "{}"),
+                "created_at": a.created_at.isoformat(),
+            }
+            for a in rows
+        ]
+    }
+
+
+@router.get("/export/users.xlsx")
+def admin_export_users_xlsx(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)):
+    users = db.query(User).all()
+    rows = [[u.id, u.name, u.phone or "", u.email or "", u.role, u.language, u.state or "", u.district or "", u.onboarding_status, str(u.is_active)] for u in users]
+    raw = export_table_xlsx("Users", ["ID", "Name", "Phone", "Email", "Role", "Language", "State", "District", "Onboarding", "Active"], rows)
+    return Response(content=raw, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": "attachment; filename=ge_bot_1_users.xlsx"})
+
+
+@router.get("/reports/farm/{farm_id}")
+def admin_or_owner_download_farm_pdf(
+    farm_id: str,
+    language: str = "en",
+    actor: Actor = Depends(require_roles("farmer", "admin")),
+    db: Session = Depends(get_db),
+):
+    farm = db.query(Farm).filter(Farm.id == farm_id).first()
+    if not farm:
+        raise HTTPException(status_code=404, detail="Farm not found.")
+    if actor.role != "admin" and farm.user_id != actor.user_id:
+        raise HTTPException(status_code=403, detail="Cannot download another farmer's report.")
+    rec = generate_farm_pdf_report(db, farm, actor_id=actor.user_id, language=language)
+    _audit(db, actor, "download_farm_report", "farm", farm_id, {"report_id": rec.id, "language": language})
+    db.commit()
+    return FileResponse(rec.file_path, media_type="application/pdf", filename=Path(rec.file_path).name)
