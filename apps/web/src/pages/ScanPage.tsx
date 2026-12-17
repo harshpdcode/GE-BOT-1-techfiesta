@@ -56,7 +56,7 @@ export function ScanPage() {
 
   useEffect(() => {
     api.crops(lang).then((r) => setCrops(r.crops)).catch(() => {});
-    api.fields(includeSimulated).then((r) => {
+    api.fields(false).then((r) => {
       setFields(r.fields);
       if (r.fields.length > 0 && !fieldId) setFieldId(r.fields[0].id);
     }).catch(() => {});
@@ -88,7 +88,7 @@ export function ScanPage() {
       if (!navigator.onLine) throw new Error("offline");
       const res = await api.scan(fd);
       nav(`/result/${res.id}`, { state: { result: res } });
-    } catch {
+    } catch (err: any) {
       // Save to IndexedDB offline queue if network or server unreachable
       if (!navigator.onLine) {
         await enqueueOfflineScan({
@@ -103,7 +103,7 @@ export function ScanPage() {
         });
         nav("/");
       } else {
-        setErrorMsg("Could not complete scan right now. Check connection or queue offline.");
+        setErrorMsg(err?.message || "Could not complete scan right now. Check connection or queue offline.");
       }
     } finally {
       setSubmitting(false);

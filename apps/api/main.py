@@ -473,7 +473,8 @@ async def create_scan(
     if field_id:
         fld = db.query(FieldModel).filter(FieldModel.id == field_id).first()
         if fld:
-            require_owned(fld, actor, label="Field")
+            if not fld.simulated:
+                require_owned(fld, actor, label="Field")
             lat, lon, state = fld.lat, fld.lon, fld.state
             crop_id = crop_id or fld.crop_id
             stage = stage or fld.stage

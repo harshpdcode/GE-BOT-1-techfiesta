@@ -117,7 +117,7 @@ class GeminiService:
         try:
             from google import genai  # official google-genai SDK
 
-            self._client = genai.Client(api_key=api_key)
+            self._client = genai.Client(api_key=api_key, http_options={"timeout": 8000})
             names: list[str] = []
             for m in self._client.models.list():
                 raw_name = getattr(m, "name", "") or ""
