@@ -34,8 +34,8 @@ from apps.api.utils.image_utils import save_validated_upload
 def seed_default_users(db: Session) -> None:
     defaults = [
         {"id": "farmer_demo", "name": "Demo Smallholder Farmer", "role": "farmer", "language": "gu", "district": "Anand", "simulated": True},
-        {"id": "expert_kvk_pune", "name": "Demo KVK Agronomist (Pune)", "role": "expert", "language": "mr", "district": "Pune", "simulated": True},
-        {"id": "expert_sau_anand", "name": "Demo SAU Plant Pathologist (Anand)", "role": "expert", "language": "gu", "district": "Anand", "simulated": True},
+        {"id": "expert_kvk_pune", "name": "Demo KVK Agronomist (Pune)", "role": "admin", "language": "mr", "district": "Pune", "simulated": True},
+        {"id": "expert_sau_anand", "name": "Demo SAU Plant Pathologist (Anand)", "role": "admin", "language": "gu", "district": "Anand", "simulated": True},
         {"id": "admin_fpo_demo", "name": "Demo FPO Coordinator", "role": "admin", "language": "en", "district": "Pune", "simulated": True},
     ]
     for u in defaults:
@@ -724,7 +724,7 @@ def resolve_escalation(
     escalation_id: str,
     payload: EscalationPatch,
     db: Session = Depends(get_db),
-    actor: Actor = Depends(require_roles("expert", "admin")),
+    actor: Actor = Depends(require_roles("admin")),
 ) -> dict[str, Any]:
     esc = db.query(Escalation).filter(Escalation.id == escalation_id).first()
     if not esc:

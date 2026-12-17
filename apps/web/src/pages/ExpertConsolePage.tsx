@@ -54,9 +54,7 @@ export function ExpertConsolePage() {
           confirmed_label: detail.scan?.predictions?.[0]?.class_id || null,
           expert_reply: replyText,
           reply_language: replyLang,
-        },
-        "expert",
-        expertAccount
+        }
       );
       loadQueue();
       const updated = await api.getEscalation(detail.id);

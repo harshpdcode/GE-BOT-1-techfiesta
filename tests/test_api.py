@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 import json
+import time
 from pathlib import Path
 
 import numpy as np
@@ -18,7 +19,7 @@ from apps.api.services.decision_engine import make_decision
 from apps.api.services.gemini_service import check_numeric_consistency, get_gemini_service
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.weather_service import compute_indo_blightcast_p_days
-from apps.api.utils.auth import rate_limiter
+from apps.api.utils.auth import ACCESS_COOKIE_NAME, rate_limiter, sign_session_token
 
 
 def _make_jpeg_bytes(sharp_leaf: bool = True, with_exif: bool = False) -> bytes:
@@ -287,10 +288,48 @@ def test_decision_states_at_threshold_edges(client: TestClient, tmp_path: Path):
         db.close()
 
 
+def test_header_auth_is_rejected_and_removed(client: TestClient):
+    """Verify X-Role / X-User-Id spoofing is ignored and returns 401 across protected endpoints."""
+    spoof_headers = {"X-Role": "admin", "X-User-Id": "admin_fpo_demo"}
+    r_field = client.post(
+        "/api/fields",
+        headers=spoof_headers,
+        json={"name": "Spoof Plot", "crop_id": "tomato", "lat": 18.5, "lon": 73.8},
+    )
+    assert r_field.status_code == 401
+
+    r_scan = client.post(
+        "/api/scan",
+        headers={"X-Role": "farmer", "X-User-Id": "farmer_demo"},
+        data={"crop_id": "tomato", "language": "en"},
+        files={"image": ("leaf.jpg", _make_jpeg_bytes(sharp_leaf=True), "image/jpeg")},
+    )
+    assert r_scan.status_code == 401
+
+    r_patch = client.patch(
+        "/api/escalations/sim_esc_001",
+        headers={"X-Role": "expert", "X-User-Id": "expert_kvk_pune"},
+        json={"status": "resolved", "expert_reply": "Spoofed"},
+    )
+    assert r_patch.status_code == 401
+
+
+def _auth_cookies(user_id: str, role: str, is_agronomist: bool = False) -> dict[str, str]:
+    tok = sign_session_token(
+        {"sub": user_id, "role": role, "is_agronomist": is_agronomist, "exp": time.time() + 600},
+        get_settings().jwt_secret,
+    )
+    return {ACCESS_COOKIE_NAME: tok}
+
+
 def test_exif_stripping_role_access_and_chat_fallback(client: TestClient):
+    farmer_cookies = _auth_cookies("farmer_demo", "farmer")
+    admin_cookies = _auth_cookies("expert_kvk_pune", "admin", is_agronomist=True)
+
     # Upload dark image first -> retake_required
     r_dark = client.post(
         "/api/scan",
+        cookies=farmer_cookies,
         data={"crop_id": "tomato", "language": "mr"},
         files={"image": ("dark.jpg", _make_jpeg_bytes(sharp_leaf=False), "image/jpeg")},
     )
@@ -300,6 +339,7 @@ def test_exif_stripping_role_access_and_chat_fallback(client: TestClient):
     # Upload sharp image with EXIF tag and exif_consent=false -> EXIF stripped cleanly
     r_scan = client.post(
         "/api/scan",
+        cookies=farmer_cookies,
         data={"crop_id": "tomato", "stage": "flowering", "language": "hi", "ask_expert": "true", "exif_consent": "false"},
         files={"image": ("leaf.jpg", _make_jpeg_bytes(sharp_leaf=True, with_exif=True), "image/jpeg")},
     )
@@ -313,22 +353,23 @@ def test_exif_stripping_role_access_and_chat_fallback(client: TestClient):
     esc_id = scan_data["escalation_id"]
     assert esc_id is not None
 
-    # Farmer role MUST be forbidden (403) from resolving expert escalations
+    # Farmer session cookie MUST be forbidden (403) from resolving escalations (even if spoof header X-Role=admin is sent)
     r_forbid = client.patch(
         f"/api/escalations/{esc_id}",
-        headers={"X-Role": "farmer"},
+        cookies=farmer_cookies,
+        headers={"X-Role": "admin", "X-User-Id": "admin_fpo_demo"},
         json={"status": "resolved", "expert_reply": "Test", "confirmed_threat_id": "tomato_early_blight"},
     )
     assert r_forbid.status_code == 403
 
-    # Expert role CAN resolve escalation cleanly
-    r_expert = client.patch(
+    # Admin session cookie CAN resolve escalation cleanly
+    r_admin = client.patch(
         f"/api/escalations/{esc_id}",
-        headers={"X-Role": "expert", "X-User-Id": "expert_kvk_pune"},
+        cookies=admin_cookies,
         json={"status": "resolved", "confirmed_threat_id": "tomato_early_blight", "expert_reply": "Remove lower spotted leaves.", "reply_language": "en"},
     )
-    assert r_expert.status_code == 200
-    assert r_expert.json()["status"] == "resolved"
+    assert r_admin.status_code == 200
+    assert r_admin.json()["status"] == "resolved"
 
     # Grounded chat works offline / without Gemini key and cites verified URLs or offers escalation
     r_chat = client.post("/api/chat", json={"question": "tomato early blight", "crop_id": "tomato", "language": "en"})

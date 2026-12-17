@@ -52,3 +52,15 @@
 - **Public Evidence Screen (`/evidence`):** Dynamically renders model card & Recharts Lab-vs-Field bar chart from `/api/metrics`, dataset licence table from `ml/DATASETS.md`, knowledge-base verification summary (`116 passed, 0 failed, 3 UNVERIFIED`), weather rules validation table, assumptions, limitations, and intended users.
 - **Docs:** `docs/ARCHITECTURE.md`, `docs/SECURITY_PRIVACY.md`, `docs/DEMO_SCRIPT.md`, `docs/JUDGE_QA.md`, `docs/TRANSLATION_REVIEW.md`, and `README.md`.
 - **Tests:** `.venv\Scripts\pytest.exe -v tests/` — **17 passed**.
+
+## Upgrade Phase 0 — Repository Audit, Upgrade Plan & Header Auth Removal (2026-12-17)
+- **Status:** Complete (awaiting Phase 0 CHECKPOINT approval)
+- **Upgrade Blueprint (`docs/UPGRADE_PLAN.md`):** Documented all 9 audit gaps (`A1`–`A9`), additive SQLite/PostgreSQL + Alembic migration plan preserving existing rows (`simulated = true`), and exact per-phase file inventories across Phases 0–9.
+- **Header Auth Removed (`apps/api/utils/auth.py`, `apps/api/main.py`, `apps/web/src/lib/api.ts`, `apps/web/src/pages/ExpertConsolePage.tsx`):**
+  - Deleted `X-Role` and `X-User-Id` header parsing and default `farmer_demo` fallback; enforced `VALID_ROLES = {"farmer", "admin"}` and signed `HttpOnly` cookie session verification (`gebot_access`).
+  - Removed client-side header spoofing arguments and enabled `credentials: "include"`.
+  - Updated escalation resolution route to require `admin` role (`require_roles("admin")`).
+- **Verification & Tests:**
+  - Confirmed zero remaining `X-Role` / `X-User-Id` references outside negative spoof tests.
+  - Added `test_header_auth_is_rejected_and_removed` proving unauthenticated and spoofed `X-Role: admin` / `X-Role: expert` requests fail with `401`.
+  - `apps/web`: `tsc -b && vite build` passed cleanly; `.venv\Scripts\pytest.exe -v tests/`: **18 passed**.

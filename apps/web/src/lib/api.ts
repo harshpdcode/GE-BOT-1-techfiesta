@@ -164,7 +164,7 @@ export interface EscalationItem {
 }
 
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
-  const resp = await fetch(url, init);
+  const resp = await fetch(url, { credentials: "include", ...init });
   if (!resp.ok) {
     const txt = await resp.text();
     throw new Error(txt || `HTTP ${resp.status}`);
@@ -197,10 +197,10 @@ export const api = {
   getEscalation: (id: string) => req<any>(`/api/escalations/${id}`),
   createEscalation: (body: { scan_id: string; reason: string; urgency?: string; farmer_consent_retrain?: boolean }) =>
     req<any>("/api/escalations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
-  resolveEscalation: (id: string, body: any, role = "expert", expertId = "expert_kvk_pune") =>
+  resolveEscalation: (id: string, body: any) =>
     req<any>(`/api/escalations/${id}`, {
       method: "PATCH",
-      headers: { "Content-Type": "application/json", "X-Role": role, "X-User-Id": expertId },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
   chat: (body: { question: string; crop_id?: string | null; language: string }) =>
