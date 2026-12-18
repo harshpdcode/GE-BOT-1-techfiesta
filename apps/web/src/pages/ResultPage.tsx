@@ -49,7 +49,13 @@ export function ResultPage() {
   }
 
   const stateTitle = t(`result.states.${scan.decision_state}`);
-  const diseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
+  const cropMismatch = Boolean(scan.gemini_second_opinion?.crop_mismatch);
+  const rawDiseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
+  const diseaseTitle = cropMismatch
+    ? "Crop mismatch — confirm the selected crop"
+    : scan.decision_state === "uncertain" && (scan.top_threat_local_name || scan.top_threat)
+      ? `Possible match: ${rawDiseaseTitle}`
+      : rawDiseaseTitle;
   const firstActionText =
     scan.interventions?.[0]?.localized_summary?.text ||
     scan.interventions?.[0]?.application_notes ||
@@ -122,6 +128,11 @@ export function ResultPage() {
               <h1 className="text-2xl font-bold text-ink leading-snug">
                 {diseaseTitle || scan.crop_local_name || "Crop Check"}
               </h1>
+              {scan.decision_state === "uncertain" && !cropMismatch && (scan.top_threat || scan.top_threat_local_name) && (
+                <p className="text-sm text-muted">
+                  Tentative visual match{scan.predictions?.[0]?.probability != null ? ` · top model score ${Math.round(scan.predictions[0].probability * 100)}%` : ""}. Expert confirmation is recommended.
+                </p>
+              )}
               {scan.quality?.tip && scan.decision_state === "retake_required" && (
                 <p className="text-status-red font-semibold">{scan.quality.tip}</p>
               )}
@@ -181,7 +192,12 @@ export function ResultPage() {
 
           {/* Gemini AI Second Opinion (never verified, clearly tagged) */}
           {scan.gemini_second_opinion && (
-            <Card className="bg-blue-50/50 border-status-blue/30 space-y-1.5">
+            <Card className={`space-y-1.5 ${cropMismatch ? "border-status-amber/60 bg-amber-50/70" : "bg-blue-50/50 border-status-blue/30"}`}>
+              {cropMismatch && (
+                <p className="font-bold text-amber-950">
+                  The photo may show {scan.gemini_second_opinion.observed_crop || scan.gemini_second_opinion.crop_guess}, but this scan is set to {scan.crop_local_name || scan.crop_id || "another crop"}. Confirm the crop and scan again. Disease advice is withheld.
+                </p>
+              )}
               <StatusPill tone="info" label={scan.gemini_second_opinion.label} />
               <p className="text-sm text-ink">{scan.gemini_second_opinion.visible_symptoms}</p>
               {scan.gemini_second_opinion.candidate_threats?.length > 0 && (

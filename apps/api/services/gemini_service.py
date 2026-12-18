@@ -232,6 +232,9 @@ class GeminiService:
                 "with keys: crop_guess (string), candidate_threats (list of 1-3 short disease/pest names), "
                 "visible_symptoms (one plain sentence), confidence_words ('low', 'medium', or 'uncertain'). "
                 f"Context: farmer_crop={crop_id or 'unknown'}, growth_stage={stage}, notes={symptoms_hint or {}}. "
+                "Infer crop_guess from the visible plant independently. farmer_crop is unverified user metadata, "
+                "not ground truth; if the photo does not clearly show the crop, use 'unknown'. "
+                "If the visible crop conflicts with farmer_crop, report the visible crop in crop_guess. "
                 "Do NOT recommend any pesticide, chemical, or dose."
             )
             with Image.open(image_path) as im:

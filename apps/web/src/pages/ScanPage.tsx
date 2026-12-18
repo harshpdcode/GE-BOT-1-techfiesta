@@ -269,6 +269,12 @@ export function ScanPage() {
       {step === 3 && (
         <Card className="space-y-4">
           <h2 className="text-xl font-bold text-ink">{t("scan.step4_camera")}</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm text-muted">This scan is set to:</span>
+            <button type="button" onClick={() => setStep(1)} className="rounded-full border border-accent/30 bg-accent/5 px-4 py-2 text-sm font-semibold text-accent">
+              {crops.find(c => c.crop_id === cropId)?.display_name || cropId} · change crop
+            </button>
+          </div>
 
           {!previewUrl ? (
             <CameraGuide
@@ -280,7 +286,6 @@ export function ScanPage() {
             />
           ) : (
             <div className="space-y-4">
-              {mode === "quick" && <button type="button" onClick={() => setStep(1)} className="rounded-full border border-accent/30 bg-accent/5 px-4 py-2 text-sm font-semibold text-accent">Crop: {crops.find(c => c.crop_id === cropId)?.display_name || cropId} (change)</button>}
               <div className="relative rounded-[18px] overflow-hidden border border-borderline bg-black/5">
                 <img src={previewUrl} alt="Leaf preview" className="w-full max-h-[340px] object-contain mx-auto" />
                 {submitting && (

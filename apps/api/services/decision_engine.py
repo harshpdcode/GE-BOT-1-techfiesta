@@ -113,43 +113,55 @@ def make_decision(
 
     # Step 2: Advisory-tier crop (honest lower-confidence assistive flow)
     if tier == "advisory" and crop_id:
-        crop_threats = kb.get_crop_threats(crop_id)
-        candidate_threat = crop_threats[0] if crop_threats else None
-        # Match symptoms minimally if user answered spots/wilting/insects
-        for t in crop_threats:
-            blob = f"{t['name_en']} {t['symptoms_leaf']} {t['category']}".lower()
-            if symptom_answers.get("insects") and t["category"] == "pest":
-                candidate_threat = t
-                break
-            if symptom_answers.get("wilting") and "wilt" in blob:
-                candidate_threat = t
-                break
-            if symptom_answers.get("spots") and ("spot" in blob or "blight" in blob or "mildew" in blob):
-                candidate_threat = t
-                break
+        # Advisory crops are outside the trained classifier's label set, so its
+        # nearest known crop is not reliable evidence of crop identity. Never turn
+        # the first knowledge-base row into a diagnosis without crop-specific evidence.
+        second_op = dict(gemini.second_opinion_on_image(image_path, crop_id, stage, symptom_answers))
+        guessed_crop = str(second_op.get("crop_guess") or "").strip().lower().replace("_", " ")
+        normalized_guess = guessed_crop.replace("-", " ")
+        recognized_guess = None
+        if normalized_guess not in {"", "unknown", "none", "not sure", "uncertain"}:
+            for known_crop_id, crop_row in kb.crops.items():
+                aliases = [
+                    known_crop_id.replace("_", " ").lower(),
+                    crop_row.get("common_name_en", "").lower(),
+                    crop_row.get("scientific_name", "").lower(),
+                    crop_row.get("local_name_en", "").lower(),
+                ]
+                if any(alias and (normalized_guess == alias or alias in normalized_guess) for alias in aliases):
+                    recognized_guess = known_crop_id
+                    break
+        gemini_crop_mismatch = bool(recognized_guess and recognized_guess != crop_id)
+        crop_mismatch = gemini_crop_mismatch
+        second_op["crop_mismatch"] = crop_mismatch
+        if crop_mismatch:
+            second_op["observed_crop"] = kb.get_crop_local_name(recognized_guess, language)
 
-        tid = candidate_threat["threat_id"] if candidate_threat else None
+        # Only allow a second-opinion crop guess to surface as a mismatch signal;
+        # disease names from an unverified vision response never trigger treatment.
+        candidate_threat = None
+        tid = None
         weather_eval = evaluate_weather_risk(weather_payload, crop_id=crop_id, threat_id=tid)
         ss = evaluate_stage_and_season(crop_id, stage, tid, state=state)
         neigh = compute_neighbour_signal(db, lat, lon, crop_id, tid)
-        second_op = gemini.second_opinion_on_image(image_path, crop_id, stage, symptom_answers)
 
         reasons = [
             f"{kb.get_crop_local_name(crop_id, language)} is in the advisory tier (not yet covered by the visual classifier; lower confidence, assistive only)"
         ]
+        if crop_mismatch:
+            observed_crop = second_op.get("observed_crop")
+            reasons.insert(0, f"The photo may show {observed_crop}, but the selected crop is {kb.get_crop_local_name(crop_id, language)}. Confirm the crop and scan again; no disease-specific advice was issued.")
         for r in (weather_eval.get("reason"), ss.get("stage_reason"), neigh.get("reason")):
             if r:
                 reasons.append(r)
 
         combined = round(0.45 * weather_eval["weather_favourability"] + 0.30 * ss["stage_susceptibility"] + 0.25 * neigh["score"], 3)
-        cautious_steps = kb.get_verified_interventions(tid, crop_id=crop_id, allow_chemical=False) if tid else []
-        for iv in cautious_steps:
-            iv["localized_summary"] = gemini.simplify_recommendation(iv, language)
+        cautious_steps = []
 
         return {
             "tier": "advisory",
             "tier_notice": "Lower confidence, assistive guidance only (advisory tier crop).",
-            "decision_state": "advisory_only",
+            "decision_state": "uncertain" if crop_mismatch else "advisory_only",
             "quality": quality,
             "predictions": [],
             "severity": cv_res["severity"],
@@ -167,7 +179,11 @@ def make_decision(
             },
             "interventions": cautious_steps[:3],
             "should_escalate": True,
-            "escalation_reason": "Advisory-tier crop — expert verification recommended before chemical sprays.",
+            "escalation_reason": (
+                "Selected crop may not match the photographed leaf. Confirm the crop and scan again."
+                if crop_mismatch
+                else "Advisory-tier crop — expert verification recommended before chemical sprays."
+            ),
             "gemini_second_opinion": second_op,
             "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
         }

@@ -144,6 +144,8 @@ export interface ScanResult {
     candidate_threats: string[];
     visible_symptoms: string;
     confidence_words: string;
+    crop_mismatch?: boolean;
+    observed_crop?: string | null;
   } | null;
   kcc_helpline?: {
     toll_free_number?: string;
