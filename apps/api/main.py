@@ -197,7 +197,7 @@ def health(db: Session = Depends(get_db)) -> dict[str, Any]:
 
 
 @app.get("/api/metrics")
-def get_metrics(db: Session = Depends(get_db)) -> dict[str, Any]:
+def get_metrics(db: Session = Depends(get_db), actor: Actor = Depends(require_roles("admin"))) -> dict[str, Any]:
     metrics_path = settings.ml_dir / "reports" / "metrics.json"
     if not metrics_path.exists():
         return {"status": "model not trained yet", "cases_confirmed_by_experts": 0}
@@ -241,7 +241,7 @@ def get_threat_detail(threat_id: str, crop_id: str | None = None, language: str 
 
 
 @app.get("/api/evidence")
-def get_evidence_summary(db: Session = Depends(get_db)) -> dict[str, Any]:
+def get_evidence_summary(db: Session = Depends(get_db), actor: Actor = Depends(require_roles("admin"))) -> dict[str, Any]:
     kb = get_knowledge_store()
     kb.ensure_loaded()
     metrics = get_metrics(db)
@@ -868,7 +868,7 @@ def resolve_escalation(
 
 
 @app.post("/api/chat", dependencies=[Depends(enforce_rate_limit("chat", settings.rate_limit_chat_per_min))])
-def chat_endpoint(payload: ChatRequest) -> dict[str, Any]:
+def chat_endpoint(payload: ChatRequest, actor: Actor = Depends(get_current_actor)) -> dict[str, Any]:
     return get_gemini_service().grounded_chat(
         question=payload.question,
         crop_id=payload.crop_id,

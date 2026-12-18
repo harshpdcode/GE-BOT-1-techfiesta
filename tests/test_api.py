@@ -60,12 +60,22 @@ def test_health_metrics_and_evidence_endpoints(client: TestClient):
     assert h["model"]["loaded"] is True
     assert h["weather_attribution"] == "Weather data by Open-Meteo.com"
 
-    r_metrics = client.get("/api/metrics")
+    from apps.api.models import User
+    db = SessionLocal()
+    try:
+        db.query(User).filter(User.id == "expert_kvk_pune").update({"is_active": True})
+        db.commit()
+    finally:
+        db.close()
+    admin_cookies = _auth_cookies("expert_kvk_pune", "admin", is_agronomist=True)
+    assert client.get("/api/metrics").status_code == 401
+    r_metrics = client.get("/api/metrics", cookies=admin_cookies)
     assert r_metrics.status_code == 200
     m = r_metrics.json()
     assert "lab_test" in m and "field_test" in m
 
-    r_ev = client.get("/api/evidence")
+    assert client.get("/api/evidence").status_code == 401
+    r_ev = client.get("/api/evidence", cookies=admin_cookies)
     assert r_ev.status_code == 200
     ev = r_ev.json()
     assert len(ev["limitations"]) >= 4
@@ -382,11 +392,11 @@ def test_exif_stripping_role_access_and_chat_fallback(client: TestClient):
     assert r_admin.json()["status"] == "resolved"
 
     # Grounded chat works offline / without Gemini key and cites verified URLs or offers escalation
-    r_chat = client.post("/api/chat", json={"question": "tomato early blight", "crop_id": "tomato", "language": "en"})
+    r_chat = client.post("/api/chat", cookies=farmer_cookies, json={"question": "tomato early blight", "crop_id": "tomato", "language": "en"})
     assert r_chat.status_code == 200
     assert len(r_chat.json()["sources"]) >= 1
 
-    r_unknown_chat = client.post("/api/chat", json={"question": "mars hydroponic orchid", "language": "en"})
+    r_unknown_chat = client.post("/api/chat", cookies=farmer_cookies, json={"question": "mars hydroponic orchid", "language": "en"})
     assert r_unknown_chat.status_code == 200
     assert r_unknown_chat.json()["offer_escalation"] is True
     assert r_unknown_chat.json()["kcc_helpline"] == "1800-180-1551"

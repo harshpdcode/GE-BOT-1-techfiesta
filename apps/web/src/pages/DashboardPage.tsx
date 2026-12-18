@@ -17,8 +17,9 @@ export function DashboardPage() {
   const { includeSimulated, setIncludeSimulated } = useAppPrefs();
   const [fields, setFields] = useState<FieldItem[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
+  const [robots, setRobots] = useState<any[]>([]);
+  const [pendingCases, setPendingCases] = useState<any[]>([]);
   const [kpis, setKpis] = useState<any>({});
-  const [metrics, setMetrics] = useState<any>(null);
   const [cropFilter, setCropFilter] = useState("");
   const [levelFilter, setLevelFilter] = useState("");
   const [blockFilter, setBlockFilter] = useState("");
@@ -30,19 +31,18 @@ export function DashboardPage() {
   const overlayLayerRef = useRef<L.LayerGroup | null>(null);
 
   const loadData = () => {
-    api.fields(includeSimulated).then((r) => setFields(r.fields)).catch(() => {});
-    api.alerts({
-      include_simulated: includeSimulated,
-      crop: cropFilter || undefined,
-      level: levelFilter || undefined,
-      village_or_block: blockFilter || undefined,
-    })
-      .then((r) => {
-        setAlerts(r.alerts);
-        setKpis(r.kpis || {});
-      })
-      .catch(() => {});
-    api.metrics().then(setMetrics).catch(() => {});
+    api.adminRegionalMap().then((r) => {
+      const plotFields = (r.plots || []).filter((p: any) => p.lat != null && p.lon != null && (includeSimulated || !p.simulated)).map((p: any) => ({
+        id: p.id, name: `${p.farm_name} · ${p.name}`, crop_id: p.crop_id || "unknown", stage: "unknown", state: "India", district: p.district || "", village_or_block: p.district || "", lat: p.lat, lon: p.lon,
+        simulated: Boolean(p.simulated), risk_level: p.cells?.red ? "high" : p.cells?.yellow ? "watch" : "low", active_alert_count: p.cells?.red || 0,
+      }));
+      setFields(plotFields);
+      const scanAlerts = (r.scans || []).filter((s: any) => s.lat != null && s.lon != null && (includeSimulated || !s.simulated)).map((s: any) => ({ id: s.id, field_id: s.plot_id, field_name: (r.plots || []).find((p: any) => p.id === s.plot_id)?.name || "Mapped plot", district: (r.farms || []).find((f: any) => f.id === s.farm_id)?.district || "", crop_id: s.crop_id || "unknown", threat_id: s.threat_id || "", level: s.state === "likely" ? "high" : "watch", title: s.threat_id || s.state || "Recent scan", reasons: [], status: s.state || "unknown", is_outbreak_alert: false, simulated: Boolean(s.simulated), created_at: s.created_at, lat: s.lat, lon: s.lon }));
+      setAlerts(scanAlerts as AlertItem[]);
+      setRobots((r.robots || []).filter((robot: any) => robot.lat != null && robot.lon != null && (includeSimulated || !robot.simulated)));
+      setPendingCases(r.pending_cases || []);
+      setKpis({ farms: r.farms?.filter((f: any) => includeSimulated || !f.simulated).length || 0, plots: plotFields.length, scans: scanAlerts.length, robots: r.robots?.length || 0, cases: r.pending_cases?.length || 0 });
+    }).catch(() => { setFields([]); setAlerts([]); setRobots([]); setPendingCases([]); setKpis({}); });
   };
 
   useEffect(() => {
@@ -54,7 +54,7 @@ export function DashboardPage() {
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
-    const map = L.map(mapContainerRef.current).setView([19.12, 73.975], 12);
+    const map = L.map(mapContainerRef.current).setView([22.5, 79], 4);
     const tile = L.tileLayer(
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       { attribution: "Tiles &copy; Esri / OpenStreetMap", maxZoom: 18 }
@@ -89,26 +89,6 @@ export function DashboardPage() {
 
     visibleFields.forEach((f) => {
       const col = LEVEL_COLORS[f.risk_level] || "#2F7D5B";
-      // Draw crisp health zoning square tile around field plot (Reference Satellite Health Zoning look)
-      const dLat = 0.008;
-      const dLon = 0.009;
-      const rect = L.rectangle(
-        [
-          [f.lat - dLat, f.lon - dLon],
-          [f.lat + dLat, f.lon + dLon],
-        ],
-        {
-          color: col,
-          fillColor: col,
-          fillOpacity: f.risk_level === "low" ? 0.25 : 0.38,
-          weight: 1.5,
-        }
-      );
-      rect.bindPopup(
-        `<strong>${f.name}</strong><br/>Zone Risk: <b>${f.risk_level.toUpperCase()}</b><br/>Crop: ${f.crop_id} (${f.stage})<br/>${f.district}, ${f.state}${f.simulated ? "<br/><em>SIMULATED DEMO DATA</em>" : ""}`
-      );
-      rect.addTo(layer);
-
       const dot = L.circleMarker([f.lat, f.lon], {
         color: "#FFFFFF",
         fillColor: col,
@@ -116,14 +96,25 @@ export function DashboardPage() {
         weight: 2,
         radius: f.risk_level === "high" || f.risk_level === "severe" ? 7 : 5,
       });
-      dot.addTo(layer);
+      dot.bindPopup(`<strong>${f.name}</strong><br/>Crop: ${f.crop_id}<br/>District: ${f.district || "—"}${f.simulated ? "<br/><em>SIMULATED DATA</em>" : ""}`).addTo(layer);
+    });
+
+    alerts.filter((a: any) => a.lat != null && a.lon != null).forEach((a: any) => {
+      L.circleMarker([a.lat, a.lon], { color: "#fff", fillColor: a.risk_level === "high" ? "#C8453B" : "#D98E04", fillOpacity: 1, weight: 2, radius: 6 })
+        .bindPopup(`<strong>Recent scan</strong><br/>Crop: ${a.crop_id || "—"}<br/>Finding: ${a.decision_state || a.risk_level}`)
+        .addTo(layer);
+    });
+    robots.forEach((robot: any) => {
+      L.circleMarker([robot.lat, robot.lon], { color: "#fff", fillColor: "#2563eb", fillOpacity: 1, weight: 2, radius: 7 })
+        .bindPopup(`<strong>${robot.name}</strong><br/>Robot ${robot.status || "registered"}<br/>${robot.last_seen_at || "No heartbeat"}`)
+        .addTo(layer);
     });
 
     if (visibleFields.length > 0 && mapRef.current) {
-      const target = visibleFields.find((f) => f.risk_level === "high" || f.risk_level === "severe") || visibleFields[0];
-      mapRef.current.setView([target.lat, target.lon], blockFilter ? 13 : 7, { animate: true });
+      if (visibleFields.length === 1) mapRef.current.setView([visibleFields[0].lat, visibleFields[0].lon], 13, { animate: true });
+      else mapRef.current.fitBounds(L.latLngBounds(visibleFields.map((f) => [f.lat, f.lon])), { padding: [24, 24], maxZoom: 10, animate: true });
     }
-  }, [fields, cropFilter, blockFilter]);
+  }, [fields, alerts, robots, cropFilter, blockFilter]);
 
   const exportCsv = () => {
     const hdr = ["id", "field_name", "district", "village_or_block", "crop_id", "threat_id", "level", "title", "simulated", "created_at"];
@@ -141,18 +132,14 @@ export function DashboardPage() {
   const uniqueBlocks = Array.from(new Set(fields.map((f) => f.village_or_block).filter(Boolean))) as string[];
   const uniqueCrops = Array.from(new Set(fields.map((f) => f.crop_id)));
 
-  const fieldAcc = metrics?.field_test?.accepted_accuracy_at_threshold
-    ? `${(metrics.field_test.accepted_accuracy_at_threshold * 100).toFixed(1)}%`
-    : "—";
-
   return (
     <div className="space-y-5">
       {/* Executive Header Row */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink">Farm Early Warning &amp; Satellite Health Zoning</h1>
+          <h1 className="text-2xl font-bold text-ink">Regional Map</h1>
           <p className="text-sm text-muted">
-            Maharashtra &amp; Gujarat field risk telemetry •{" "}
+            Farm plots, recent scans, robot fleet and pending expert cases •{" "}
             <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer" className="underline text-accent min-h-0">
               Weather data by Open-Meteo.com
             </a>
@@ -176,33 +163,33 @@ export function DashboardPage() {
         <MetricTile
           accent="green"
           label="SCANS THIS WEEK"
-          value={kpis.scans_this_week ?? 0}
-          leftSub={`Accepted Field Acc: ${fieldAcc}`}
-          rightSub="ONNX CPU"
+          value={kpis.farms ?? 0}
+          leftSub={`${kpis.plots ?? 0} mapped plots`}
+          rightSub="Real farms"
           icon={<Camera className="w-5 h-5" />}
         />
         <MetricTile
           accent="red"
-          label="HIGH-RISK FIELDS"
-          value={kpis.high_risk_fields ?? 0}
-          leftSub={`${alerts.filter((a) => a.is_outbreak_alert).length} outbreak alerts`}
-          rightSub="Active Monitor"
+          label="RECENT PLOT SCANS"
+          value={kpis.scans ?? 0}
+          leftSub="Linked to mapped plots"
+          rightSub="Recent records"
           icon={<ShieldAlert className="w-5 h-5" />}
         />
         <MetricTile
           accent="amber"
           label="PENDING EXPERT CASES"
-          value={kpis.pending_expert_cases ?? 0}
-          leftSub="Abstained / high severity"
-          rightSub="KVK Queue"
+          value={kpis.cases ?? 0}
+          leftSub="Needs review"
+          rightSub="Open queue"
           icon={<AlertTriangle className="w-5 h-5" />}
         />
         <MetricTile
           accent="blue"
-          label="MEDIAN EXPERT RESPONSE"
-          value={kpis.median_expert_response_hours != null ? `${kpis.median_expert_response_hours} hrs` : "—"}
-          leftSub="Verified advisories"
-          rightSub="Audit Logged"
+          label="ROBOT FLEET"
+          value={kpis.robots ?? 0}
+          leftSub="Registered devices"
+          rightSub="Live records"
           icon={<Clock className="w-5 h-5" />}
         />
       </div>
@@ -215,10 +202,8 @@ export function DashboardPage() {
               <Layers className="w-5 h-5" />
             </span>
             <div>
-              <h2 className="font-bold text-ink leading-tight">Real Field Satellite Map &amp; Risk Zoning</h2>
-              <p className="text-xs text-muted">
-                {fields.length} monitored plots across Pune, Nashik, Anand, Banaskantha, Rajkot &amp; Surat
-              </p>
+              <h2 className="font-bold text-ink leading-tight">Farm locations and plot observations</h2>
+              <p className="text-xs text-muted">{fields.length ? `${fields.length} mapped plots from farm records` : "No mapped plots available yet."}</p>
             </div>
           </div>
 
@@ -244,12 +229,15 @@ export function DashboardPage() {
 
         <div className="relative">
           <div ref={mapContainerRef} className="w-full h-[390px] z-10" />
+          {fields.length === 0 && robots.length === 0 && <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"><div className="rounded-2xl bg-surface/95 px-6 py-5 text-center shadow-lg"><strong>No regional field data yet</strong><p className="mt-1 text-sm text-muted">Mapped farms, recent plot scans and robot GPS will appear here.</p></div></div>}
           <div className="pointer-events-none absolute bottom-3 right-3 z-20 bg-slate-900/85 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow flex items-center gap-2">
             <Activity className="w-3.5 h-3.5 text-emerald-400" />
             <span>{mapLayerMode === "satellite" ? "SATELLITE HD" : "STREET MAP"} • {fields.length} Plots</span>
           </div>
         </div>
       </Card>
+
+      <Card className="space-y-3"><div className="flex items-center justify-between"><h2 className="font-bold">Pending expert cases</h2><Link to="/expert" className="text-sm font-semibold text-accent underline">Review queue</Link></div>{pendingCases.length ? pendingCases.slice(0,8).map((item:any)=><div key={item.id} className="flex flex-wrap justify-between gap-2 rounded-xl border border-borderline bg-canvas p-3 text-sm"><span>{item.farm_id || "Farm"} · {item.urgency} priority</span><span className="text-muted">{item.status} · {item.created_at?.slice(0,10)}</span></div>) : <p className="text-sm text-muted">No open cases.</p>}</Card>
 
       {/* Filters */}
       <Card className="no-print grid grid-cols-1 sm:grid-cols-3 gap-3">

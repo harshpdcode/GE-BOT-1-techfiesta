@@ -133,9 +133,12 @@ class GeminiService:
             elif cfg_fallback in names:
                 self.active_model = cfg_fallback
             else:
-                # Pick first flash model if configured preview names differ
-                flash_candidates = [n for n in names if "gemini" in n and "flash" in n]
-                self.active_model = flash_candidates[0] if flash_candidates else (names[0] if names else cfg_fallback)
+                # Prefer the newest numbered Flash model returned by the live API.
+                flash_candidates = [n for n in names if "gemini" in n.lower() and "flash" in n.lower()]
+                def flash_rank(name: str) -> tuple[int, int, str]:
+                    nums = [int(v) for v in re.findall(r"\d+", name)]
+                    return (nums[0] if nums else 0, nums[1] if len(nums) > 1 else 0, name)
+                self.active_model = max(flash_candidates, key=flash_rank) if flash_candidates else (names[0] if names else cfg_fallback)
 
             if not self.tts_model:
                 tts_candidates = [n for n in names if "tts" in n.lower()]
@@ -318,11 +321,26 @@ class GeminiService:
                 "mr": "GE-BOT-1 माहितीकोशात या प्रश्नाची प्रमाणित माहिती उपलब्ध नाही. कृपया तज्ज्ञांचा सल्ला घ्या किंवा किसान कॉल सेंटर 1800-180-1551 वर संपर्क साधा.",
                 "gu": "GE-BOT-1 જ્ઞાનકોશમાં આ પ્રશ્નની ચકાસાયેલ માહિતી ઉપલબ્ધ નથી. કૃપા કરીને નિષ્ણાતની સલાહ લો અથવા કિસાન કોલ સેન્ટર 1800-180-1551 પર કૉલ કરો.",
             }.get(language, "No verified knowledge base entry found; please escalate to a KVK expert.")
+            answer = no_data
+            if self.available and self._client is not None and self.active_model:
+                try:
+                    lang_name = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}.get(language, "English")
+                    prompt = ("You are Khet-Mitra, a farming assistant for Indian farmers. Reply in short, simple "
+                              f"{lang_name} sentences. Answer general farming questions, but do not give chemical names or doses "
+                              "unless they appear in verified reference records. If asked about chemicals or doses without a reference, "
+                              "direct the farmer to the product label or KVK / Kisan Call Centre 1800-180-1551. Politely decline non-farming topics.\n"
+                              f"Question: {question}\nVerified reference records: none")
+                    response, _ = self._generate_with_fallback(prompt, config={"temperature": 0.2})
+                    if response.text:
+                        answer = response.text.strip()
+                except Exception as exc:
+                    logger.warning("Gemini no-match chat fallback (%s).", exc)
             return {
-                "answer": no_data,
+                "answer": answer,
                 "sources": [],
                 "offer_escalation": True,
-                "used_ai": False,
+                "used_ai": answer != no_data,
+                "source_status": "AI answer, confirm with a local expert" if answer != no_data else "offline notice",
                 "kcc_helpline": kcc.get("toll_free_number", "1800-180-1551"),
             }
 

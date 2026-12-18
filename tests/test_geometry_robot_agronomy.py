@@ -15,7 +15,7 @@ from apps.api.database import SessionLocal, configure_database
 from apps.api.main import app, init_app_state
 from apps.api.models import Farm, Plot, PlotCell, Scan
 from apps.api.services.fertilizer_engine import compute_fertilizer_plan, format_inr
-from apps.api.services.geo_service import generate_plot_cells, geodesic_metrics, split_polygon_grid
+from apps.api.services.geo_service import generate_plot_cells, geodesic_metrics, split_polygon_by_line, split_polygon_grid, validate_plot_inside_farm
 from apps.api.services.rotation_engine import recommend_next_crop
 from apps.api.services.zone_engine import compute_cell_status
 from apps.api.utils.auth import rate_limiter
@@ -40,8 +40,15 @@ def test_geometry_geodesic_area_split_and_cells():
 
     parts = split_polygon_grid(poly, rows=1, cols=2)
     assert len(parts) == 2
+    cut_parts = split_polygon_by_line(poly, [[73.85 + dlon / 2, 18.519], [73.85 + dlon / 2, 18.522]])
+    assert len(cut_parts) == 2
     cells = generate_plot_cells("plt_test", parts[0], cell_size_m=10.0)
     assert 40 <= len(cells) <= 65
+
+    farm = Polygon([(73.85, 18.52), (73.85 + dlon, 18.52), (73.85 + dlon, 18.52 + dlat), (73.85, 18.52 + dlat), (73.85, 18.52)])
+    valid_part = Polygon([(73.85, 18.52), (73.85 + dlon / 2, 18.52), (73.85 + dlon / 2, 18.52 + dlat), (73.85, 18.52 + dlat), (73.85, 18.52)])
+    validate_plot_inside_farm(valid_part, farm, [])
+    validate_plot_inside_farm(farm, farm, [])  # Boundary may be selected as one plot.
 
 
 def test_zone_engine_golden_cases(tmp_path: Path):

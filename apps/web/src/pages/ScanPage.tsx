@@ -1,31 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Check, ChevronRight, Sparkles } from "lucide-react";
+import { Camera, Check, ChevronRight, Leaf, Sparkles } from "lucide-react";
 import { motion } from "framer-motion";
 import { api, CropItem, FieldItem } from "../lib/api";
 import { enqueueOfflineScan } from "../lib/offlineQueue";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, StatusPill } from "../components/ui/Primitives";
 import { CameraGuide } from "../components/ui/CameraGuide";
-
-const CROP_ICONS: Record<string, string> = {
-  tomato: "🍅",
-  potato: "🥔",
-  grape: "🍇",
-  maize: "🌽",
-  chilli: "🌶️",
-  groundnut: "🥜",
-  cotton: "☁️",
-  sugarcane: "🎋",
-  brinjal: "🍆",
-  wheat: "🌾",
-  pomegranate: "🍎",
-  soybean: "🫘",
-  onion: "🧅",
-  castor: "🌱",
-  cumin: "🌿",
-};
 
 const STAGES = ["seedling", "vegetative", "flowering", "fruiting", "harvest"];
 
@@ -37,7 +19,8 @@ export function ScanPage() {
   const [crops, setCrops] = useState<CropItem[]>([]);
   const [fields, setFields] = useState<FieldItem[]>([]);
   const [plots, setPlots] = useState<{ id: string; name: string; farmName: string; crop_id: string }[]>([]);
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
+  const [mode, setMode] = useState<"quick" | "detailed">(() => sessionStorage.getItem("gebot_scan_mode") === "quick" ? "quick" : "detailed");
 
   const [cropId, setCropId] = useState<string>("tomato");
   const [stage, setStage] = useState<string>("vegetative");
@@ -66,6 +49,8 @@ export function ScanPage() {
       );
       setPlots(list);
       if (!plotId && list[0]) setPlotId(list[0].id);
+      const active = list.find((p) => p.id === activePlotId) || list[0];
+      if (active) setCropId(active.crop_id);
     }).catch(() => {});
   }, [lang, includeSimulated]);
 
@@ -114,7 +99,7 @@ export function ScanPage() {
     <div className="max-w-3xl mx-auto space-y-5">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold text-ink">{t("nav.scan")}</h1>
-        <div className="flex items-center gap-1.5 text-sm font-bold">
+        {step > 0 && <div className="flex items-center gap-1.5 text-sm font-bold">
           {[1, 2, 3].map((n) => (
             <button
               key={n}
@@ -127,8 +112,17 @@ export function ScanPage() {
               {n}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
+
+      {step === 0 && <div className="grid gap-4 sm:grid-cols-2">
+        <button type="button" onClick={() => { setMode("quick"); sessionStorage.setItem("gebot_scan_mode", "quick"); setStep(3); }} className="min-h-56 rounded-[24px] border-2 border-accent bg-accent/5 p-6 text-left hover:bg-accent/10">
+          <Camera className="h-8 w-8 text-accent"/><h2 className="mt-5 text-xl font-bold">Quick Scan</h2><p className="mt-2 text-sm text-muted">Open the camera and scan a leaf using your active plot details.</p>
+        </button>
+        <button type="button" onClick={() => { setMode("detailed"); sessionStorage.setItem("gebot_scan_mode", "detailed"); setStep(1); }} className="min-h-56 rounded-[24px] border border-borderline bg-surface p-6 text-left hover:border-accent">
+          <Leaf className="h-8 w-8 text-accent"/><h2 className="mt-5 text-xl font-bold">Detailed Scan</h2><p className="mt-2 text-sm text-muted">Choose crop, stage, symptoms, plot and photo privacy settings.</p>
+        </button>
+      </div>}
 
       {step === 1 && (
         <Card className="space-y-4">
@@ -162,7 +156,7 @@ export function ScanPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-2xl">{CROP_ICONS[c.crop_id] || "🌱"}</span>
+                    <Leaf className="h-6 w-6 text-accent" />
                     {selected && <Check className="w-5 h-5 text-accent" />}
                   </div>
                   <div className="mt-2">
@@ -278,6 +272,7 @@ export function ScanPage() {
 
           {!previewUrl ? (
             <CameraGuide
+              autoStart={mode === "quick"}
               onPhotoReady={(blob, url) => {
                 setPhotoBlob(blob);
                 setPreviewUrl(url);
@@ -285,6 +280,7 @@ export function ScanPage() {
             />
           ) : (
             <div className="space-y-4">
+              {mode === "quick" && <button type="button" onClick={() => setStep(1)} className="rounded-full border border-accent/30 bg-accent/5 px-4 py-2 text-sm font-semibold text-accent">Crop: {crops.find(c => c.crop_id === cropId)?.display_name || cropId} (change)</button>}
               <div className="relative rounded-[18px] overflow-hidden border border-borderline bg-black/5">
                 <img src={previewUrl} alt="Leaf preview" className="w-full max-h-[340px] object-contain mx-auto" />
                 {submitting && (
@@ -299,7 +295,7 @@ export function ScanPage() {
                 )}
               </div>
 
-              <label className="flex items-center gap-3 text-sm text-muted cursor-pointer">
+              {mode === "detailed" && <label className="flex items-center gap-3 text-sm text-muted cursor-pointer">
                 <input
                   type="checkbox"
                   checked={exifConsent}
@@ -307,7 +303,7 @@ export function ScanPage() {
                   className="w-5 h-5 accent-accent min-h-0"
                 />
                 <span>{t("scan.exif_consent")}</span>
-              </label>
+              </label>}
 
               {errorMsg && <p className="text-status-red font-semibold text-sm">{errorMsg}</p>}
 

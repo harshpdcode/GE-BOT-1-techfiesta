@@ -130,6 +130,9 @@ def test_idor_isolation_between_farmers_and_cli_admin(tmp_path: Path):
         r_adm = cadm.post("/api/auth/login", json={"identifier": "9123456789", "password": "AdminPass999!"})
         assert r_adm.status_code == 200
         assert cadm.get("/api/admin/overview").status_code == 200
+        regional = cadm.get("/api/admin/regional-map")
+        assert regional.status_code == 200
+        assert {"farms", "plots", "scans", "robots", "pending_cases"}.issubset(regional.json())
         farmer_a_id = ca.get("/api/auth/me").json()["user"]["id"]
         r_rec = cadm.get(f"/api/admin/users/{farmer_a_id}")
         assert r_rec.status_code == 200

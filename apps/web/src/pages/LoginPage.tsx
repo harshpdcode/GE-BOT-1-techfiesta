@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Globe, Lock, Phone, Sprout } from "lucide-react";
 import { useAppPrefs } from "../AppContext";
@@ -10,6 +10,7 @@ import { SUPPORTED_LANGUAGES } from "../i18n";
 export function LoginPage() {
   const { t, i18n } = useTranslation();
   const nav = useNavigate();
+  const [params] = useSearchParams();
   const { setUser, markLanguagePicked } = useAppPrefs();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +29,10 @@ export function LoginPage() {
         localStorage.setItem("kr_lang", res.user.language);
       }
       markLanguagePicked();
-      if (res.user.role === "admin") {
+      const next = params.get("next");
+      if (next?.startsWith("/") && !next.startsWith("//") && !["/login", "/register"].includes(next)) {
+        nav(next);
+      } else if (res.user.role === "admin") {
         nav("/admin");
       } else if (res.user.onboarding_status !== "completed") {
         nav("/onboarding");
@@ -43,7 +47,11 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-screen bg-canvas grid lg:grid-cols-2">
+      <aside className="relative hidden overflow-hidden bg-accent p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <Link to="/" className="text-xl font-bold">GE-BOT-1</Link><div className="relative z-10 max-w-xl"><Sprout className="h-12 w-12"/><h2 className="mt-6 text-5xl font-bold leading-tight">Better field decisions start with a clear view.</h2><p className="mt-5 text-lg text-white/80">Your farm map, robot readings and crop guidance, together.</p></div><div className="absolute -bottom-20 -right-12 h-80 w-80 rounded-full border-[40px] border-white/10"/><span className="text-sm text-white/70">Field intelligence for every grower</span>
+      </aside>
+      <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-2">
           <div className="w-14 h-14 rounded-2xl bg-accent text-white mx-auto flex items-center justify-center shadow-md">
@@ -121,6 +129,7 @@ export function LoginPage() {
             </Link>
           </div>
         </Card>
+      </div>
       </div>
     </div>
   );

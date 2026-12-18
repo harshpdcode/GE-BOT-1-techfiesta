@@ -22,6 +22,7 @@ from apps.api.models import (
     Alert,
     AppSetting,
     AuditLog,
+    CellStatus,
     CropSuggestion,
     Escalation,
     Farm,
@@ -62,6 +63,33 @@ def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: 
             details_json=json.dumps(details or {}),
         )
     )
+
+
+@router.get("/regional-map")
+def admin_regional_map(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Return real farm, plot, recent scan and robot coordinates for the admin map."""
+    farms = db.query(Farm).all()
+    plots = db.query(Plot).all()
+    farm_by_id = {f.id: f for f in farms}
+    plot_by_id = {p.id: p for p in plots}
+    scans = db.query(Scan).filter(Scan.plot_id.isnot(None)).order_by(Scan.created_at.desc()).limit(500).all()
+    robots = db.query(Robot).all()
+    cases = db.query(Escalation).filter(Escalation.status != "resolved").order_by(Escalation.created_at.desc()).limit(200).all()
+    cells = db.query(CellStatus).all()
+    cell_counts: dict[str, dict[str, int]] = {}
+    for cell in cells:
+        item = cell_counts.setdefault(cell.plot_id, {"green": 0, "yellow": 0, "red": 0, "grey": 0})
+        state = cell.status if cell.status in item else "grey"
+        item[state] += 1
+    _audit(db, actor, "view_regional_map", "regional_map", "all_farms", {"farms": len(farms)})
+    db.commit()
+    return {
+        "farms": [{"id": f.id, "user_id": f.user_id, "name": f.name, "district": f.district, "village": f.village, "lat": f.centroid_lat, "lon": f.centroid_lon, "plot_count": sum(1 for p in plots if p.farm_id == f.id), "simulated": f.simulated} for f in farms],
+        "plots": [{"id": p.id, "farm_id": p.farm_id, "farm_name": farm_by_id[p.farm_id].name if p.farm_id in farm_by_id else "", "district": farm_by_id[p.farm_id].district if p.farm_id in farm_by_id else "", "name": p.name, "crop_id": p.crop_id, "lat": p.centroid_lat, "lon": p.centroid_lon, "cells": cell_counts.get(p.id, {"green": 0, "yellow": 0, "red": 0, "grey": 0}), "simulated": p.simulated} for p in plots if p.farm_id in farm_by_id],
+        "scans": [{"id": s.id, "plot_id": s.plot_id, "farm_id": plot_by_id[s.plot_id].farm_id if s.plot_id in plot_by_id else None, "lat": plot_by_id[s.plot_id].centroid_lat if s.plot_id in plot_by_id else None, "lon": plot_by_id[s.plot_id].centroid_lon if s.plot_id in plot_by_id else None, "crop_id": s.crop_id, "threat_id": s.top_threat_id, "state": s.decision_state, "created_at": s.created_at.isoformat() if s.created_at else None, "simulated": s.simulated} for s in scans if s.plot_id in plot_by_id],
+        "robots": [{"id": r.id, "farm_id": r.farm_id, "name": r.name, "serial": r.serial, "lat": r.last_lat, "lon": r.last_lon, "status": r.status, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None, "simulated": r.simulated} for r in robots],
+        "pending_cases": [{"id": c.id, "scan_id": c.scan_id, "plot_id": c.plot_id, "farm_id": c.farm_id, "status": c.status, "urgency": c.urgency, "created_at": c.created_at.isoformat() if c.created_at else None} for c in cases],
+    }
 
 
 @router.get("/overview")

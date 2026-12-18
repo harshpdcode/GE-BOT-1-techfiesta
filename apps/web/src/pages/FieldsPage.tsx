@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Calculator, FlaskConical, LocateFixed, MapPin, Plus, Sprout } from "lucide-react";
+import { Calculator, FlaskConical, LocateFixed, MapPin, Plus, Sprout, SquarePen } from "lucide-react";
 import { api, CropItem, FarmItem, PlotCellItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
@@ -15,6 +15,12 @@ export function FieldsPage() {
   const [crops, setCrops] = useState<CropItem[]>([]);
   const [cells, setCells] = useState<PlotCellItem[]>([]);
   const [showNewFarm, setShowNewFarm] = useState(false);
+  const [plotDrawingEnabled, setPlotDrawingEnabled] = useState(false);
+  const [showBoundaryPlotForm, setShowBoundaryPlotForm] = useState(false);
+  const [boundaryPlotName, setBoundaryPlotName] = useState("Main field");
+  const [boundaryPlotCrop, setBoundaryPlotCrop] = useState("tomato");
+  const [boundaryPlotSowing, setBoundaryPlotSowing] = useState("");
+  const [savingBoundaryPlot, setSavingBoundaryPlot] = useState(false);
 
   const [lgdTree, setLgdTree] = useState<any[]>([]);
   const [newName, setNewName] = useState("");
@@ -51,6 +57,11 @@ export function FieldsPage() {
     loadFarms();
   }, [lang]);
 
+  useEffect(() => {
+    setPlotDrawingEnabled(false);
+    setShowBoundaryPlotForm(false);
+  }, [activeFarmId]);
+
   // Cascading LGD lists for new farm location form
   const stateObj = lgdTree.find((s) => s.name === newState) || lgdTree[0];
   const distList = stateObj?.districts || [];
@@ -61,6 +72,28 @@ export function FieldsPage() {
   const villageObj = villageList.find((v: any) => v.name === newVillage) || villageList[0];
 
   const activeFarm = farms.find((f) => f.id === activeFarmId) || farms[0] || null;
+
+  const createWholeBoundaryPlot = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeFarm?.boundary_geojson || !boundaryPlotName.trim()) return;
+    setSavingBoundaryPlot(true);
+    try {
+      await api.createPlot(activeFarm.id, {
+        name: boundaryPlotName.trim(),
+        crop_id: boundaryPlotCrop,
+        sowing_date: boundaryPlotSowing || null,
+        geometry_geojson: activeFarm.boundary_geojson,
+      });
+      setMsg(`Plot “${boundaryPlotName.trim()}” created from the saved farm boundary.`);
+      setShowBoundaryPlotForm(false);
+      setPlotDrawingEnabled(false);
+      await loadFarms();
+    } catch (error: any) {
+      setMsg(error.message || "Could not create a plot from the farm boundary.");
+    } finally {
+      setSavingBoundaryPlot(false);
+    }
+  };
 
   const useGpsForNewFarm = () => {
     if (!navigator.geolocation) return;
@@ -259,9 +292,20 @@ export function FieldsPage() {
             </div>
           )}
 
+          {activeFarm.boundary_geojson && (activeFarm.plots || []).length === 0 && <Card className="space-y-4 border-accent/25 bg-gradient-to-br from-surface to-accent/5">
+            <div><h2 className="text-lg font-bold">Farm boundary saved</h2><p className="mt-1 text-sm text-muted">The bright outline on the map is your farm boundary. Choose how to create the first plot.</p></div>
+            <div className="flex flex-wrap gap-3"><Button onClick={() => { setPlotDrawingEnabled(false); setShowBoundaryPlotForm(v => !v); }}><MapPin className="h-4 w-4"/>Use boundary as one plot</Button><Button variant="secondary" onClick={() => { setShowBoundaryPlotForm(false); setPlotDrawingEnabled(true); }}><SquarePen className="h-4 w-4"/>Draw plots inside boundary</Button></div>
+            {showBoundaryPlotForm && <form onSubmit={createWholeBoundaryPlot} className="grid gap-3 rounded-2xl border border-borderline bg-surface p-4 sm:grid-cols-3"><label className="text-xs font-bold">Plot name<input required value={boundaryPlotName} onChange={e=>setBoundaryPlotName(e.target.value)} className="mt-1 w-full rounded-xl border border-borderline bg-canvas px-3 py-2 text-sm"/></label><label className="text-xs font-bold">Crop<select required value={boundaryPlotCrop} onChange={e=>setBoundaryPlotCrop(e.target.value)} className="mt-1 w-full rounded-xl border border-borderline bg-canvas px-3 py-2 text-sm">{crops.map(c=><option key={c.crop_id} value={c.crop_id}>{getLocalCropName(c.crop_id,lang)||c.display_name}</option>)}</select></label><label className="text-xs font-bold">Sowing date (optional)<input type="date" value={boundaryPlotSowing} onChange={e=>setBoundaryPlotSowing(e.target.value)} className="mt-1 w-full rounded-xl border border-borderline bg-canvas px-3 py-2 text-sm"/></label><div className="sm:col-span-3"><Button type="submit" disabled={savingBoundaryPlot}>{savingBoundaryPlot?"Saving…":"Create plot from boundary"}</Button></div></form>}
+          </Card>}
+
+          {activeFarm.boundary_geojson && (activeFarm.plots || []).length > 0 && <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-borderline bg-surface p-4"><div><h2 className="font-bold">Farm fields</h2><p className="text-sm text-muted">Draw another plot inside the highlighted boundary.</p></div><Button variant="secondary" onClick={()=>setPlotDrawingEnabled(v=>!v)}><SquarePen className="h-4 w-4"/>{plotDrawingEnabled?"Stop drawing plots":"Draw another plot"}</Button></div>}
+
           <Card>
             <FarmMapEditor
               mode="draw"
+              draftKey={`gebot_map_draft_${activeFarm.id}`}
+              boundaryDrawingEnabled={!activeFarm.boundary_geojson}
+              plotDrawingEnabled={Boolean(activeFarm.boundary_geojson && (plotDrawingEnabled || (activeFarm.plots || []).length > 0))}
               farm={activeFarm}
               plots={activeFarm.plots || []}
               cells={cells}
@@ -298,9 +342,9 @@ export function FieldsPage() {
                 setMsg("Plot updated.");
                 await loadFarms();
               }}
-              onSplitPlot={async (plotId, rows, cols) => {
-                await api.splitPlot(plotId, { rows, cols });
-                setMsg(`Plot split into ${rows * cols} equal parts.`);
+              onSplitPlot={async (plotId, rows, cols, lineGeojson) => {
+                await api.splitPlot(plotId, lineGeojson ? { mode: "line", line_coords: lineGeojson.coordinates } : { mode: "grid", rows, cols });
+                setMsg(lineGeojson ? "Plot cut along your drawn line." : `Plot split into ${rows * cols} equal parts.`);
                 await loadFarms();
               }}
               onDeletePlot={async (plotId) => {

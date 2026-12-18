@@ -62,7 +62,9 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-screen bg-canvas grid lg:grid-cols-2">
+      <aside className="relative hidden overflow-hidden bg-accent p-12 text-white lg:flex lg:flex-col lg:justify-between"><Link to="/" className="text-xl font-bold">GE-BOT-1</Link><div className="relative z-10 max-w-xl"><Sprout className="h-12 w-12"/><h2 className="mt-6 text-5xl font-bold leading-tight">Start with your farm. Grow with better information.</h2><p className="mt-5 text-lg text-white/80">Map your fields, follow what is measured and plan the next step.</p></div><div className="absolute -bottom-20 -right-12 h-80 w-80 rounded-full border-[40px] border-white/10"/><span className="text-sm text-white/70">Your field workspace begins here</span></aside>
+      <div className="flex min-h-screen items-center justify-center px-4 py-8">
       <div className="w-full max-w-lg space-y-5">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-accent text-white mx-auto flex items-center justify-center shadow-sm">
@@ -196,6 +198,7 @@ export function RegisterPage() {
             </Link>
           </div>
         </Card>
+      </div>
       </div>
     </div>
   );

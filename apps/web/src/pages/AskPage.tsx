@@ -7,6 +7,8 @@ import { isSpeechInputSupported, speakText, startSpeechInput } from "../lib/voic
 import { useAppPrefs } from "../AppContext";
 import { Button, Card } from "../components/ui/Primitives";
 
+type ChatEntry = { question: string; answer: string; sources: { title: string; source_name: string; url: string }[]; used_ai?: boolean };
+
 export function AskPage() {
   const { t } = useTranslation();
   const { lang } = useAppPrefs();
@@ -20,7 +22,10 @@ export function AskPage() {
     sources: { title: string; source_name: string; url: string }[];
     offer_escalation: boolean;
     kcc_helpline: string;
+    used_ai?: boolean;
   } | null>(null);
+  const [history, setHistory] = useState<ChatEntry[]>(() => { try { return JSON.parse(localStorage.getItem("gebot_khet_mitra_history") || "[]"); } catch { return []; } });
+  const [chatError, setChatError] = useState("");
 
   useEffect(() => {
     api.crops(lang).then((r) => setCrops(r.crops)).catch(() => {});
@@ -30,9 +35,15 @@ export function AskPage() {
     const q = (qText ?? question).trim();
     if (!q) return;
     setLoading(true);
+    setChatError("");
     try {
       const res = await api.chat({ question: q, crop_id: cropId || null, language: lang });
       setReply(res);
+      const next = [...history, { question: q, answer: res.answer, sources: res.sources || [], used_ai: res.used_ai }].slice(-10);
+      setHistory(next);
+      localStorage.setItem("gebot_khet_mitra_history", JSON.stringify(next));
+    } catch (error: any) {
+      setChatError(error?.message || "Khet-Mitra could not connect. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -59,6 +70,8 @@ export function AskPage() {
           Answers come strictly from GE-BOT-1&apos;s verified knowledge base (ICAR / SAU / CIB&amp;RC). No invented doses.
         </p>
       </div>
+
+      <div className="flex flex-wrap justify-between gap-3"><p className="text-xs text-muted">{history.length} saved replies on this device</p><Button variant="secondary" onClick={() => { setReply(null); setQuestion(""); setChatError(""); }}>New Chat</Button></div>
 
       <Card className="space-y-3">
         <select
@@ -89,6 +102,7 @@ export function AskPage() {
             <Send className="w-5 h-5" /> Ask
           </Button>
         </div>
+        {chatError && <p role="alert" className="rounded-xl border border-status-red/30 bg-red-50 p-3 text-sm text-status-red">{chatError}</p>}
 
         <div className="flex flex-wrap gap-2">
           {["Tomato early blight", "Potato late blight", "Grape downy mildew", "Cotton whitefly"].map((ex) => (
@@ -116,6 +130,7 @@ export function AskPage() {
             </Button>
           </div>
           <p className="whitespace-pre-line text-ink leading-relaxed">{reply.answer}</p>
+          <p className="text-xs font-semibold text-muted">{reply.used_ai ? "AI answer, confirm with a local expert" : reply.sources?.length ? "Verified source" : "Offline guidance"}</p>
 
           {reply.sources.length > 0 && (
             <div className="pt-3 border-t border-borderline space-y-1.5">
@@ -149,6 +164,7 @@ export function AskPage() {
           </p>
         </Card>
       )}
+      {history.length > 0 && <Card className="space-y-3"><h2 className="font-bold">Recent questions</h2>{history.slice().reverse().map((item, i) => <button key={`${item.question}-${i}`} type="button" onClick={() => { setQuestion(item.question); setReply({ answer: item.answer, sources: item.sources, offer_escalation: false, kcc_helpline: "1800-180-1551" }); }} className="block w-full rounded-xl border border-borderline p-3 text-left hover:border-accent"><span className="block text-sm font-semibold">{item.question}</span><span className="mt-1 block truncate text-xs text-muted">{item.answer}</span></button>)}</Card>}
     </div>
   );
 }

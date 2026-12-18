@@ -1,5 +1,5 @@
 import { MotionConfig } from "framer-motion";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AppProvider } from "./AppContext";
 import { Layout } from "./components/Layout";
 import { HomePage } from "./pages/HomePage";
@@ -21,6 +21,19 @@ import { AdminPage } from "./pages/AdminPage";
 import { EvidencePage } from "./pages/EvidencePage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { DesignPage } from "./pages/DesignPage";
+import { LandingPage } from "./pages/LandingPage";
+import { useAppPrefs } from "./AppContext";
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { user, loadingUser } = useAppPrefs();
+  const location = useLocation();
+  if (loadingUser) return <div className="min-h-screen animate-pulse bg-canvas p-8"><div className="h-8 max-w-sm rounded-xl bg-borderline" /></div>;
+  return user ? <>{children}</> : <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+}
+function RequireAdmin({ children }: { children: React.ReactNode }) {
+  const { user } = useAppPrefs();
+  return user?.role === "admin" ? <>{children}</> : <Navigate to="/" replace />;
+}
 
 export default function App() {
   return (
@@ -29,29 +42,35 @@ export default function App() {
         <BrowserRouter>
           <Layout>
             <Routes>
-              <Route path="/" element={<HomePage />} />
+              <Route path="/" element={<HomeRoute />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
-              <Route path="/onboarding" element={<OnboardingPage />} />
-              <Route path="/scan" element={<ScanPage />} />
-              <Route path="/result/:id" element={<ResultPage />} />
-              <Route path="/fields" element={<FieldsPage />} />
-              <Route path="/fields/:id" element={<FieldDetailPage />} />
-              <Route path="/soil" element={<SoilCardPage />} />
-              <Route path="/rotation" element={<NextCropPage />} />
-              <Route path="/fertilizer" element={<FertilizerPage />} />
-              <Route path="/alerts" element={<AlertsPage />} />
-              <Route path="/ask" element={<AskPage />} />
-              <Route path="/expert" element={<ExpertConsolePage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/admin" element={<AdminPage />} />
-              <Route path="/evidence" element={<EvidencePage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-              <Route path="/design" element={<DesignPage />} />
+              <Route path="/onboarding" element={<RequireAuth><OnboardingPage /></RequireAuth>} />
+              <Route path="/scan" element={<RequireAuth><ScanPage /></RequireAuth>} />
+              <Route path="/result/:id" element={<RequireAuth><ResultPage /></RequireAuth>} />
+              <Route path="/fields" element={<RequireAuth><FieldsPage /></RequireAuth>} />
+              <Route path="/fields/:id" element={<RequireAuth><FieldDetailPage /></RequireAuth>} />
+              <Route path="/soil" element={<RequireAuth><SoilCardPage /></RequireAuth>} />
+              <Route path="/rotation" element={<RequireAuth><NextCropPage /></RequireAuth>} />
+              <Route path="/fertilizer" element={<RequireAuth><FertilizerPage /></RequireAuth>} />
+              <Route path="/alerts" element={<RequireAuth><AlertsPage /></RequireAuth>} />
+              <Route path="/ask" element={<RequireAuth><AskPage /></RequireAuth>} />
+              <Route path="/expert" element={<RequireAdmin><ExpertConsolePage /></RequireAdmin>} />
+              <Route path="/dashboard" element={<RequireAdmin><DashboardPage /></RequireAdmin>} />
+              <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
+              <Route path="/evidence" element={<RequireAdmin><EvidencePage /></RequireAdmin>} />
+              <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+              <Route path="/design" element={<RequireAdmin><DesignPage /></RequireAdmin>} />
             </Routes>
           </Layout>
         </BrowserRouter>
       </AppProvider>
     </MotionConfig>
   );
+}
+
+function HomeRoute() {
+  const { user, loadingUser } = useAppPrefs();
+  if (loadingUser) return <div className="min-h-screen animate-pulse bg-canvas p-8"><div className="h-8 max-w-sm rounded-xl bg-borderline" /></div>;
+  return user ? <HomePage /> : <LandingPage />;
 }

@@ -413,7 +413,7 @@ export const api = {
   updatePlot: (plotId: string, body: any) =>
     req<any>(`/api/plots/${plotId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   deletePlot: (plotId: string) => req<any>(`/api/plots/${plotId}`, { method: "DELETE" }),
-  splitPlot: (plotId: string, body: { rows?: number; cols?: number; split_line_geojson?: any }) =>
+  splitPlot: (plotId: string, body: { mode?: "grid" | "line"; rows?: number; cols?: number; line_coords?: number[][] }) =>
     req<any>(`/api/plots/${plotId}/split`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   plotCells: (plotId: string, asOfDate?: string) =>
     req<{ plot_id: string; cells: PlotCellItem[]; zone_rules_meta?: any }>(
@@ -498,6 +498,7 @@ export const api = {
 
   // Admin Control Center
   adminOverview: (includeSimulated = true) => req<any>(`/api/admin/overview?include_simulated=${includeSimulated}`),
+  adminRegionalMap: () => req<any>("/api/admin/regional-map"),
   adminUsers: (q = "", role = "") => {
     const qs = new URLSearchParams();
     if (q) qs.set("q", q);

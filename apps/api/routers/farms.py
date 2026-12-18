@@ -378,6 +378,8 @@ def get_farm_detail(farm_id: str, actor: Actor = Depends(get_current_actor), db:
 @router.post("/api/farms/{farm_id}/plots", status_code=201)
 def create_plot(farm_id: str, payload: PlotCreatePayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
     farm = require_owned(db.query(Farm).filter(Farm.id == farm_id).first(), actor, label="Farm")
+    if not farm.boundary_geojson:
+        raise HTTPException(status_code=400, detail="Draw and save the farm boundary before creating plots.")
     kb = get_knowledge_store()
     kb.ensure_loaded()
     if payload.crop_id and payload.crop_id not in kb.crops:
@@ -386,6 +388,8 @@ def create_plot(farm_id: str, payload: PlotCreatePayload, actor: Actor = Depends
     plot_poly = parse_polygon_geojson(payload.geometry_geojson)
     farm_poly = parse_polygon_geojson(farm.boundary_geojson) if farm.boundary_geojson else None
     existing = db.query(Plot).filter(Plot.farm_id == farm.id).all()
+    if any(p.name.strip().casefold() == payload.name.strip().casefold() for p in existing):
+        raise HTTPException(status_code=409, detail="A plot with this name already exists in this farm.")
     siblings = [(p.name, shape(json.loads(p.geometry_geojson))) for p in existing]
     validate_plot_inside_farm(plot_poly, farm_poly, siblings)
 

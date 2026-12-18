@@ -64,9 +64,11 @@ export interface FarmMapEditorProps {
   diseasePins?: { id: string; lat: number; lon: number; label: string; severity?: string; decision_state?: string }[];
   onSaveBoundary?: (boundaryGeojson: any) => Promise<void> | void;
   onCreatePlot?: (geometryGeojson: any, cropId: string, name: string, sowingDate?: string) => Promise<void> | void;
-  onSplitPlot?: (plotId: string, rows: number, cols: number) => Promise<void> | void;
+  onSplitPlot?: (plotId: string, rows: number, cols: number, lineGeojson?: any) => Promise<void> | void;
   onDeletePlot?: (plotId: string) => Promise<void> | void;
   onUpdatePlot?: (plotId: string, payload: any) => Promise<void> | void;
+  boundaryDrawingEnabled?: boolean;
+  plotDrawingEnabled?: boolean;
   asOfDate?: string;
   onAsOfDateChange?: (d: string) => void;
   heightClass?: string;
@@ -87,6 +89,8 @@ export function FarmMapEditor({
   onSplitPlot,
   onDeletePlot,
   onUpdatePlot,
+  boundaryDrawingEnabled = true,
+  plotDrawingEnabled = true,
   asOfDate = "",
   onAsOfDateChange,
   heightClass = "h-[400px] sm:h-[460px]",
@@ -101,12 +105,12 @@ export function FarmMapEditor({
   const drawDraftGroupRef = useRef<L.FeatureGroup | null>(null);
 
   const [baseStyle, setBaseStyle] = useState<"satellite" | "street">("satellite");
-  const [drawTarget, setDrawTarget] = useState<"boundary" | "plot">(farm?.boundary_geojson ? "plot" : "boundary");
+  const [drawTarget, setDrawTarget] = useState<"boundary" | "plot">(farm?.boundary_geojson && plotDrawingEnabled ? "plot" : "boundary");
   const [pointDrawActive, setPointDrawActive] = useState(false);
 
   useEffect(() => {
-    setDrawTarget(farm?.boundary_geojson ? "plot" : "boundary");
-  }, [farm?.id, farm?.boundary_geojson]);
+    setDrawTarget(farm?.boundary_geojson && plotDrawingEnabled ? "plot" : "boundary");
+  }, [farm?.id, farm?.boundary_geojson, plotDrawingEnabled]);
   const [draftPoints, setDraftPoints] = useState<[number, number][]>([]);
   const pointDrawActiveRef = useRef(false);
   pointDrawActiveRef.current = pointDrawActive;
@@ -127,6 +131,10 @@ export function FarmMapEditor({
   const [plotSowing, setPlotSowing] = useState<string>("");
   const [splitRows, setSplitRows] = useState(1);
   const [splitCols, setSplitCols] = useState(2);
+  const [splitLineMode, setSplitLineMode] = useState(false);
+  const splitLineModeRef = useRef(false);
+  splitLineModeRef.current = splitLineMode;
+  const [pendingSplitLine, setPendingSplitLine] = useState<any>(null);
   const [showZones, setShowZones] = useState(true);
   const [showPins, setShowPins] = useState(true);
   const [showRobotPath, setShowRobotPath] = useState(true);
@@ -215,6 +223,12 @@ export function FarmMapEditor({
       map.on("pm:create", (e: any) => {
         const layer = e.layer;
         const gj = layer.toGeoJSON();
+        if (splitLineModeRef.current && gj.geometry?.type === "LineString") {
+          setPendingSplitLine(gj.geometry);
+          setSplitLineMode(false);
+          group.addLayer(layer);
+          return;
+        }
         setPendingGeojson(gj.geometry);
         try {
           localStorage.setItem(draftKey, JSON.stringify(gj.geometry));
@@ -314,18 +328,6 @@ export function FarmMapEditor({
     if (!map || !group) return;
     group.clearLayers();
 
-    if (farm?.boundary_geojson) {
-      const bLayer = L.geoJSON(farm.boundary_geojson, {
-        style: {
-          color: "#1F5A41",
-          weight: 3,
-          fillOpacity: 0.06,
-          dashArray: "6 4",
-        },
-      });
-      group.addLayer(bLayer);
-    }
-
     for (const p of plots) {
       const color = CROP_COLORS[p.crop_id] || "#2F7D5B";
       const isSelected = p.id === selectedPlotId;
@@ -412,6 +414,21 @@ export function FarmMapEditor({
         }).bindTooltip(`${pin.label}${pin.severity ? ` (${pin.severity})` : ""}`);
         group.addLayer(marker);
       }
+
+    if (farm?.boundary_geojson) {
+      const outline = L.geoJSON(farm.boundary_geojson, {
+        style: { color: "#ffffff", weight: 8, opacity: 0.95, fillOpacity: 0, lineCap: "round", lineJoin: "round" },
+        interactive: false,
+      });
+      const boundary = L.geoJSON(farm.boundary_geojson, {
+        style: { color: "#11643f", weight: 5, opacity: 1, fillColor: "#33a36a", fillOpacity: 0.12, lineCap: "round", lineJoin: "round" },
+      });
+      boundary.bindTooltip("Farm boundary", { sticky: true });
+      group.addLayer(outline);
+      group.addLayer(boundary);
+      outline.bringToFront();
+      boundary.bringToFront();
+    }
     }
 
     try {
@@ -580,11 +597,11 @@ export function FarmMapEditor({
       </div>
 
       {/* Draw Toolbar (Draw mode) */}
-      {mode === "draw" && (
+      {mode === "draw" && (boundaryDrawingEnabled || plotDrawingEnabled) && (
         <div className="space-y-2 rounded-2xl bg-canvas border border-borderline p-2.5">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1.5">
-              <button
+              {boundaryDrawingEnabled && <button
                 type="button"
                 onClick={() => setDrawTarget("boundary")}
                 className={`px-3 py-2 rounded-xl text-xs font-bold min-h-[42px] ${
@@ -592,8 +609,8 @@ export function FarmMapEditor({
                 }`}
               >
                 {t("map.draw_target_boundary")}
-              </button>
-              {farm?.boundary_geojson && (
+              </button>}
+              {farm?.boundary_geojson && plotDrawingEnabled && (
                 <button
                   type="button"
                   onClick={() => setDrawTarget("plot")}
@@ -869,6 +886,8 @@ export function FarmMapEditor({
             )}
             {onSplitPlot && (
               <div className="flex items-center gap-1.5">
+                <button type="button" onClick={() => { setPendingSplitLine(null); setSplitLineMode(true); (mapRef.current as any)?.pm?.enableDraw("Line", { snappable: true }); }} className="px-3 py-2 rounded-xl border border-borderline bg-surface text-xs font-bold min-h-[42px]">Cut with line</button>
+                {pendingSplitLine && <button type="button" onClick={async () => { await onSplitPlot(selectedPlot.id, 0, 0, pendingSplitLine); setPendingSplitLine(null); }} className="px-3 py-2 rounded-xl bg-accent text-white text-xs font-bold min-h-[42px]">Apply cut</button>}
                 <input
                   type="number"
                   min={1}

@@ -75,6 +75,18 @@ button, a, select, input, textarea {
   min-height: 48px;
 }
 
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  button, a {
+    transition: transform 180ms ease, box-shadow 180ms ease, color 180ms ease, background-color 180ms ease;
+  }
+  button:hover:not(:disabled), a:hover {
+    transform: translateY(-1px);
+  }
+  button:active:not(:disabled), a:active {
+    transform: translateY(0) scale(0.985);
+  }
+}
+
 @keyframes pulse-ring {
   0% {
     transform: scale(0.95);
@@ -92,6 +104,17 @@ button, a, select, input, textarea {
 
 .marker-pulse {
   animation: pulse-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes gebot-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.gebot-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: gebot-float 4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

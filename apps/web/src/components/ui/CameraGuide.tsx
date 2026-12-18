@@ -5,9 +5,10 @@ import { Button, StatusPill } from "./Primitives";
 
 interface CameraGuideProps {
   onPhotoReady: (file: File | Blob, previewUrl: string) => void;
+  autoStart?: boolean;
 }
 
-export function CameraGuide({ onPhotoReady }: CameraGuideProps) {
+export function CameraGuide({ onPhotoReady, autoStart = false }: CameraGuideProps) {
   const { t } = useTranslation();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -70,6 +71,10 @@ export function CameraGuide({ onPhotoReady }: CameraGuideProps) {
       setCameraError("Camera unavailable in this browser/device — pick a photo from your device below.");
     }
   };
+
+  useEffect(() => {
+    if (autoStart) void startCamera();
+  }, [autoStart]);
 
   const captureFrame = () => {
     const v = videoRef.current;

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -43,7 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
     return () => window.clearInterval(iv);
   }, []);
 
-  if (loc.pathname === "/login" || loc.pathname === "/register") {
+  if (loc.pathname === "/login" || loc.pathname === "/register" || (!user && loc.pathname === "/")) {
     return <>{children}</>;
   }
 
@@ -51,19 +52,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
     { to: "/", label: t("nav.home"), icon: <Home className="w-5 h-5" /> },
     { to: "/fields", label: t("nav.fields"), icon: <MapPin className="w-5 h-5" /> },
     { to: "/scan", label: t("nav.scan"), icon: <Camera className="w-5 h-5" /> },
+    { to: "/alerts", label: t("nav.alerts"), icon: <Bell className="w-5 h-5" /> },
+    { to: "/ask", label: t("nav.ask"), icon: <MessageCircle className="w-5 h-5" /> },
     { to: "/soil", label: t("nav.soil"), icon: <FlaskConical className="w-5 h-5" /> },
     { to: "/rotation", label: t("nav.rotation"), icon: <Sprout className="w-5 h-5" /> },
     { to: "/fertilizer", label: t("nav.fertilizer"), icon: <Calculator className="w-5 h-5" /> },
-    { to: "/alerts", label: t("nav.alerts"), icon: <Bell className="w-5 h-5" /> },
-    { to: "/ask", label: t("nav.ask"), icon: <MessageCircle className="w-5 h-5" /> },
     ...(user?.role === "admin"
       ? [
           { to: "/admin", label: t("nav.admin"), icon: <Shield className="w-5 h-5" /> },
-          { to: "/dashboard", label: t("nav.dashboard"), icon: <BarChart3 className="w-5 h-5" /> },
+          { to: "/dashboard", label: "Regional Map", icon: <BarChart3 className="w-5 h-5" /> },
         ]
       : []),
-    { to: "/evidence", label: t("nav.evidence"), icon: <FileCheck2 className="w-5 h-5" /> },
-    { to: "/design", label: "UI Components", icon: <LayoutGrid className="w-5 h-5" /> },
+    ...(user?.role === "admin" ? [
+      { to: "/evidence", label: t("nav.evidence"), icon: <FileCheck2 className="w-5 h-5" /> },
+      { to: "/design", label: "UI Components", icon: <LayoutGrid className="w-5 h-5" /> },
+    ] : []),
     { to: "/settings", label: t("nav.settings"), icon: <Settings className="w-5 h-5" /> },
   ];
 
@@ -133,10 +136,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </div>
             </div>
           )}
-          <div className="flex items-center gap-2 font-semibold text-accent-deep">
+          {user?.role === "admin" && <div className="flex items-center gap-2 font-semibold text-accent-deep">
             <Activity className="w-4 h-4" /> ONNX CPU Ready
-          </div>
-          <label className="flex items-center justify-between gap-2 cursor-pointer">
+          </div>}
+          {user?.role === "admin" && <label className="flex items-center justify-between gap-2 cursor-pointer">
             <span>Demo / Sim Toggle</span>
             <input
               type="checkbox"
@@ -144,13 +147,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
               onChange={(e) => setIncludeSimulated(e.target.checked)}
               className="w-4 h-4 accent-accent min-h-0"
             />
-          </label>
+          </label>}
         </div>
       </aside>
 
       {/* Main Content Shell */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {includeSimulated && (
+        {user?.role === "admin" && includeSimulated && (
           <div className="no-print bg-amber-50 border-b border-status-amber/35 text-amber-950 px-4 py-1 text-xs font-semibold flex items-center justify-between gap-2">
             <span>{t("simulated_ribbon")}</span>
             <button
@@ -279,9 +282,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
+        <AnimatePresence mode="wait" initial={false}><motion.main key={loc.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }} className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
           {children}
-        </main>
+        </motion.main></AnimatePresence>
 
         {/* Floating Assistant Shortcut */}
         <Link

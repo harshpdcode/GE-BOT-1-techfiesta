@@ -27,7 +27,7 @@ import { listQueuedScans, syncQueuedScans } from "../lib/offlineQueue";
 import { speakText } from "../lib/voice";
 import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
-import { Button, Card, EmptyStateIllustration, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, EmptyStateIllustration, ExpandableCard, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
@@ -54,6 +54,7 @@ export function HomePage() {
   const [cells, setCells] = useState<any[]>([]);
   const [loadingDash, setLoadingDash] = useState(false);
   const [patrolMsg, setPatrolMsg] = useState("");
+  const [expandedGlance, setExpandedGlance] = useState<string | null>(null);
 
   useEffect(() => {
     listQueuedScans().then((items) => setQueueCount(items.length)).catch(() => {});
@@ -94,6 +95,12 @@ export function HomePage() {
     if (user) {
       loadDashboard();
     }
+  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate]);
+
+  useEffect(() => {
+    const refresh = () => { void loadDashboard(); };
+    window.addEventListener("gebot-refresh", refresh);
+    return () => window.removeEventListener("gebot-refresh", refresh);
   }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate]);
 
   const handleSync = async () => {
@@ -269,6 +276,27 @@ export function HomePage() {
         </div>
       )}
 
+      <section aria-label="Farm at a glance" className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">
+        <ExpandableCard title={t("dashboard.robot_status")} className="order-1" icon={<Bot className="h-5 w-5 text-accent"/>} open={expandedGlance === "robot"} onToggle={() => setExpandedGlance(expandedGlance === "robot" ? null : "robot")} value={robot ? `${robot.battery_v != null && robot.battery_min_v != null && robot.battery_max_v > robot.battery_min_v ? `${Math.max(0,Math.min(100,Math.round((robot.battery_v-robot.battery_min_v)/(robot.battery_max_v-robot.battery_min_v)*100)))}% estimated` : "—"} · ${robot.status || "offline"}` : t("dashboard.no_robot")}>
+          {robot ? <div className="space-y-1">{robot.name} · {robot.serial}<br/>Firmware: {robot.firmware || "—"}<br/>Mode: {robot.mode || "—"}<br/>Last seen: {robot.last_seen_at || "—"}</div> : <Button variant="secondary" onClick={handleRequestVisit}>{t("dashboard.request_visit")}</Button>}
+        </ExpandableCard>
+        <ExpandableCard title={t("dashboard.weather_wind")} className="order-3" icon={<CloudRain className="h-5 w-5 text-status-blue"/>} open={expandedGlance === "weather"} onToggle={() => setExpandedGlance(expandedGlance === "weather" ? null : "weather")} value={weather?.current ? `${weather.current.temp_c}°C, RH ${weather.current.humidity_pct ?? "—"}% | Rain ${weather.current.precip_mm ?? 0} mm | Wind ${weather.current.wind_speed_kmh ?? "—"} km/h, Gusts ${weather.current.wind_gusts_kmh ?? "—"} km/h` : "—"}>
+          <div className="space-y-3"><ProvenanceBadge source={weather?.source || "external_api"} timestamp={weather?.fetched_at}/><div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">{(weather?.forecast_5d || []).slice(0,5).map((d:any)=><div key={d.date} className="rounded-xl bg-canvas p-2"><div>{d.date.slice(5)}</div><strong>{d.temp_max_c}°</strong><div>{d.rain_prob_pct ?? 0}% rain</div></div>)}</div><div className="flex items-center gap-2"><Navigation className="h-4 w-4 text-status-blue" style={{transform:`rotate(${weather?.current?.wind_dir_deg || 0}deg)`}}/> Wind direction {weather?.current?.wind_dir_deg ?? "—"}° · Crop risk: {weather?.disease_weather_risk?.risk_level || "not evaluated"}</div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Weather data by Open-Meteo.com</a></div>
+        </ExpandableCard>
+        <ExpandableCard title="Farm health" className="order-2" icon={<MapPin className="h-5 w-5 text-accent"/>} open={expandedGlance === "health"} onToggle={() => setExpandedGlance(expandedGlance === "health" ? null : "health")} value={`${cells.filter(c=>c.status==="green").length} healthy · ${cells.filter(c=>c.status==="yellow"||c.status==="red").length} to watch`}>
+          <div>Unknown cells: {cells.filter(c=>c.status==="grey").length} · Last patrol: {patrolSummary.last_patrol_at?.slice(0,10) || "—"}</div>
+        </ExpandableCard>
+        <ExpandableCard title="Needs attention" className="order-4" icon={<AlertTriangle className="h-5 w-5 text-status-amber"/>} open={expandedGlance === "attention"} onToggle={() => setExpandedGlance(expandedGlance === "attention" ? null : "attention")} value={`${needsAttention.length} items`}>
+          {needsAttention[0] ? <div className="space-y-1"><strong className="block text-ink">{needsAttention[0].top_threat_id || needsAttention[0].decision_state || "Needs review"}</strong><span>{getLocalCropName(needsAttention[0].crop_id, lang) || "Crop not recorded"}</span><span className="block text-xs">{needsAttention[0].created_at?.slice(0, 10) || ""}</span></div> : <div>No current items</div>}
+        </ExpandableCard>
+        <ExpandableCard title="Crop stage" className="order-5" icon={<Sprout className="h-5 w-5 text-accent"/>} open={expandedGlance === "stage"} onToggle={() => setExpandedGlance(expandedGlance === "stage" ? null : "stage")} value={cropCalendar?.stage || "—"}>
+          <div>Days since sowing: {cropCalendar?.days_since_sowing ?? "—"} · Estimated harvest: {cropCalendar?.estimated_harvest_date || "—"}</div>
+        </ExpandableCard>
+        <ExpandableCard title="Soil snapshot" className="order-6" icon={<Droplets className="h-5 w-5 text-status-blue"/>} open={expandedGlance === "soil"} onToggle={() => setExpandedGlance(expandedGlance === "soil" ? null : "soil")} value={soil.robot_reading?.soil_moisture_pct != null ? `${soil.robot_reading.soil_moisture_pct}% moisture` : "No recent reading"}>
+          <div>Soil Health Card: {shc ? `Updated ${shc.sample_date}` : "Not entered"}</div>
+        </ExpandableCard>
+      </section>
+
       {/* Row 1 (12-col): 8-col Hero Map + 4-col Robot & Patrol Stack */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <Card className="lg:col-span-8 space-y-3">
@@ -382,60 +410,9 @@ export function HomePage() {
         </div>
       </div>
 
-      {/* Row 2 (12-col): Weather/Wind + Soil Snapshot + Needs Attention */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <Card className="lg:col-span-4 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-ink flex items-center gap-2">
-              <CloudRain className="w-5 h-5 text-status-blue" />
-              {t("dashboard.weather_wind")}
-            </h3>
-            <ProvenanceBadge source={weather?.source || "external_api"} timestamp={weather?.fetched_at} />
-          </div>
-          {weather?.current && weather.current.temp_c !== null && weather.current.temp_c !== undefined ? (
-            <>
-              <div className="flex items-center justify-between bg-canvas rounded-2xl p-3 border border-borderline/70">
-                <div>
-                  <div className="text-2xl font-bold text-ink">{weather.current.temp_c}°C</div>
-                  <div className="text-xs text-muted">
-                    RH: <strong>{weather.current.humidity_pct ?? "—"}%</strong> • Rain: <strong>{weather.current.precip_mm ?? 0} mm</strong>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 text-right">
-                  <div>
-                    <div className="text-xs font-bold text-ink">{weather.current.wind_speed_kmh ?? "—"} km/h</div>
-                    <div className="text-[11px] text-muted">{t("dashboard.gusts_label")} {weather.current.wind_gusts_kmh ?? "—"} km/h</div>
-                  </div>
-                  <span
-                    className="w-9 h-9 rounded-full bg-surface border border-borderline flex items-center justify-center"
-                    title={`${t("dashboard.wind_direction")}: ${weather.current.wind_dir_deg ?? 0}°`}
-                  >
-                    <Navigation
-                      className="w-4 h-4 text-status-blue"
-                      style={{ transform: `rotate(${weather.current.wind_dir_deg || 0}deg)` }}
-                    />
-                  </span>
-                </div>
-              </div>
-              <div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">
-                {(weather.forecast_5d || []).slice(0, 5).map((d: any) => (
-                  <div key={d.date} className="rounded-xl bg-canvas p-1.5 border border-borderline/60">
-                    <div className="font-bold text-muted">{d.date.slice(5)}</div>
-                    <div className="font-bold text-ink">{d.temp_max_c}°</div>
-                    <div className="text-[10px] text-status-blue">{d.rain_prob_pct ?? 0}%</div>
-                  </div>
-                ))}
-              </div>
-              <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="block text-[11px] text-muted hover:text-ink underline">
-                {weather.attribution || "Weather data by Open-Meteo.com"}
-              </a>
-            </>
-          ) : (
-            <div className="text-xs text-muted">{loadingDash ? "Loading Open-Meteo weather..." : "Weather forecast unavailable (offline/rate limit)."}</div>
-          )}
-        </Card>
-
-        <Card className="lg:col-span-4 space-y-3">
+      {/* Soil and alerts follow the compact, expandable glance strip. */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-ink flex items-center gap-2">
               <FlaskConical className="w-5 h-5 text-accent" />
@@ -482,7 +459,7 @@ export function HomePage() {
           )}
         </Card>
 
-        <Card className="lg:col-span-4 space-y-3">
+        <Card className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-ink flex items-center gap-2">
               <ShieldAlert className="w-5 h-5 text-status-red" />

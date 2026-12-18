@@ -77,15 +77,22 @@ def validate_plot_inside_farm(
         raise HTTPException(status_code=400, detail=f"Plot area ({m['area_m2']:.1f} sq m) is too small; minimum is {MIN_PLOT_AREA_M2} sq m.")
 
     if farm_poly is not None:
-        # Allow tiny floating-point edge tolerance (~1.5 m buffer)
-        tol_farm = farm_poly.buffer(0.000018)
-        if not tol_farm.contains(plot_poly):
+        # Test in geographic space with a latitude-aware 5 m tolerance.
+        # contains() rejects exact boundary touches; covers() plus a small
+        # metric buffer accepts valid edge-aligned fields without allowing
+        # meaningful out-of-bound geometry.
+        lat = (farm_poly.bounds[1] + farm_poly.bounds[3]) / 2
+        meters_per_degree_lon = max(1.0, 111320.0 * math.cos(math.radians(lat)))
+        tol_x = 5.0 / meters_per_degree_lon
+        tol_y = 5.0 / 110574.0
+        tol_farm = farm_poly.buffer(max(tol_x, tol_y))
+        if not tol_farm.covers(plot_poly):
             raise HTTPException(status_code=400, detail="Plot must lie inside the drawn farm boundary.")
 
-        farm_area = geodesic_metrics(farm_poly)["area_m2"]
-        sibling_area = sum(geodesic_metrics(sp)["area_m2"] for _, sp in sibling_plots)
-        if m["area_m2"] + sibling_area > farm_area * 1.02:
-            raise HTTPException(status_code=400, detail="Total plot area cannot exceed the farm boundary area.")
+        # Containment and pairwise overlap checks below are the authoritative
+        # geometry constraints. Summing independently geodesic-measured areas
+        # can exceed the farm's geodesic area for valid adjacent polygons due
+        # to projection/orientation rounding, falsely rejecting valid fields.
 
     for sib_name, sib_poly in sibling_plots:
         inter = plot_poly.intersection(sib_poly)
