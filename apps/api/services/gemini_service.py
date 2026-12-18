@@ -16,6 +16,11 @@ logger = logging.getLogger("ge_bot_1.gemini")
 
 _DEVA_TRANS = str.maketrans("०१२३४५६७८९", "0123456789")
 _GUJ_TRANS = str.maketrans("૦૧૨૩૪૫૬૭૮૯", "0123456789")
+LANGUAGE_NAMES = {
+    "en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati",
+    "pa": "Punjabi", "bn": "Bengali", "ta": "Tamil", "te": "Telugu",
+    "kn": "Kannada", "ml": "Malayalam", "or": "Odia",
+}
 
 
 def extract_numbers(text: str) -> set[float]:
@@ -277,7 +282,7 @@ class GeminiService:
             used_ai = True
         elif self.available and self._client is not None and self.active_model:
             try:
-                lang_name = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}.get(language, "English")
+                lang_name = LANGUAGE_NAMES.get(language, "English")
                 prompt = (
                     f"Translate and simplify this verified farm advisory into simple {lang_name} at a grade-5 reading level. "
                     "Keep it under 3 short sentences. Copy EVERY number (dose, water volume, waiting period days) EXACTLY; "
@@ -327,7 +332,7 @@ class GeminiService:
             answer = no_data
             if self.available and self._client is not None and self.active_model:
                 try:
-                    lang_name = {"en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati"}.get(language, "English")
+                    lang_name = LANGUAGE_NAMES.get(language, "English")
                     prompt = ("You are Khet-Mitra, a farming assistant for Indian farmers. Reply in short, simple "
                               f"{lang_name} sentences. Answer general farming questions, but do not give chemical names or doses "
                               "unless they appear in verified reference records. If asked about chemicals or doses without a reference, "
