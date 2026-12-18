@@ -3,7 +3,7 @@ services:
     name: ge-bot-1-demo
     runtime: docker
     plan: free
-    region: singapore
+    region: frankfurt
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/health
