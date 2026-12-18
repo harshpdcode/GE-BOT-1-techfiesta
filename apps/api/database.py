@@ -16,6 +16,12 @@ class Base(DeclarativeBase):
 
 def make_engine(database_url: str | None = None):
     url = database_url or get_settings().database_url
+    # SQLAlchemy needs an explicit driver for Supabase/Render PostgreSQL URLs.
+    # Keep local SQLite behavior unchanged, and accept Supabase's standard URI.
+    if url.startswith("postgres://"):
+        url = "postgresql+psycopg://" + url.removeprefix("postgres://")
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
     return create_engine(url, connect_args=connect_args, future=True)
 
