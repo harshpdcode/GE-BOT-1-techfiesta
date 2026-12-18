@@ -5,6 +5,7 @@ import { ChevronDown, ChevronUp, PhoneCall, Share2, Stethoscope, Volume2, Volume
 import { motion } from "framer-motion";
 import { api, ScanResult } from "../lib/api";
 import { speakText, stopSpeaking } from "../lib/voice";
+import { getUncertainTomatoAdvice } from "../lib/uncertainTomatoAdvice";
 import { useAppPrefs } from "../AppContext";
 import { ActionCard, Button, Card, Gauge, StatusPill } from "../components/ui/Primitives";
 
@@ -50,6 +51,28 @@ export function ResultPage() {
 
   const stateTitle = t(`result.states.${scan.decision_state}`);
   const cropMismatch = Boolean(scan.gemini_second_opinion?.crop_mismatch);
+  const tomatoLeafSpotThreats = new Set(["tomato_early_blight", "tomato_septoria_leaf_spot"]);
+  const showTomatoInterimAdvice = scan.crop_id === "tomato"
+    && scan.decision_state === "uncertain"
+    && (tomatoLeafSpotThreats.has(scan.top_threat?.threat_id) || scan.predictions.some((prediction) => tomatoLeafSpotThreats.has(prediction.threat_id || "")));
+  const tomatoAdvice = showTomatoInterimAdvice ? getUncertainTomatoAdvice(lang) : null;
+  const tomatoAdviceCard = tomatoAdvice && (
+    <Card className="space-y-3 border-status-amber/40 bg-amber-50/50">
+      <div>
+        <h2 className="text-lg font-bold text-ink">{tomatoAdvice.title}</h2>
+        <p className="mt-1 text-sm text-muted">{tomatoAdvice.note}</p>
+      </div>
+      <ol className="list-decimal space-y-2 pl-5 text-sm text-ink">
+        {tomatoAdvice.steps.map((step) => <li key={step}>{step}</li>)}
+      </ol>
+      <p className="border-t border-status-amber/20 pt-2 text-xs text-muted">
+        {tomatoAdvice.sourceLabel}:{" "}
+        <a href="https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Early blight</a>
+        {" · "}
+        <a href="https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html" target="_blank" rel="noopener noreferrer" className="font-semibold underline">Septoria leaf spot</a>
+      </p>
+    </Card>
+  );
   const rawDiseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
   const diseaseTitle = cropMismatch
     ? "Crop mismatch — confirm the selected crop"
@@ -164,12 +187,15 @@ export function ResultPage() {
 
       {/* Very Simple Mode shows only 1 step + audio */}
       {simpleMode ? (
-        <Card className="space-y-3 bg-accent-soft/40">
-          <p className="text-lg font-bold text-ink">{firstActionText}</p>
-          {scan.interventions[0] && (
-            <p className="text-sm text-muted">Source: {scan.interventions[0].source_name}</p>
-          )}
-        </Card>
+        <>
+          <Card className="space-y-3 bg-accent-soft/40">
+            <p className="text-lg font-bold text-ink">{firstActionText}</p>
+            {scan.interventions[0] && (
+              <p className="text-sm text-muted">Source: {scan.interventions[0].source_name}</p>
+            )}
+          </Card>
+          {tomatoAdviceCard}
+        </>
       ) : (
         <>
           {/* Expert Reply / Escalation Banner */}
@@ -189,6 +215,8 @@ export function ResultPage() {
               {scan.escalation_reason && <p className="text-sm text-ink">{scan.escalation_reason}</p>}
             </Card>
           )}
+
+          {tomatoAdviceCard}
 
           {/* Gemini AI Second Opinion (never verified, clearly tagged) */}
           {scan.gemini_second_opinion && (
