@@ -21,6 +21,8 @@ export function ResultPage() {
   const [showWhy, setShowWhy] = useState(false);
   const [escalateSent, setEscalateSent] = useState(false);
   const [consentRetrain, setConsentRetrain] = useState(true);
+  const [imageAttempt, setImageAttempt] = useState(0);
+  const [imageUnavailable, setImageUnavailable] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -30,6 +32,11 @@ export function ResultPage() {
       .finally(() => setLoading(false));
     return () => stopSpeaking();
   }, [id]);
+
+  useEffect(() => {
+    setImageAttempt(0);
+    setImageUnavailable(false);
+  }, [scan?.id, scan?.image_url]);
 
   if (loading) {
     return (
@@ -100,6 +107,20 @@ export function ResultPage() {
     }
   };
 
+  const retryScanImage = () => {
+    if (imageAttempt >= 2) {
+      setImageUnavailable(true);
+      return;
+    }
+
+    const nextAttempt = imageAttempt + 1;
+    setImageUnavailable(false);
+    if (imageAttempt === 0 && id) {
+      api.getScan(id).then(setScan).catch(() => {});
+    }
+    window.setTimeout(() => setImageAttempt(nextAttempt), nextAttempt * 350);
+  };
+
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     `GE-BOT-1 Case ${scan.id}: ${stateTitle} (${diseaseTitle}). Crop: ${scan.crop_local_name || scan.crop_id || "unknown"}.`
   )}`;
@@ -129,13 +150,19 @@ export function ResultPage() {
       >
         <Card className="space-y-4">
           <div className="flex flex-col sm:flex-row gap-4 items-start">
-            {scan.image_url && (
+            {scan.image_url && !imageUnavailable ? (
               <img
-                src={scan.image_url}
+                key={`${scan.id}-${imageAttempt}`}
+                src={`${scan.image_url}${scan.image_url.includes("?") ? "&" : "?"}retry=${scan.id}-${imageAttempt}`}
                 alt="Scanned crop leaf"
+                onError={retryScanImage}
                 className="w-full sm:w-32 h-40 sm:h-32 object-cover rounded-[14px] border border-borderline shrink-0"
               />
-            )}
+            ) : scan.image_url ? (
+              <div className="w-full sm:w-32 h-40 sm:h-32 rounded-[14px] border border-borderline bg-canvas text-muted text-xs flex items-center justify-center text-center p-3 shrink-0">
+                Photo unavailable. Reopen this scan to try again.
+              </div>
+            ) : null}
             <div className="flex-1 space-y-2">
               <StatusPill tone={scan.decision_state} label={stateTitle} />
               <h1 className="text-2xl font-bold text-ink leading-snug">
