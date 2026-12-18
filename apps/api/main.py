@@ -895,8 +895,13 @@ def spa_fallback(full_path: str):
         raise HTTPException(status_code=404, detail="Not found")
     candidate = _web_dist / full_path
     if full_path and candidate.exists() and candidate.is_file():
-        return FileResponse(str(candidate))
+        if full_path.startswith("assets/"):
+            return FileResponse(
+                str(candidate),
+                headers={"Cache-Control": "public, max-age=31536000, immutable"},
+            )
+        return FileResponse(str(candidate), headers={"Cache-Control": "no-store"})
     index_file = _web_dist / "index.html"
     if index_file.exists():
-        return FileResponse(str(index_file))
+        return FileResponse(str(index_file), headers={"Cache-Control": "no-store"})
     raise HTTPException(status_code=404, detail="Frontend build not found; run npm run build in apps/web.")
