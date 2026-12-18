@@ -101,8 +101,12 @@ export function CameraGuide({ onPhotoReady, autoStart = false }: CameraGuideProp
   const onFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    setCameraOpen(false);
     const url = URL.createObjectURL(f);
     onPhotoReady(f, url);
+    e.target.value = "";
   };
 
   const hintText =
@@ -123,17 +127,23 @@ export function CameraGuide({ onPhotoReady, autoStart = false }: CameraGuideProp
           <div className="absolute top-3 left-3 right-3 flex justify-center">
             <StatusPill tone={liveHint === "ok" ? "healthy" : "watch"} label={hintText} />
           </div>
-          <div className="p-3 bg-black/80 flex items-center justify-center gap-3">
+          <div className="grid grid-cols-1 gap-2 bg-black/80 p-3 sm:grid-cols-[1fr_auto_auto] sm:items-center">
             <Button type="button" onClick={captureFrame} className="w-full sm:w-auto">
               <Camera className="w-5 h-5" /> {t("scan.capture_photo")}
+            </Button>
+            <Button type="button" variant="secondary" onClick={() => fileInputRef.current?.click()} className="w-full sm:w-auto">
+              <Upload className="w-5 h-5" /> {t("scan.upload_photo")}
             </Button>
             <Button
               type="button"
               variant="secondary"
+              aria-label={t("scan.retake")}
               onClick={() => {
                 streamRef.current?.getTracks().forEach((tr) => tr.stop());
+                streamRef.current = null;
                 setCameraOpen(false);
               }}
+              className="w-full sm:w-auto"
             >
               <RefreshCw className="w-4 h-4" />
             </Button>
@@ -151,9 +161,9 @@ export function CameraGuide({ onPhotoReady, autoStart = false }: CameraGuideProp
             </Button>
           </div>
           {cameraError && <p className="text-sm text-status-amber font-medium">{cameraError}</p>}
-          <input ref={fileInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFilePick} />
         </div>
       )}
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={onFilePick} />
     </div>
   );
 }

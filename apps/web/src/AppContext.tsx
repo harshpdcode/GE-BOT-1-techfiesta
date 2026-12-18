@@ -61,6 +61,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [languagePicked, setLanguagePicked] = useState(() => localStorage.getItem("kr_lang_picked") === "true");
 
   const refreshUser = useCallback(async () => {
+    setLoadingUser(true);
     if (typeof document !== "undefined" && !document.cookie.includes("gebot_csrf=")) {
       setUser(null);
       setLoadingUser(false);

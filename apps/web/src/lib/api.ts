@@ -304,6 +304,27 @@ export function getCookie(name: string): string {
   return m ? decodeURIComponent(m[2]) : "";
 }
 
+async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = 60_000): Promise<Response> {
+  const controller = new AbortController();
+  const parentSignal = init.signal;
+  const abortFromCaller = () => controller.abort(parentSignal?.reason);
+  if (parentSignal?.aborted) abortFromCaller();
+  else parentSignal?.addEventListener("abort", abortFromCaller, { once: true });
+  const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    return await fetch(url, { credentials: "include", ...init, signal: controller.signal });
+  } catch (error) {
+    if (controller.signal.aborted && !parentSignal?.aborted) {
+      throw new Error("The server took too long to respond. Please retry in a moment.");
+    }
+    throw error;
+  } finally {
+    window.clearTimeout(timeout);
+    parentSignal?.removeEventListener("abort", abortFromCaller);
+  }
+}
+
 async function req<T>(url: string, init?: RequestInit): Promise<T> {
   const method = (init?.method || "GET").toUpperCase();
   const headers = new Headers(init?.headers || {});
@@ -313,10 +334,10 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
       headers.set("X-CSRF-Token", csrf);
     }
   }
-  const resp = await fetch(url, { credentials: "include", ...init, headers });
+  const resp = await fetchWithTimeout(url, { ...init, headers });
   if (resp.status === 401 && !url.includes("/api/auth/")) {
     // Try silent refresh once
-    const refResp = await fetch("/api/auth/refresh", {
+    const refResp = await fetchWithTimeout("/api/auth/refresh", {
       method: "POST",
       credentials: "include",
       headers: getCookie("gebot_csrf") ? { "X-CSRF-Token": getCookie("gebot_csrf") } : {},
@@ -327,7 +348,7 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
         const csrf2 = getCookie("gebot_csrf");
         if (csrf2) retryHeaders.set("X-CSRF-Token", csrf2);
       }
-      const retry = await fetch(url, { credentials: "include", ...init, headers: retryHeaders });
+      const retry = await fetchWithTimeout(url, { ...init, headers: retryHeaders });
       if (retry.ok) return (await retry.json()) as T;
     }
   }
