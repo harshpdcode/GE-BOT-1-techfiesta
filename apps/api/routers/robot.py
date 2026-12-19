@@ -32,6 +32,7 @@ from apps.api.models import (
     SensorReading,
 )
 from apps.api.services.decision_engine import make_decision
+from apps.api.services.demo_mode import demo_access_enabled
 from apps.api.services.geo_service import find_cell_for_point
 from apps.api.services.mission_planner import plan_farm_mission
 from apps.api.services.weather_service import fetch_weather, haversine_km
@@ -578,7 +579,11 @@ def queue_my_robot_command(payload: FarmerRobotCommandPayload, actor: Actor = De
 
 @router.get("/api/my-robot")
 def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
-    robots = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).order_by(Robot.created_at.desc()).all()
+    mock_mode = demo_access_enabled(db, actor.user_id)
+    robot_query = db.query(Robot).filter(Robot.owner_user_id == actor.user_id)
+    if not mock_mode:
+        robot_query = robot_query.filter(Robot.simulated.is_(False))
+    robots = robot_query.order_by(Robot.created_at.desc()).all()
     if not robots:
         return {"robot": None, "patrols": [], "patrols_this_month": 0, "telemetry": [], "commands": []}
     r = robots[0]
@@ -587,14 +592,22 @@ def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session =
     if r.last_seen_at:
         ls = r.last_seen_at if r.last_seen_at.tzinfo else r.last_seen_at.replace(tzinfo=timezone.utc)
         online_now = ls >= cutoff
-    computed_status = r.status if online_now else "offline"
+    computed_status = "online" if (mock_mode and r.simulated) else (r.status if online_now else "offline")
 
-    sessions = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id).order_by(PatrolSession.started_at.desc()).limit(10).all()
+    session_query = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id)
+    telemetry_query = db.query(RobotTelemetry).filter(RobotTelemetry.robot_id == r.id)
+    if not mock_mode:
+        session_query = session_query.filter(PatrolSession.source != "simulator")
+        telemetry_query = telemetry_query.filter(RobotTelemetry.source != "simulator")
+    sessions = session_query.order_by(PatrolSession.started_at.desc()).limit(10).all()
     month_start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    month_count = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id, PatrolSession.started_at >= month_start).count()
+    month_query = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id, PatrolSession.started_at >= month_start)
+    if not mock_mode:
+        month_query = month_query.filter(PatrolSession.source != "simulator")
+    month_count = month_query.count()
     ip_setting = _robot_ip_setting(db, r.id)
     ip_address = json.loads(ip_setting.value_json).get("ip_address") if ip_setting else None
-    telemetry_rows = db.query(RobotTelemetry).filter(RobotTelemetry.robot_id == r.id).order_by(RobotTelemetry.ts.desc()).limit(20).all()
+    telemetry_rows = telemetry_query.order_by(RobotTelemetry.ts.desc()).limit(20).all()
     command_rows = db.query(RobotCommand).filter(RobotCommand.robot_id == r.id).order_by(RobotCommand.created_at.desc()).limit(20).all()
     return {
         "robot": {
@@ -608,9 +621,10 @@ def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session =
             "status": computed_status,
             "last_lat": r.last_lat,
             "last_lon": r.last_lon,
-            "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None,
+            "last_seen_at": (datetime.now(timezone.utc) - timedelta(minutes=4)).isoformat() if mock_mode and r.simulated else (r.last_seen_at.isoformat() if r.last_seen_at else None),
+            "simulated": bool(r.simulated),
             "ip_address": ip_address,
-            "connected": online_now,
+            "connected": bool(mock_mode and r.simulated) or online_now,
         },
         "patrols": [
             {

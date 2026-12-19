@@ -16,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
 
 from apps.api.config import get_settings
 from apps.api.database import Base, SessionLocal, get_db, get_engine
@@ -511,7 +512,10 @@ async def create_scan(
         symp = {}
 
     weather_payload = await fetch_weather(db, lat or 18.5204, lon or 73.8567)
-    res = make_decision(
+    # The classifier and Gemini SDK are synchronous and can take several seconds.
+    # Keep them off Uvicorn's event loop so health checks and other requests remain responsive.
+    res = await run_in_threadpool(
+        make_decision,
         db,
         image_path=saved_path,
         crop_id=crop_id if crop_id not in ("", "unknown", None) else None,

@@ -71,8 +71,8 @@ def get_demo_access(actor: Actor = Depends(get_current_actor), db: Session = Dep
     enabled = bool(json.loads(setting.value_json).get("enabled", False)) if setting else False
     if not enabled:
         return {"enabled": False, "robot_count": 0, "robots": [], "fields": []}
-    robots = db.query(Robot).filter(Robot.simulated.is_(True), Robot.last_lat.isnot(None), Robot.last_lon.isnot(None)).all()
-    fields = db.query(FarmField).filter(FarmField.simulated.is_(True)).order_by(FarmField.district, FarmField.name).all()
+    robots = db.query(Robot).filter(Robot.owner_user_id == actor.user_id, Robot.simulated.is_(True), Robot.last_lat.isnot(None), Robot.last_lon.isnot(None)).all()
+    fields = db.query(FarmField).filter(FarmField.user_id == actor.user_id, FarmField.simulated.is_(True)).order_by(FarmField.district, FarmField.name).all()
     return {"enabled": True, "robot_count": len(robots), "robots": [{"name": r.name, "status": r.status, "battery_v": r.battery_v, "lat": r.last_lat, "lon": r.last_lon, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None} for r in robots], "fields": [{"name": f.name, "crop_id": f.crop_id, "stage": f.stage, "state": f.state, "district": f.district, "village": f.village_or_block, "lat": f.lat, "lon": f.lon} for f in fields]}
 
 

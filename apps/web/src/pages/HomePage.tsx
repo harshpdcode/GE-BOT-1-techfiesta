@@ -41,6 +41,7 @@ export function HomePage() {
     markLanguagePicked,
     lang,
     includeSimulated,
+    sharedDemo,
     activeFarmId,
     setActiveFarmId,
     activePlotId,
@@ -95,13 +96,13 @@ export function HomePage() {
     if (user) {
       loadDashboard();
     }
-  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate]);
+  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate, sharedDemo.enabled]);
 
   useEffect(() => {
     const refresh = () => { void loadDashboard(); };
     window.addEventListener("gebot-refresh", refresh);
     return () => window.removeEventListener("gebot-refresh", refresh);
-  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate]);
+  }, [user, activeFarmId, activePlotId, lang, includeSimulated, asOfDate, sharedDemo.enabled]);
 
   const handleSync = async () => {
     setSyncing(true);
@@ -277,14 +278,14 @@ export function HomePage() {
       )}
 
       <section aria-label="Farm at a glance" className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">
-        <ExpandableCard title={t("dashboard.robot_status")} className="order-1" icon={<Bot className="h-5 w-5 text-accent"/>} open={expandedGlance === "robot"} onToggle={() => setExpandedGlance(expandedGlance === "robot" ? null : "robot")} value={robot ? `${robot.battery_v != null && robot.battery_min_v != null && robot.battery_max_v > robot.battery_min_v ? `${Math.max(0,Math.min(100,Math.round((robot.battery_v-robot.battery_min_v)/(robot.battery_max_v-robot.battery_min_v)*100)))}% estimated` : "—"} · ${robot.status || "offline"}` : t("dashboard.no_robot")}>
+        <ExpandableCard title={t("dashboard.robot_status")} className="order-1" icon={<Bot className="h-5 w-5 text-accent"/>} open={expandedGlance === "robot"} onToggle={() => setExpandedGlance(expandedGlance === "robot" ? null : "robot")} value={robot ? `${robot.battery_pct != null ? `${robot.battery_pct}%` : robot.battery_v != null && robot.battery_min_v != null && robot.battery_max_v > robot.battery_min_v ? `${Math.max(0,Math.min(100,Math.round((robot.battery_v-robot.battery_min_v)/(robot.battery_max_v-robot.battery_min_v)*100)))}%` : "—"} · ${robot.status || "offline"}` : t("dashboard.no_robot")}>
           {robot ? <div className="space-y-1">{robot.name} · {robot.serial}<br/>Firmware: {robot.firmware || "—"}<br/>Mode: {robot.mode || "—"}<br/>Last seen: {robot.last_seen_at || "—"}</div> : <Button variant="secondary" onClick={handleRequestVisit}>{t("dashboard.request_visit")}</Button>}
         </ExpandableCard>
         <ExpandableCard title={t("dashboard.weather_wind")} className="order-3" icon={<CloudRain className="h-5 w-5 text-status-blue"/>} open={expandedGlance === "weather"} onToggle={() => setExpandedGlance(expandedGlance === "weather" ? null : "weather")} value={weather?.current ? `${weather.current.temp_c}°C, RH ${weather.current.humidity_pct ?? "—"}% | Rain ${weather.current.precip_mm ?? 0} mm | Wind ${weather.current.wind_speed_kmh ?? "—"} km/h, Gusts ${weather.current.wind_gusts_kmh ?? "—"} km/h` : "—"}>
           <div className="space-y-3"><ProvenanceBadge source={weather?.source || "external_api"} timestamp={weather?.fetched_at}/><div className="grid grid-cols-5 gap-1.5 text-center text-[11px]">{(weather?.forecast_5d || []).slice(0,5).map((d:any)=><div key={d.date} className="rounded-xl bg-canvas p-2"><div>{d.date.slice(5)}</div><strong>{d.temp_max_c}°</strong><div>{d.rain_prob_pct ?? 0}% rain</div></div>)}</div><div className="flex items-center gap-2"><Navigation className="h-4 w-4 text-status-blue" style={{transform:`rotate(${weather?.current?.wind_dir_deg || 0}deg)`}}/> Wind direction {weather?.current?.wind_dir_deg ?? "—"}° · Crop risk: {weather?.disease_weather_risk?.risk_level || "not evaluated"}</div><a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="underline">Weather data by Open-Meteo.com</a></div>
         </ExpandableCard>
-        <ExpandableCard title="Farm health" className="order-2" icon={<MapPin className="h-5 w-5 text-accent"/>} open={expandedGlance === "health"} onToggle={() => setExpandedGlance(expandedGlance === "health" ? null : "health")} value={`${cells.filter(c=>c.status==="green").length} healthy · ${cells.filter(c=>c.status==="yellow"||c.status==="red").length} to watch`}>
-          <div>Unknown cells: {cells.filter(c=>c.status==="grey").length} · Last patrol: {patrolSummary.last_patrol_at?.slice(0,10) || "—"}</div>
+        <ExpandableCard title="Farm health" className="order-2" icon={<MapPin className="h-5 w-5 text-accent"/>} open={expandedGlance === "health"} onToggle={() => setExpandedGlance(expandedGlance === "health" ? null : "health")} value={dash?.demo_farm_health && sharedDemo.enabled ? `${dash.demo_farm_health.healthy} healthy · ${dash.demo_farm_health.watch} to watch` : `${cells.filter(c=>c.status==="green").length} healthy · ${cells.filter(c=>c.status==="yellow"||c.status==="red").length} to watch`}>
+          <div>Unknown cells: {dash?.demo_farm_health && sharedDemo.enabled ? dash.demo_farm_health.unknown : cells.filter(c=>c.status==="grey").length} · Last patrol: {patrolSummary.last_patrol_at?.slice(0,10) || "—"}</div>
         </ExpandableCard>
         <ExpandableCard title="Needs attention" className="order-4" icon={<AlertTriangle className="h-5 w-5 text-status-amber"/>} open={expandedGlance === "attention"} onToggle={() => setExpandedGlance(expandedGlance === "attention" ? null : "attention")} value={`${needsAttention.length} items`}>
           {needsAttention[0] ? <div className="space-y-1"><strong className="block text-ink">{needsAttention[0].top_threat_id || needsAttention[0].decision_state || "Needs review"}</strong><span>{getLocalCropName(needsAttention[0].crop_id, lang) || "Crop not recorded"}</span><span className="block text-xs">{needsAttention[0].created_at?.slice(0, 10) || ""}</span></div> : <div>No current items</div>}

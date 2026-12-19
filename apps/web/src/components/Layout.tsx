@@ -167,10 +167,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
         )}
 
         {user?.role === "farmer" && sharedDemo.enabled && (
-          <div className="no-print bg-sky-50 border-b border-sky-200 text-sky-950 px-4 py-2 text-xs font-semibold" role="status">
-            DEMO DATA — shared robot readings are simulated, not live. {sharedDemo.robotCount ? `${sharedDemo.robotCount} sample robot${sharedDemo.robotCount === 1 ? "" : "s"} available.` : "No sample robot readings are available yet."}
-            {sharedDemo.robotCount > 0 && <details className="mt-1 font-normal"><summary className="w-fit cursor-pointer underline">View shared sample robot readings</summary><div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{sharedDemo.robots.map((robot, index) => <span key={`${robot.name}-${index}`}><strong>{robot.name}</strong> · {robot.status || "status unknown"} · Battery {robot.battery_v == null ? "—" : `${robot.battery_v} V`} · {Number(robot.lat).toFixed(4)}, {Number(robot.lon).toFixed(4)}</span>)}</div></details>}
-            {sharedDemo.fields.length > 0 && <details className="mt-1 font-normal"><summary className="w-fit cursor-pointer underline">View shared sample fields ({sharedDemo.fields.length})</summary><div className="mt-1 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">{sharedDemo.fields.map((field, index) => <span key={`${field.name}-${index}`} className="rounded-lg bg-white/70 px-2 py-1"><strong>{field.name}</strong> · {field.crop_id} · {field.village}, {field.district}</span>)}</div></details>}
+          <div className="no-print flex min-h-7 items-center border-b border-sky-200 bg-sky-50 px-4 text-[11px] font-semibold text-sky-900" role="status">
+            Mock mode is on
           </div>
         )}
 

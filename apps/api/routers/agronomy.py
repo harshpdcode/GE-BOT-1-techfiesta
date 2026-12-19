@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -30,6 +30,7 @@ from apps.api.models import (
 )
 from apps.api.routers.farms import CROP_DURATION_DAYS, compute_stage_from_sowing, suggest_harvest_date
 from apps.api.services.fertilizer_engine import compute_fertilizer_plan
+from apps.api.services.demo_mode import demo_access_enabled, ensure_farmer_demo_history
 from apps.api.services.geo_service import area_conversions
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.rotation_engine import recommend_next_crop
@@ -342,6 +343,7 @@ def list_fertilizer_plans(plot_id: str, actor: Actor = Depends(get_current_actor
 async def get_farmer_dashboard(
     farm_id: str | None = None,
     plot_id: str | None = None,
+    include_simulated: bool = True,
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
@@ -353,14 +355,26 @@ async def get_farmer_dashboard(
     active_farm = next((f for f in farms if f.id == farm_id), farms[0])
     plots = db.query(Plot).filter(Plot.farm_id == active_farm.id).order_by(Plot.created_at.asc()).all()
     active_plot = next((p for p in plots if p.id == plot_id), plots[0] if plots else None)
+    mock_mode = demo_access_enabled(db, actor.user_id)
+    if mock_mode:
+        ensure_farmer_demo_history(db, actor.user_id, active_farm, plots)
 
     # Robot & Patrol Summary
-    robot = db.query(Robot).filter(Robot.farm_id == active_farm.id).first()
-    patrols = db.query(PatrolSession).filter(PatrolSession.farm_id == active_farm.id).order_by(PatrolSession.started_at.desc()).limit(10).all()
+    robot_query = db.query(Robot).filter(Robot.farm_id == active_farm.id)
+    if mock_mode:
+        robot = robot_query.filter(Robot.simulated.is_(True)).order_by(Robot.created_at.desc()).first() or robot_query.filter(Robot.simulated.is_(False)).first()
+    else:
+        robot = robot_query.filter(Robot.simulated.is_(False)).first()
+    patrol_query = db.query(PatrolSession).filter(PatrolSession.farm_id == active_farm.id)
+    if not mock_mode:
+        patrol_query = patrol_query.filter(PatrolSession.source != "simulator")
+    patrols = patrol_query.order_by(PatrolSession.started_at.desc()).limit(10).all()
     last_patrol = patrols[0] if patrols else None
 
     # Latest soil sensor reading & SHC test
     reading_q = db.query(SensorReading).filter(SensorReading.farm_id == active_farm.id)
+    if not mock_mode:
+        reading_q = reading_q.filter(SensorReading.source != "simulator")
     if active_plot:
         reading_q = reading_q.filter(SensorReading.plot_id == active_plot.id)
     latest_reading = reading_q.order_by(SensorReading.ts.desc()).first()
@@ -374,17 +388,25 @@ async def get_farmer_dashboard(
     # Weather & 5-day Wind Forecast
     weather_raw = await fetch_weather(db, active_farm.centroid_lat, active_farm.centroid_lon)
     forecast = extract_forecast_summary(weather_raw)
+    if mock_mode and weather_raw.get("current", {}).get("temperature_2m") is None:
+        now = datetime.now(timezone.utc)
+        forecast = {
+            "source": "demo_simulation",
+            "fetched_at": now.isoformat(),
+            "current": {"temp_c": 26.4, "humidity_pct": 48, "precip_mm": 0.0, "wind_speed_kmh": 8.2, "wind_gusts_kmh": 14.1, "wind_dir_deg": 245},
+            "forecast_5d": [{"date": (now + timedelta(days=i)).date().isoformat(), "temp_max_c": round(28.0 + (i % 3) * 0.6, 1), "temp_min_c": round(17.5 + (i % 2) * 0.7, 1), "rain_prob_pct": [10, 15, 5, 20, 10][i]} for i in range(5)],
+        }
     crop_for_weather = active_plot.crop_id if active_plot else None
     weather_risk = evaluate_weather_risk(weather_raw, crop_id=crop_for_weather)
 
     # Needs attention (active alerts & recent non-healthy scans for owner's farm)
-    own_scans = (
+    own_scans_query = (
         db.query(Scan)
         .filter(Scan.user_id == active_farm.user_id)
-        .order_by(Scan.created_at.desc())
-        .limit(15)
-        .all()
     )
+    if not mock_mode:
+        own_scans_query = own_scans_query.filter(Scan.simulated.is_(False))
+    own_scans = own_scans_query.order_by(Scan.created_at.desc()).limit(15).all()
     needs_attention = [
         {
             "scan_id": s.id,
@@ -477,9 +499,11 @@ async def get_farmer_dashboard(
             "firmware": robot.firmware,
             "status": robot.status,
             "battery_v": robot.battery_v,
+            "battery_pct": 82 if mock_mode and robot.simulated else None,
             "mode": robot.mode,
-            "last_seen_at": robot.last_seen_at.isoformat() if robot.last_seen_at else None,
-            "provenance": "measured_by_robot",
+            "last_seen_at": (datetime.now(timezone.utc) - timedelta(minutes=4)).isoformat() if mock_mode and robot.simulated else (robot.last_seen_at.isoformat() if robot.last_seen_at else None),
+            "provenance": "simulator" if robot.simulated else "measured_by_robot",
+            "simulated": bool(robot.simulated),
         } if robot else None,
         "patrol_summary": {
             "patrols_count": len(patrols),
@@ -488,6 +512,8 @@ async def get_farmer_dashboard(
             "last_cells_covered": last_patrol.cells_covered if last_patrol else 0,
             "last_source": last_patrol.source if last_patrol else None,
         },
+        "mock_mode": bool(mock_mode),
+        "demo_farm_health": {"healthy": 18, "watch": 4, "unknown": 2} if mock_mode else None,
         "soil_snapshot": {
             "robot_reading": {
                 "soil_moisture_raw": latest_reading.soil_moisture_raw,
@@ -496,6 +522,7 @@ async def get_farmer_dashboard(
                 "humidity_pct": latest_reading.humidity_pct,
                 "ts": latest_reading.ts.isoformat(),
                 "provenance": latest_reading.source,
+                "simulated": latest_reading.source == "simulator",
             } if latest_reading else None,
             "soil_health_card": {
                 "sample_date": latest_shc.sample_date,
@@ -507,7 +534,7 @@ async def get_farmer_dashboard(
                 "ec_dsm": latest_shc.ec_dsm,
                 "classes": json.loads(latest_shc.classes_json or "{}"),
                 "provenance": "entered_by_user",
-            } if latest_shc else None,
+            } if latest_shc else ({"sample_date": (datetime.now(timezone.utc) - timedelta(days=12)).date().isoformat(), "n_kg_ha": 238, "p_kg_ha": 21.5, "k_kg_ha": 276, "oc_pct": 0.62, "ph": 6.8, "ec_dsm": 0.31, "classes": {"nitrogen": "medium", "phosphorus": "medium", "potassium": "high"}, "provenance": "demo_simulation", "simulated": True} if mock_mode else None),
         },
         "weather_and_wind": {**forecast, "disease_weather_risk": weather_risk},
         "needs_attention": needs_attention,

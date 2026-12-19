@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import math
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -43,6 +44,7 @@ from apps.api.models import (
     User,
 )
 from apps.api.services.auth_service import hash_password, hash_token, serialize_user
+from apps.api.services.demo_mode import ensure_farmer_demo_history
 from apps.api.services.classifier_service import get_classifier_service
 from apps.api.services.gemini_service import get_gemini_service
 from apps.api.services.geo_service import area_conversions
@@ -52,6 +54,30 @@ from apps.api.utils.auth import Actor, require_roles
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 settings = get_settings()
+
+
+def _safe_geojson(raw: str | None) -> Any:
+    if not raw:
+        return None
+    try:
+        parsed = json.loads(raw)
+        if not isinstance(parsed, dict):
+            return None
+        def clean(value: Any) -> Any:
+            if isinstance(value, float):
+                return value if math.isfinite(value) else None
+            if isinstance(value, list):
+                return [clean(item) for item in value]
+            if isinstance(value, dict):
+                return {key: clean(item) for key, item in value.items()}
+            return value
+        return clean(parsed)
+    except (TypeError, json.JSONDecodeError):
+        return None
+
+
+def _finite_or_none(value: float | None) -> float | None:
+    return value if value is not None and math.isfinite(value) else None
 
 
 def _ensure_regional_preview_records(db: Session) -> None:
@@ -142,11 +168,11 @@ def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(requir
     _audit(db, actor, "view_regional_map", "regional_map", user_id or "all_farms", {"farms": len(farms), "selected_user_id": user_id})
     db.commit()
     return {
-        "farms": [{"id": f.id, "user_id": f.user_id, "name": f.name, "district": f.district, "village": f.village, "lat": f.centroid_lat, "lon": f.centroid_lon, "boundary_geojson": json.loads(f.boundary_geojson) if f.boundary_geojson else None, "plot_count": sum(1 for p in plots if p.farm_id == f.id), "simulated": f.simulated} for f in farms],
-        "plots": [{"id": p.id, "user_id": p.user_id, "farm_id": p.farm_id, "farm_name": farm_by_id[p.farm_id].name if p.farm_id in farm_by_id else "", "district": farm_by_id[p.farm_id].district if p.farm_id in farm_by_id else "", "name": p.name, "crop_id": p.crop_id, "geometry_geojson": json.loads(p.geometry_geojson) if p.geometry_geojson else None, "lat": p.centroid_lat, "lon": p.centroid_lon, "cells": cell_counts.get(p.id, {"green": 0, "yellow": 0, "red": 0, "grey": 0}), "simulated": p.simulated} for p in plots if p.farm_id in farm_by_id],
-        "fields": [{"id": f.id, "user_id": f.user_id, "name": f.name, "crop_id": f.crop_id, "stage": f.stage, "state": f.state, "district": f.district, "village_or_block": f.village_or_block, "lat": f.lat, "lon": f.lon, "polygon_geojson": json.loads(f.polygon_json) if f.polygon_json else None, "risk_level": next(("high" if s.decision_state == "likely" else "watch" if s.decision_state == "uncertain" else "low" for s in legacy_scans if s.field_id == f.id), "low"), "simulated": f.simulated} for f in legacy_fields],
-        "scans": [{"id": s.id, "plot_id": s.plot_id, "farm_id": plot_by_id[s.plot_id].farm_id if s.plot_id in plot_by_id else None, "lat": plot_by_id[s.plot_id].centroid_lat if s.plot_id in plot_by_id else None, "lon": plot_by_id[s.plot_id].centroid_lon if s.plot_id in plot_by_id else None, "crop_id": s.crop_id, "threat_id": s.top_threat_id, "state": s.decision_state, "created_at": s.created_at.isoformat() if s.created_at else None, "simulated": s.simulated} for s in scans if s.plot_id in plot_by_id],
-        "robots": [{"id": r.id, "farm_id": r.farm_id, "name": r.name, "serial": r.serial, "lat": r.last_lat, "lon": r.last_lon, "status": r.status, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None, "simulated": r.simulated} for r in robots],
+        "farms": [{"id": f.id, "user_id": f.user_id, "name": f.name, "district": f.district, "village": f.village, "lat": _finite_or_none(f.centroid_lat), "lon": _finite_or_none(f.centroid_lon), "boundary_geojson": _safe_geojson(f.boundary_geojson), "plot_count": sum(1 for p in plots if p.farm_id == f.id), "simulated": f.simulated} for f in farms],
+        "plots": [{"id": p.id, "user_id": p.user_id, "farm_id": p.farm_id, "farm_name": farm_by_id[p.farm_id].name if p.farm_id in farm_by_id else "", "district": farm_by_id[p.farm_id].district if p.farm_id in farm_by_id else "", "name": p.name, "crop_id": p.crop_id, "geometry_geojson": _safe_geojson(p.geometry_geojson), "lat": _finite_or_none(p.centroid_lat), "lon": _finite_or_none(p.centroid_lon), "cells": cell_counts.get(p.id, {"green": 0, "yellow": 0, "red": 0, "grey": 0}), "simulated": p.simulated} for p in plots if p.farm_id in farm_by_id],
+        "fields": [{"id": f.id, "user_id": f.user_id, "name": f.name, "crop_id": f.crop_id, "stage": f.stage, "state": f.state, "district": f.district, "village_or_block": f.village_or_block, "lat": _finite_or_none(f.lat), "lon": _finite_or_none(f.lon), "polygon_geojson": _safe_geojson(f.polygon_json), "risk_level": next(("high" if s.decision_state == "likely" else "watch" if s.decision_state == "uncertain" else "low" for s in legacy_scans if s.field_id == f.id), "low"), "simulated": f.simulated} for f in legacy_fields],
+        "scans": [{"id": s.id, "plot_id": s.plot_id, "farm_id": plot_by_id[s.plot_id].farm_id if s.plot_id in plot_by_id else None, "lat": _finite_or_none(plot_by_id[s.plot_id].centroid_lat) if s.plot_id in plot_by_id else None, "lon": _finite_or_none(plot_by_id[s.plot_id].centroid_lon) if s.plot_id in plot_by_id else None, "crop_id": s.crop_id, "threat_id": s.top_threat_id, "state": s.decision_state, "created_at": s.created_at.isoformat() if s.created_at else None, "simulated": s.simulated} for s in scans if s.plot_id in plot_by_id],
+        "robots": [{"id": r.id, "farm_id": r.farm_id, "name": r.name, "serial": r.serial, "lat": _finite_or_none(r.last_lat), "lon": _finite_or_none(r.last_lon), "status": r.status, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None, "simulated": r.simulated} for r in robots],
         "pending_cases": [{"id": c.id, "scan_id": c.scan_id, "plot_id": c.plot_id, "farm_id": c.farm_id, "status": c.status, "urgency": c.urgency, "created_at": c.created_at.isoformat() if c.created_at else None} for c in cases],
     }
 
@@ -298,6 +324,11 @@ def admin_set_demo_access(user_id: str, enabled: bool, actor: Actor = Depends(re
         db.add(AppSetting(key=key, value_json=json.dumps({"enabled": enabled}), updated_by=actor.user_id))
     _audit(db, actor, "admin_set_demo_access", "user", user_id, {"enabled": enabled})
     db.commit()
+    if enabled and user.role == "farmer":
+        farm = db.query(Farm).filter(Farm.user_id == user_id).order_by(Farm.created_at.asc()).first()
+        if farm:
+            plots = db.query(Plot).filter(Plot.farm_id == farm.id).order_by(Plot.created_at.asc()).all()
+            ensure_farmer_demo_history(db, user_id, farm, plots)
     return {"user_id": user_id, "enabled": enabled}
 
 
