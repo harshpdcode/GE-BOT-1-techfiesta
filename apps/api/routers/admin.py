@@ -53,6 +53,33 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 settings = get_settings()
 
 
+def _ensure_regional_preview_records(db: Session) -> None:
+    """Keep clearly labeled map preview rows available on persistent deployments."""
+    if not db.query(User.id).filter(User.id == "farmer_demo").first():
+        db.add(User(id="farmer_demo", name="Demo Smallholder Farmer", role="farmer", language="gu", district="Anand", simulated=True, is_active=False))
+        db.flush()
+    samples = [
+        ("shared_demo_field_01", "Pune Tomato Demo Plot", "tomato", "Maharashtra", "Pune", "Narayangaon", 19.1200, 73.9750),
+        ("shared_demo_field_02", "Pune Onion Demo Plot", "onion", "Maharashtra", "Pune", "Junnar", 19.2050, 73.8750),
+        ("shared_demo_field_03", "Nashik Grape Demo Plot", "grape", "Maharashtra", "Nashik", "Niphad", 20.0750, 74.1050),
+        ("shared_demo_field_04", "Anand Tomato Demo Plot", "tomato", "Gujarat", "Anand", "Anand Block", 22.5640, 72.9280),
+        ("shared_demo_field_05", "Deesa Potato Demo Plot", "potato", "Gujarat", "Banaskantha", "Deesa", 24.2580, 72.1900),
+        ("shared_demo_field_06", "Rajkot Groundnut Demo Plot", "groundnut", "Gujarat", "Rajkot", "Gondal", 21.9610, 70.7990),
+    ]
+    for fid, name, crop, state, district, village, lat, lon in samples:
+        if not db.query(LegacyField.id).filter(LegacyField.id == fid).first():
+            db.add(LegacyField(id=fid, user_id="farmer_demo", name=name, crop_id=crop, state=state, district=district, village_or_block=village, lat=lat, lon=lon, simulated=True))
+    demo_bots = [
+        ("SIM-GEBOT-PN-01", "GE-BOT-1 Demo Pune", 12.4, 19.1200, 73.9750, "patrolling"),
+        ("SIM-GEBOT-GJ-01", "GE-BOT-1 Demo Anand", 12.1, 22.5640, 72.9280, "online"),
+        ("SIM-GEBOT-GJ-02", "GE-BOT-1 Demo Deesa", 11.8, 24.2580, 72.1900, "online"),
+    ]
+    for serial, name, battery, lat, lon, status in demo_bots:
+        if not db.query(Robot.id).filter(Robot.serial == serial).first():
+            db.add(Robot(id=serial.lower().replace("-", "_"), name=name, serial=serial, owner_user_id="farmer_demo", firmware="demo-1.0", battery_v=battery, mode="auto", last_lat=lat, last_lon=lon, last_seen_at=datetime.now(timezone.utc), status=status, simulated=True))
+    db.commit()
+
+
 def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: str, details: dict[str, Any] | None = None) -> None:
     db.add(
         AuditLog(
@@ -69,6 +96,8 @@ def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: 
 @router.get("/regional-map")
 def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Return real farm, plot, recent scan and robot coordinates for the admin map."""
+    if not user_id:
+        _ensure_regional_preview_records(db)
     farms_query = db.query(Farm)
     plots_query = db.query(Plot)
     if user_id:
@@ -241,7 +270,7 @@ def admin_get_user_full_record(user_id: str, actor: Actor = Depends(require_role
 
     return {
         "user": serialize_user(user),  # Never exposes password_hash
-        "farms": [{"id": f.id, "name": f.name, "state": f.state, "district": f.district, "village": f.village, "area_conversions": area_conversions(f.area_m2), "boundary_geojson": json.loads(f.boundary_geojson) if f.boundary_geojson else None, "simulated": f.simulated} for f in farms],
+        "farms": [{"id": f.id, "name": f.name, "state": f.state, "district": f.district, "taluka": f.taluka, "village": f.village, "centroid_lat": f.centroid_lat, "centroid_lon": f.centroid_lon, "land_type": f.land_type, "water_source": f.water_source, "irrigation_method": f.irrigation_method, "soil_type": f.soil_type, "practice": f.practice, "area_conversions": area_conversions(f.area_m2), "boundary_geojson": json.loads(f.boundary_geojson) if f.boundary_geojson else None, "simulated": f.simulated} for f in farms],
         "plots": [{"id": p.id, "farm_id": p.farm_id, "name": p.name, "crop_id": p.crop_id, "stage": p.stage, "area_conversions": area_conversions(p.area_m2)} for p in plots],
         "robots": [{"id": r.id, "name": r.name, "serial": r.serial, "status": r.status, "battery_v": r.battery_v} for r in robots],
         "patrols": [{"id": ps.id, "status": ps.status, "started_at": ps.started_at.isoformat(), "distance_m": ps.distance_m, "source": ps.source} for ps in patrols],

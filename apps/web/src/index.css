@@ -108,6 +108,12 @@ button, a, select, input, textarea {
   }
 }
 
+@keyframes loading-bar {
+  0% { transform: translateX(-120%); }
+  50% { transform: translateX(120%); }
+  100% { transform: translateX(360%); }
+}
+
 .marker-pulse {
   animation: pulse-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }

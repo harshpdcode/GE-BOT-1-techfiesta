@@ -1,4 +1,4 @@
-import React, { Component, lazy, Suspense, useEffect, useState } from "react";
+import React, { Component, lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AlertTriangle, LoaderCircle, RotateCw } from "lucide-react";
@@ -80,6 +80,25 @@ function PageLoading() {
   );
 }
 
+function RequestActivity() {
+  const [pending, setPending] = useState(false);
+  useLayoutEffect(() => {
+    let showTimer = 0;
+    const onNetwork = (event: Event) => {
+      const active = Boolean((event as CustomEvent<{ pending: boolean }>).detail?.pending);
+      window.clearTimeout(showTimer);
+      if (active) showTimer = window.setTimeout(() => setPending(true), 250);
+      else setPending(false);
+    };
+    window.addEventListener("gebot:network", onNetwork);
+    return () => { window.clearTimeout(showTimer); window.removeEventListener("gebot:network", onNetwork); };
+  }, []);
+  if (!pending) return null;
+  return <div className="fixed inset-x-0 top-0 z-[100] h-1 overflow-hidden bg-accent/15" role="status" aria-label="Loading farm data">
+    <div className="h-full w-1/3 animate-[loading-bar_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
+  </div>;
+}
+
 class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
 
@@ -111,6 +130,7 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AppProvider>
         <BrowserRouter>
+          <RequestActivity />
           <Layout>
             <RouteErrorBoundary><Suspense fallback={<PageLoading />}><Routes>
               <Route path="/" element={<HomeRoute />} />

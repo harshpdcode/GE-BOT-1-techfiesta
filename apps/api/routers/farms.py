@@ -110,8 +110,8 @@ class FarmCreatePayload(BaseModel):
     district: str = "Pune"
     taluka: str | None = None
     village: str | None = None
-    centroid_lat: float | None = None
-    centroid_lon: float | None = None
+    centroid_lat: float | None = PydField(default=None, ge=-90, le=90)
+    centroid_lon: float | None = PydField(default=None, ge=-180, le=180)
     boundary_geojson: dict[str, Any] | None = None
     land_type: str = "irrigated"
     water_source: str = "borewell"
@@ -338,6 +338,9 @@ def update_farm(farm_id: str, payload: FarmCreatePayload, actor: Actor = Depends
         farm.centroid_lat = gm["centroid_lat"]
         farm.centroid_lon = gm["centroid_lon"]
         farm.bbox_min_lat, farm.bbox_min_lon, farm.bbox_max_lat, farm.bbox_max_lon = gm["bbox"]
+    elif payload.centroid_lat is not None and payload.centroid_lon is not None:
+        farm.centroid_lat = payload.centroid_lat
+        farm.centroid_lon = payload.centroid_lon
     db.commit()
     return {"id": farm.id, "area_m2": farm.area_m2, "area_conversions": area_conversions(farm.area_m2)}
 

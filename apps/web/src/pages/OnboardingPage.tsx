@@ -478,6 +478,7 @@ export function OnboardingPage() {
             <FarmMapEditor
               mode="draw"
               initialCenter={gpsCenter}
+              onCoordinatesChange={(lat, lon) => setGpsCenter([lat, lon])}
               crops={crops}
               onSaveBoundary={async (gj) => {
                 setBoundaryGeojson(gj);

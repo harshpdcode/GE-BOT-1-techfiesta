@@ -328,7 +328,7 @@ async function fetchWithTimeout(url: string, init: RequestInit, timeoutMs = 60_0
   }
 }
 
-async function req<T>(url: string, init?: RequestInit): Promise<T> {
+async function performRequest<T>(url: string, init?: RequestInit): Promise<T> {
   const method = (init?.method || "GET").toUpperCase();
   const headers = new Headers(init?.headers || {});
   if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
@@ -369,6 +369,18 @@ async function req<T>(url: string, init?: RequestInit): Promise<T> {
     throw new Error(msg);
   }
   return (await resp.json()) as T;
+}
+
+let activeApiRequests = 0;
+async function req<T>(url: string, init?: RequestInit): Promise<T> {
+  activeApiRequests += 1;
+  window.dispatchEvent(new CustomEvent("gebot:network", { detail: { pending: activeApiRequests > 0 } }));
+  try {
+    return await performRequest<T>(url, init);
+  } finally {
+    activeApiRequests = Math.max(0, activeApiRequests - 1);
+    window.dispatchEvent(new CustomEvent("gebot:network", { detail: { pending: activeApiRequests > 0 } }));
+  }
 }
 
 export const api = {

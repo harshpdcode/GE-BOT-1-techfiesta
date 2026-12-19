@@ -307,6 +307,17 @@ export function FieldsPage() {
               boundaryDrawingEnabled={!activeFarm.boundary_geojson}
               plotDrawingEnabled={Boolean(activeFarm.boundary_geojson && (plotDrawingEnabled || (activeFarm.plots || []).length > 0))}
               farm={activeFarm}
+              onCoordinatesChange={async (lat, lon) => {
+                await api.updateFarm(activeFarm.id, {
+                  name: activeFarm.name, state: activeFarm.state, district: activeFarm.district,
+                  taluka: activeFarm.taluka, village: activeFarm.village, land_type: activeFarm.land_type,
+                  water_source: activeFarm.water_source, irrigation_method: activeFarm.irrigation_method,
+                  soil_type: activeFarm.soil_type, practice: activeFarm.practice,
+                  centroid_lat: lat, centroid_lon: lon,
+                });
+                setMsg("Farm coordinates saved. The map will reopen at this location.");
+                await loadFarms();
+              }}
               plots={activeFarm.plots || []}
               cells={cells}
               crops={crops}

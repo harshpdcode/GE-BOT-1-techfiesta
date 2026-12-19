@@ -20,6 +20,7 @@ import {
 import { api, EscalationItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, MetricTile, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
+import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
 type AdminTab =
   | "overview"
@@ -41,6 +42,7 @@ export function AdminPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [userSearch, setUserSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [editingFarmId, setEditingFarmId] = useState<string>("");
   const [tempPwInfo, setTempPwInfo] = useState<string>("");
 
   const [cases, setCases] = useState<EscalationItem[]>([]);
@@ -290,11 +292,16 @@ export function AdminPage() {
                   <div className="space-y-2 text-xs pt-2 border-t border-borderline">
                     <div className="font-bold text-ink">Farms ({selectedUser.farms?.length || 0})</div>
                     {(selectedUser.farms || []).map((f: any) => (
-                      <div key={f.id} className="rounded-xl bg-canvas p-2.5 border border-borderline/60 flex items-center justify-between gap-2">
+                      <div key={f.id} className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+                        <div className="flex items-center justify-between gap-2">
                         <div>
                           <div className="font-bold text-ink">{f.name}</div>
                           <div className="text-muted">{f.area_conversions?.acres ?? 0} ac • {f.district}</div>
                         </div>
+                        <div className="flex gap-2">
+                        <button type="button" onClick={() => setEditingFarmId(editingFarmId === f.id ? "" : f.id)} className="px-2.5 py-1.5 rounded-lg border border-borderline bg-surface font-bold inline-flex items-center gap-1">
+                          {editingFarmId === f.id ? "Close map" : "Edit map & coordinates"}
+                        </button>
                         <a
                           href={`/api/admin/reports/farm/${f.id}?language=${selectedUser.user.language || "en"}`}
                           target="_blank"
@@ -303,6 +310,30 @@ export function AdminPage() {
                         >
                           <FileDown className="w-3.5 h-3.5" /> PDF
                         </a>
+                        </div>
+                        </div>
+                        {editingFarmId === f.id && <div className="mt-3 space-y-2">
+                          <p className="text-muted">Set the farm latitude and longitude to center the map, then draw or update its boundary.</p>
+                          <FarmMapEditor
+                            key={`${selectedUser.user.id}-${f.id}-${f.centroid_lat}-${f.centroid_lon}`}
+                            mode="draw"
+                            farm={f}
+                            boundaryDrawingEnabled
+                            plotDrawingEnabled={false}
+                            draftKey={`gebot_admin_map_draft_${f.id}`}
+                            onCoordinatesChange={async (lat, lon) => {
+                              await api.updateFarm(f.id, { ...f, boundary_geojson: null, centroid_lat: lat, centroid_lon: lon });
+                              const fresh = await api.adminUserDetail(selectedUser.user.id);
+                              setSelectedUser(fresh);
+                            }}
+                            onSaveBoundary={async (boundary_geojson) => {
+                              await api.updateFarm(f.id, { ...f, boundary_geojson });
+                              const fresh = await api.adminUserDetail(selectedUser.user.id);
+                              setSelectedUser(fresh);
+                              setNotice(`Saved boundary for ${f.name}.`);
+                            }}
+                          />
+                        </div>}
                       </div>
                     ))}
                   </div>

@@ -27,6 +27,8 @@ export function DashboardPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedUserDetail, setSelectedUserDetail] = useState<any>(null);
+  const [loadingRegional, setLoadingRegional] = useState(true);
+  const [regionalError, setRegionalError] = useState("");
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -34,6 +36,8 @@ export function DashboardPage() {
   const overlayLayerRef = useRef<L.FeatureGroup | null>(null);
 
   const loadData = () => {
+    setLoadingRegional(true);
+    setRegionalError("");
     api.adminRegionalMapForUser(selectedUserId || undefined).then((r) => {
       const plotFields = (r.plots || []).filter((p: any) => p.lat != null && p.lon != null && (includeSimulated || !p.simulated)).map((p: any) => ({
         id: p.id, name: `${p.farm_name} · ${p.name}`, crop_id: p.crop_id || "unknown", stage: "unknown", state: "India", district: p.district || "", village_or_block: p.district || "", lat: p.lat, lon: p.lon,
@@ -54,7 +58,9 @@ export function DashboardPage() {
       setRobots((r.robots || []).filter((robot: any) => robot.lat != null && robot.lon != null && (includeSimulated || !robot.simulated)));
       setPendingCases(r.pending_cases || []);
       setKpis({ farms: r.farms?.filter((f: any) => includeSimulated || !f.simulated).length || 0, plots: plotFields.length, scans: scanAlerts.length, robots: r.robots?.length || 0, cases: r.pending_cases?.length || 0 });
-    }).catch(() => { setFields([]); setAlerts([]); setRobots([]); setPendingCases([]); setKpis({}); });
+    }).catch((e: any) => {
+      setRegionalError(e?.message || "The regional map data could not be loaded.");
+    }).finally(() => setLoadingRegional(false));
   };
 
   useEffect(() => {
@@ -267,7 +273,9 @@ export function DashboardPage() {
 
         <div className="relative">
           <div ref={mapContainerRef} className="w-full h-[390px] z-10" />
-          {fields.length === 0 && robots.length === 0 && <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"><div className="rounded-2xl bg-surface/95 px-6 py-5 text-center shadow-lg"><strong>No regional field data yet</strong><p className="mt-1 text-sm text-muted">Mapped farms, recent plot scans and robot GPS will appear here.</p></div></div>}
+          {(loadingRegional || regionalError || (fields.length === 0 && robots.length === 0)) && <div className="absolute inset-0 z-20 flex items-center justify-center"><div className="max-w-md rounded-2xl bg-surface/95 px-6 py-5 text-center shadow-lg" role="status" aria-live="polite">
+            {loadingRegional ? <><span className="mx-auto mb-3 block h-7 w-7 animate-spin rounded-full border-2 border-accent/25 border-t-accent"/><strong>Loading regional farm data…</strong><p className="mt-1 text-sm text-muted">Connecting to the saved farm and robot records.</p></> : regionalError ? <><strong>Regional map data is temporarily unavailable</strong><p className="mt-1 text-sm text-muted">{regionalError}</p><button type="button" onClick={loadData} className="mt-3 rounded-lg bg-accent px-4 py-2 text-sm font-bold text-white">Retry loading</button></> : <><strong>No mapped farms or robot locations yet</strong><p className="mt-1 text-sm text-muted">Saved farm boundaries, recent scans, and robot GPS will appear here. Demo records are labeled simulated.</p></>}
+          </div></div>}
           <div className="pointer-events-none absolute bottom-3 right-3 z-20 bg-slate-900/85 text-white text-xs font-semibold px-3 py-1.5 rounded-xl shadow flex items-center gap-2">
             <Activity className="w-3.5 h-3.5 text-emerald-400" />
             <span>{mapLayerMode === "satellite" ? "SATELLITE HD" : "STREET MAP"} • {fields.length} Plots</span>

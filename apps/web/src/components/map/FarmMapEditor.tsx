@@ -27,6 +27,7 @@ import { Button, Card, ProvenanceBadge } from "../ui/Primitives";
 const ESRI_URL =
   "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 const OSM_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const DEFAULT_MAP_CENTER: [number, number] = [18.5204, 73.8567];
 
 const CROP_COLORS: Record<string, string> = {
   tomato: "#D9534F",
@@ -56,6 +57,7 @@ const ZONE_COLORS: Record<string, string> = {
 export interface FarmMapEditorProps {
   mode?: "draw" | "view";
   initialCenter?: [number, number];
+  onCoordinatesChange?: (lat: number, lon: number) => Promise<void> | void;
   farm?: FarmItem | null;
   plots?: PlotItem[];
   cells?: PlotCellItem[];
@@ -77,7 +79,8 @@ export interface FarmMapEditorProps {
 
 export function FarmMapEditor({
   mode = "view",
-  initialCenter = [18.5204, 73.8567],
+  initialCenter,
+  onCoordinatesChange,
   farm,
   plots = [],
   cells = [],
@@ -96,6 +99,7 @@ export function FarmMapEditor({
   heightClass = "h-[400px] sm:h-[460px]",
   draftKey = "gebot_map_draft",
 }: FarmMapEditorProps) {
+  const mapCenter = initialCenter || DEFAULT_MAP_CENTER;
   const { t } = useTranslation();
   const { lang } = useAppPrefs();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -124,6 +128,8 @@ export function FarmMapEditor({
     }
   });
   const [searchQuery, setSearchQuery] = useState("");
+  const [coordinateQuery, setCoordinateQuery] = useState("");
+  const [savingCoordinates, setSavingCoordinates] = useState(false);
   const [searching, setSearching] = useState(false);
   const [selectedPlotId, setSelectedPlotId] = useState<string>("");
   const [plotCrop, setPlotCrop] = useState<string>("tomato");
@@ -187,7 +193,7 @@ export function FarmMapEditor({
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const center: [number, number] =
-      farm?.centroid_lat && farm?.centroid_lon ? [farm.centroid_lat, farm.centroid_lon] : initialCenter;
+      farm?.centroid_lat != null && farm?.centroid_lon != null ? [farm.centroid_lat, farm.centroid_lon] : mapCenter;
     const map = L.map(containerRef.current, {
       center,
       zoom: 17,
@@ -248,6 +254,14 @@ export function FarmMapEditor({
       drawDraftGroupRef.current = null;
     };
   }, [draftKey, mode]);
+
+  useEffect(() => {
+    const lat = farm?.centroid_lat ?? mapCenter[0];
+    const lon = farm?.centroid_lon ?? mapCenter[1];
+    if (Number.isFinite(lat) && Number.isFinite(lon)) {
+      mapRef.current?.setView([lat, lon], Math.max(mapRef.current.getZoom(), 16), { animate: true });
+    }
+  }, [farm?.centroid_lat, farm?.centroid_lon, mapCenter[0], mapCenter[1]]);
 
   // Switch tile layer cleanly with maxNativeZoom so high zooms over-scale crisp tiles instead of showing "Map data not yet available"
   useEffect(() => {
@@ -440,14 +454,14 @@ export function FarmMapEditor({
       } else if (farm?.centroid_lat && farm?.centroid_lon) {
         map.setView([farm.centroid_lat, farm.centroid_lon], 17);
       } else {
-        map.setView(initialCenter, 17);
+        map.setView(mapCenter, 17);
       }
     } catch {
       if (farm?.centroid_lat && farm?.centroid_lon) {
         map.setView([farm.centroid_lat, farm.centroid_lon], 17);
       }
     }
-  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId, lang, initialCenter]);
+  }, [farm, plots, cells, pendingGeojson, robotPath, diseasePins, showZones, showPins, showRobotPath, selectedPlotId, lang, mapCenter]);
 
   const startPointByPoint = () => {
     setErrorMsg("");
@@ -509,6 +523,31 @@ export function FarmMapEditor({
       setErrorMsg(e.message || "Search failed");
     } finally {
       setSearching(false);
+    }
+  };
+
+  const handleCoordinateJump = async () => {
+    const match = coordinateQuery.trim().match(/^\s*(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)\s*$/);
+    if (!match || !mapRef.current) {
+      setErrorMsg("Enter coordinates as latitude, longitude (for example 19.1200, 73.9750).");
+      return;
+    }
+    const lat = Number(match[1]);
+    const lon = Number(match[2]);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+      setErrorMsg("Latitude must be between -90 and 90 and longitude between -180 and 180.");
+      return;
+    }
+    setErrorMsg("");
+    mapRef.current.setView([lat, lon], Math.max(mapRef.current.getZoom(), 16), { animate: true });
+    setSavingCoordinates(true);
+    try {
+      await onCoordinatesChange?.(lat, lon);
+      setCoordinateQuery(`${lat.toFixed(6)}, ${lon.toFixed(6)}`);
+    } catch (e: any) {
+      setErrorMsg(e?.message || "Map moved, but the farm coordinates could not be saved.");
+    } finally {
+      setSavingCoordinates(false);
     }
   };
 
@@ -596,6 +635,27 @@ export function FarmMapEditor({
             <Search className="w-4 h-4" />
           </button>
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-end gap-2 rounded-xl border border-borderline bg-surface px-3 py-2.5">
+        <label className="min-w-[220px] flex-1 text-[11px] font-bold uppercase tracking-wide text-muted">
+          Farm coordinates (latitude, longitude)
+          <input
+            type="text"
+            inputMode="decimal"
+            value={coordinateQuery}
+            onChange={(e) => setCoordinateQuery(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && void handleCoordinateJump()}
+            placeholder={`${(farm?.centroid_lat ?? mapCenter[0]).toFixed(5)}, ${(farm?.centroid_lon ?? mapCenter[1]).toFixed(5)}`}
+            aria-label="Farm latitude and longitude"
+            className="mt-1 block w-full rounded-lg border border-borderline bg-canvas px-3 py-2 text-sm font-medium normal-case"
+          />
+        </label>
+        <button type="button" onClick={() => void handleCoordinateJump()} disabled={savingCoordinates} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-accent px-3 py-2 text-xs font-bold text-white disabled:opacity-60">
+          <LocateFixed className="h-4 w-4" />
+          {savingCoordinates ? "Saving…" : "Go to coordinates"}
+        </button>
+        <span className="basis-full text-xs text-muted">Enter coordinates to center the map; save the boundary to store its exact outline.</span>
       </div>
 
       {/* Draw Toolbar (Draw mode) */}
