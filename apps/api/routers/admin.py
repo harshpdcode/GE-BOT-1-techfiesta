@@ -6,6 +6,7 @@ import csv
 import io
 import json
 import math
+import logging
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -54,6 +55,7 @@ from apps.api.utils.auth import Actor, require_roles
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
 def _safe_geojson(raw: str | None) -> Any:
@@ -120,8 +122,7 @@ def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: 
     )
 
 
-@router.get("/regional-map")
-def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+def _load_admin_regional_map(user_id: str | None, actor: Actor, db: Session) -> dict[str, Any]:
     """Return real farm, plot, recent scan and robot coordinates for the admin map."""
     if not user_id:
         _ensure_regional_preview_records(db)
@@ -175,6 +176,42 @@ def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(requir
         "robots": [{"id": r.id, "farm_id": r.farm_id, "name": r.name, "serial": r.serial, "lat": _finite_or_none(r.last_lat), "lon": _finite_or_none(r.last_lon), "status": r.status, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None, "simulated": r.simulated} for r in robots],
         "pending_cases": [{"id": c.id, "scan_id": c.scan_id, "plot_id": c.plot_id, "farm_id": c.farm_id, "status": c.status, "urgency": c.urgency, "created_at": c.created_at.isoformat() if c.created_at else None} for c in cases],
     }
+
+
+def _regional_map_preview_fallback(user_id: str | None) -> dict[str, Any]:
+    """Keep the admin map usable if an individual production DB query fails."""
+    samples = [
+        ("fallback_gj_01", "Surat Demo Farm · Cotton", "cotton", "Surat", "Bardoli", 21.12, 73.12, "low"),
+        ("fallback_gj_02", "Anand Demo Farm · Tomato", "tomato", "Anand", "Anand", 22.56, 72.93, "watch"),
+        ("fallback_gj_03", "Deesa Demo Farm · Potato", "potato", "Banaskantha", "Deesa", 24.26, 72.19, "low"),
+        ("fallback_mh_01", "Pune Demo Farm · Tomato", "tomato", "Pune", "Junnar", 19.12, 73.98, "watch"),
+        ("fallback_mh_02", "Nashik Demo Farm · Grapes", "grape", "Nashik", "Niphad", 20.08, 74.11, "low"),
+        ("fallback_mh_03", "Rajkot Demo Farm · Groundnut", "groundnut", "Rajkot", "Gondal", 21.96, 70.80, "low"),
+    ]
+    return {
+        "farms": [],
+        "plots": [],
+        "fields": [{"id": fid, "user_id": user_id or "regional_preview", "name": name, "crop_id": crop, "stage": "vegetative", "state": "India", "district": district, "village_or_block": village, "lat": lat, "lon": lon, "polygon_geojson": None, "risk_level": risk, "simulated": True} for fid, name, crop, district, village, lat, lon, risk in samples],
+        "scans": [],
+        "robots": [],
+        "pending_cases": [],
+        "source": "regional_preview_fallback",
+    }
+
+
+@router.get("/regional-map")
+def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    try:
+        return _load_admin_regional_map(user_id, actor, db)
+    except HTTPException:
+        raise
+    except Exception:
+        logger.exception("Regional map query failed; returning the labeled map preview fallback.")
+        try:
+            db.rollback()
+        except Exception:
+            pass
+        return _regional_map_preview_fallback(user_id)
 
 
 @router.get("/overview")
