@@ -22,8 +22,15 @@ def make_engine(database_url: str | None = None):
         url = "postgresql+psycopg://" + url.removeprefix("postgres://")
     elif url.startswith("postgresql://"):
         url = "postgresql+psycopg://" + url.removeprefix("postgresql://")
-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=connect_args, future=True, pool_pre_ping=True, pool_recycle=300)
+    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {"connect_timeout": 8}
+    return create_engine(
+        url,
+        connect_args=connect_args,
+        future=True,
+        pool_pre_ping=True,
+        pool_recycle=300,
+        pool_timeout=10,
+    )
 
 
 _engine = make_engine()

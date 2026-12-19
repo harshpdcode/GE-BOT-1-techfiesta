@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import json
+import logging
 import statistics
 import uuid
 from contextlib import asynccontextmanager
@@ -15,6 +16,7 @@ from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request,
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
@@ -23,16 +25,17 @@ from apps.api.database import Base, SessionLocal, get_db, get_engine
 from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Plot, PlotCell, Robot, Scan, User
 from apps.api.routers import admin, agronomy, auth as auth_router, farms, onboarding, robot, soil
 from apps.api.schemas import ChatRequest, EscalationCreate, EscalationPatch, FieldCreate, TtsRequest
-from apps.api.services.classifier_service import get_classifier_service
 from apps.api.services.community_service import compute_neighbour_signal, maybe_raise_outbreak_alerts
 from apps.api.services.decision_engine import evaluate_stage_and_season, make_decision
-from apps.api.services.gemini_service import get_gemini_service
 from apps.api.services.geo_service import find_cell_for_point
+from apps.api.services.gemini_service import get_gemini_service
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.weather_service import evaluate_weather_risk, fetch_weather
 from apps.api.services.zone_engine import compute_canopy_exg, compute_cell_status
 from apps.api.utils.auth import Actor, enforce_rate_limit, get_current_actor, get_optional_actor, require_owned, require_roles, scoped_query
 from apps.api.utils.image_utils import save_validated_upload
+
+logger = logging.getLogger("ge_bot_1.startup")
 
 
 def seed_default_users(db: Session) -> None:
@@ -74,22 +77,32 @@ def seed_shared_demo_data(db: Session) -> None:
 
 
 def init_app_state() -> None:
-    Base.metadata.create_all(bind=get_engine())
-    db = SessionLocal()
     try:
-        get_knowledge_store().sync_to_db(db)
-        seed_default_users(db)
-        seed_shared_demo_data(db)
-        agronomy.seed_default_organic_products(db)
-    finally:
-        db.close()
-    get_classifier_service()
-    get_gemini_service().verify_models_at_boot()
+        Base.metadata.create_all(bind=get_engine())
+        db = SessionLocal()
+        try:
+            get_knowledge_store().sync_to_db(db)
+            seed_default_users(db)
+            seed_shared_demo_data(db)
+            agronomy.seed_default_organic_products(db)
+        except Exception:
+            db.rollback()
+            raise
+        finally:
+            db.close()
+    except Exception:
+        # A transient database outage must not prevent the web process from
+        # starting. API requests will report their own database errors, while
+        # liveness stays available and the service can recover on retry.
+        logger.exception("Database initialization failed; starting in degraded mode.")
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    init_app_state()
+    # Schema/seed work uses synchronous SQLAlchemy. Keep it off the event loop
+    # and avoid loading optional ML weights or making outbound Gemini calls at
+    # every cold start; those services initialize only when a feature needs them.
+    await run_in_threadpool(init_app_state)
     yield
 
 
@@ -205,20 +218,27 @@ def _serialize_scan(sc: Scan, include_interventions: bool = True) -> dict[str, A
 def health(db: Session = Depends(get_db)) -> dict[str, Any]:
     kb = get_knowledge_store()
     kb.ensure_loaded()
-    clf = get_classifier_service()
-    gem = get_gemini_service()
+    database_status = "connected"
+    try:
+        db.execute(text("SELECT 1"))
+    except Exception:
+        database_status = "unavailable"
+        logger.warning("Health check could not reach the database.", exc_info=True)
     return {
-        "status": "ok",
+        # This is a liveness endpoint for Render. A temporary database issue
+        # should be visible in diagnostics without making Render remove the
+        # entire app from service and return a platform-level 502.
+        "status": "ok" if database_status == "connected" else "degraded",
         "app": settings.app_name,
-        "model": {"loaded": clf.model_loaded, "status": clf.status_message},
-        "gemini": {"available": gem.available, "boot_status": gem.boot_status, "active_model": gem.active_model, "tts_model": gem.tts_model},
+        "database": database_status,
+        "model": {"status": "loads on first scan"},
+        "gemini": {"status": "checks on first AI request"},
         "knowledge": {
             "crops": len(kb.crops),
             "threats": len(kb.threats),
             "verified_interventions": sum(1 for r in kb.interventions if r.get("status") == "verified"),
             "unverified_interventions": sum(1 for r in kb.interventions if r.get("status") != "verified"),
         },
-        "db_scans": db.query(Scan).count(),
         "weather_attribution": "Weather data by Open-Meteo.com",
     }
 
