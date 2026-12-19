@@ -45,6 +45,9 @@ export function AdminPage() {
   const [selectedUser, setSelectedUser] = useState<any>(null);
   const [adminUserDraft, setAdminUserDraft] = useState({ name: "", email: "" });
   const [savingUserProfile, setSavingUserProfile] = useState(false);
+  const [manualPassword, setManualPassword] = useState("");
+  const [manualPasswordConfirm, setManualPasswordConfirm] = useState("");
+  const [savingManualPassword, setSavingManualPassword] = useState(false);
   const [editingFarmId, setEditingFarmId] = useState<string>("");
   const [tempPwInfo, setTempPwInfo] = useState<string>("");
 
@@ -242,6 +245,8 @@ export function AdminPage() {
                           onClick={() => api.adminUserDetail(u.id).then((detail) => {
                             setSelectedUser(detail);
                             setAdminUserDraft({ name: detail.user?.name || "", email: detail.user?.email || "" });
+                            setManualPassword("");
+                            setManualPasswordConfirm("");
                           })}
                           className="px-2 py-1 rounded-lg bg-accent-soft text-accent-deep font-bold min-h-[30px]"
                         >
@@ -297,6 +302,32 @@ export function AdminPage() {
                     <label className="text-xs font-semibold text-muted">Edit name<input required minLength={2} maxLength={120} value={adminUserDraft.name} onChange={(event) => setAdminUserDraft((draft) => ({ ...draft, name: event.target.value }))} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
                     <label className="text-xs font-semibold text-muted">Edit email<input type="email" maxLength={160} value={adminUserDraft.email} onChange={(event) => setAdminUserDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Optional email" className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
                     <Button type="submit" disabled={savingUserProfile || adminUserDraft.name.trim().length < 2} className="text-xs py-1.5 min-h-[36px] sm:col-span-2 sm:justify-self-start">{savingUserProfile ? "Saving…" : "Save name and email"}</Button>
+                  </form>
+                  <form
+                    className="space-y-2 rounded-xl border border-borderline bg-canvas p-3"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      if (manualPassword.length < 8 || manualPassword !== manualPasswordConfirm) return;
+                      setSavingManualPassword(true);
+                      try {
+                        await api.adminSetUserPassword(selectedUser.user.id, manualPassword);
+                        setManualPassword("");
+                        setManualPasswordConfirm("");
+                        setNotice(`Password updated for ${selectedUser.user.name}. Their existing sessions have been signed out.`);
+                      } catch (error: any) {
+                        setNotice(error?.message || "Could not update this user's password.");
+                      } finally {
+                        setSavingManualPassword(false);
+                      }
+                    }}
+                  >
+                    <div><h4 className="text-sm font-bold text-ink">Set a password for this user</h4><p className="text-xs text-muted">At least 8 characters. Changing it signs out their existing sessions.</p></div>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="text-xs font-semibold text-muted">New password<input type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={manualPassword} onChange={(event) => setManualPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+                      <label className="text-xs font-semibold text-muted">Confirm password<input type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={manualPasswordConfirm} onChange={(event) => setManualPasswordConfirm(event.target.value)} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+                    </div>
+                    {manualPasswordConfirm && manualPassword !== manualPasswordConfirm && <p role="alert" className="text-xs font-semibold text-status-red">Passwords do not match.</p>}
+                    <Button type="submit" disabled={savingManualPassword || manualPassword.length < 8 || manualPassword !== manualPasswordConfirm} className="text-xs py-1.5 min-h-[36px]">{savingManualPassword ? "Saving…" : "Set password"}</Button>
                   </form>
                   <div className="flex flex-wrap gap-2 text-xs">
                     <Button

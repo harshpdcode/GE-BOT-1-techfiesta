@@ -558,6 +558,12 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     }),
+  adminSetUserPassword: (userId: string, password: string) =>
+    req<{ user_id: string; password_updated: boolean }>(`/api/admin/users/${userId}/password`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password }),
+    }),
   adminSetUserDemoAccess: (userId: string, enabled: boolean) => req<any>(`/api/admin/users/${userId}/demo-access?enabled=${enabled}`, { method: "PATCH" }),
   demoAccess: () => req<{ enabled: boolean; robot_count: number; robots: any[]; fields: any[] }>("/api/auth/demo-access"),
   adminSetUserStatus: (userId: string, isActive: boolean) =>

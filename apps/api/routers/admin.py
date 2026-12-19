@@ -36,6 +36,7 @@ from apps.api.models import (
     PatrolSession,
     Plot,
     ReportRecord,
+    RefreshToken,
     Robot,
     Scan,
     SensorReading,
@@ -61,6 +62,10 @@ logger = logging.getLogger(__name__)
 class AdminUserUpdate(BaseModel):
     name: str = PydField(..., min_length=2, max_length=120)
     email: str | None = PydField(default=None, max_length=160)
+
+
+class AdminUserPasswordUpdate(BaseModel):
+    password: str = PydField(..., min_length=8, max_length=128)
 
 
 def _safe_geojson(raw: str | None) -> Any:
@@ -374,6 +379,28 @@ def admin_update_user(
     _audit(db, actor, "admin_update_user_profile", "user", user.id, {"before": before, "after": {"name": name, "email": email}})
     db.commit()
     return {"user": serialize_user(user)}
+
+
+@router.patch("/users/{user_id}/password")
+def admin_set_user_password(
+    user_id: str,
+    payload: AdminUserPasswordUpdate,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    user.password_hash = hash_password(payload.password)
+    user.must_change_password = False
+    user.failed_login_attempts = 0
+    user.locked_until = None
+    db.query(RefreshToken).filter(RefreshToken.user_id == user_id).update(
+        {"revoked": True}, synchronize_session=False
+    )
+    _audit(db, actor, "admin_set_user_password", "user", user_id)
+    db.commit()
+    return {"user_id": user_id, "password_updated": True}
 
 
 @router.patch("/users/{user_id}/demo-access")

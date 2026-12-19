@@ -29,7 +29,11 @@ export function DashboardPage() {
   const [selectedUserDetail, setSelectedUserDetail] = useState<any>(null);
   const [userProfileDraft, setUserProfileDraft] = useState({ name: "", email: "" });
   const [savingUserProfile, setSavingUserProfile] = useState(false);
+  const [manualPassword, setManualPassword] = useState("");
+  const [manualPasswordConfirm, setManualPasswordConfirm] = useState("");
+  const [savingManualPassword, setSavingManualPassword] = useState(false);
   const [profileNotice, setProfileNotice] = useState("");
+  const [passwordNotice, setPasswordNotice] = useState("");
   const [loadingRegional, setLoadingRegional] = useState(true);
   const [regionalError, setRegionalError] = useState("");
 
@@ -79,7 +83,10 @@ export function DashboardPage() {
     api.adminUserDetail(selectedUserId).then((detail) => {
       setSelectedUserDetail(detail);
       setUserProfileDraft({ name: detail.user?.name || "", email: detail.user?.email || "" });
+      setManualPassword("");
+      setManualPasswordConfirm("");
       setProfileNotice("");
+      setPasswordNotice("");
     }).catch(() => setSelectedUserDetail(null));
   }, [selectedUserId]);
 
@@ -100,6 +107,23 @@ export function DashboardPage() {
       setProfileNotice(error?.message || "Could not save user details.");
     } finally {
       setSavingUserProfile(false);
+    }
+  };
+
+  const saveSelectedUserPassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedUserDetail?.user?.id || manualPassword.length < 8 || manualPassword !== manualPasswordConfirm) return;
+    setSavingManualPassword(true);
+    setPasswordNotice("");
+    try {
+      await api.adminSetUserPassword(selectedUserDetail.user.id, manualPassword);
+      setManualPassword("");
+      setManualPasswordConfirm("");
+      setPasswordNotice("Password updated. The user’s existing sessions have been signed out.");
+    } catch (error: any) {
+      setPasswordNotice(error?.message || "Could not update this user’s password.");
+    } finally {
+      setSavingManualPassword(false);
     }
   };
 
@@ -228,6 +252,16 @@ export function DashboardPage() {
           <label className="text-xs font-semibold text-muted">User email<input type="email" maxLength={160} value={userProfileDraft.email} onChange={(event) => setUserProfileDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Optional email" className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
           <Button type="submit" disabled={savingUserProfile || userProfileDraft.name.trim().length < 2} className="min-h-[40px] px-3 py-2 text-xs">{savingUserProfile ? "Saving…" : "Save user"}</Button>
           {profileNotice && <div role="status" className="text-xs font-semibold text-accent-deep sm:col-span-3">{profileNotice}</div>}
+        </form>
+        <form onSubmit={saveSelectedUserPassword} className="space-y-2 rounded-xl border border-borderline bg-canvas p-3">
+          <div><h3 className="text-sm font-bold text-ink">Set a password for this user</h3><p className="text-xs text-muted">At least 8 characters. Changing it signs out existing sessions.</p></div>
+          <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+            <label className="text-xs font-semibold text-muted">New password<input type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={manualPassword} onChange={(event) => setManualPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+            <label className="text-xs font-semibold text-muted">Confirm password<input type="password" required minLength={8} maxLength={128} autoComplete="new-password" value={manualPasswordConfirm} onChange={(event) => setManualPasswordConfirm(event.target.value)} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+            <Button type="submit" disabled={savingManualPassword || manualPassword.length < 8 || manualPassword !== manualPasswordConfirm} className="min-h-[40px] px-3 py-2 text-xs">{savingManualPassword ? "Saving…" : "Set password"}</Button>
+          </div>
+          {manualPasswordConfirm && manualPassword !== manualPasswordConfirm && <p role="alert" className="text-xs font-semibold text-status-red">Passwords do not match.</p>}
+          {passwordNotice && <div role="status" className="text-xs font-semibold text-accent-deep">{passwordNotice}</div>}
         </form>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
           {[["Soil tests", selectedUserDetail.soil_tests], ["Next crop options", selectedUserDetail.crop_suggestions], ["Fertilizer plans", selectedUserDetail.fertilizer_plans]].map(([label, records]: any) => <div key={label} className="rounded-xl bg-canvas p-3"><strong>{label}</strong><p className="mt-1 text-muted">{records?.length || 0} saved records</p>{records?.length > 0 && <details className="mt-2"><summary className="cursor-pointer font-semibold text-accent">View records</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-2 text-[10px]">{JSON.stringify(records, null, 2)}</pre></details>}</div>)}
