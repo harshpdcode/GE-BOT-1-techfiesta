@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field as PydField
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
@@ -364,8 +365,8 @@ def admin_delete_user(user_id: str, actor: Actor = Depends(require_roles("admin"
 
 
 class RobotRegisterPayload(BaseModel):
-    name: str
-    serial: str
+    name: str = PydField(..., min_length=2, max_length=120)
+    serial: str = PydField(..., min_length=2, max_length=80)
     farm_id: str | None = None
     firmware: str = "1.0.0"
     calibration_dry_raw: float | None = None
@@ -396,7 +397,8 @@ def admin_list_robots(actor: Actor = Depends(require_roles("admin")), db: Sessio
 
 @router.post("/robots", status_code=201)
 def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
-    if db.query(Robot).filter(Robot.serial == payload.serial.strip()).first():
+    serial = payload.serial.strip().upper()
+    if db.query(Robot).filter(func.upper(func.trim(Robot.serial)) == serial).first():
         raise HTTPException(status_code=409, detail="Robot with this serial already exists.")
     rid = f"rob_{uuid.uuid4().hex[:10]}"
     raw_tok = f"gebot_rob_{secrets.token_urlsafe(24)}"
@@ -415,7 +417,7 @@ def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(r
     rob = Robot(
         id=rid,
         name=payload.name.strip(),
-        serial=payload.serial.strip(),
+        serial=serial,
         owner_user_id=owner_uid,
         farm_id=payload.farm_id,
         token_hash=hash_token(raw_tok),
@@ -424,7 +426,7 @@ def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(r
         calibration_json=json.dumps(cal),
     )
     db.add(rob)
-    _audit(db, actor, "admin_register_robot", "robot", rid, {"serial": payload.serial, "farm_id": payload.farm_id})
+    _audit(db, actor, "admin_register_robot", "robot", rid, {"serial": serial, "farm_id": payload.farm_id})
     db.commit()
     return {"id": rid, "serial": rob.serial, "one_time_token": raw_tok, "pairing_code": pairing_code}
 

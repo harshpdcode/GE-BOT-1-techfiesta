@@ -3,25 +3,30 @@
 from __future__ import annotations
 
 import json
+import ipaddress
 import uuid
 from datetime import datetime, timedelta, timezone
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel, Field as PydField
 from shapely.geometry import Point, shape
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
 from apps.api.database import get_db
 from apps.api.models import (
     Alert,
+    AppSetting,
+    AuditLog,
     Escalation,
     Farm,
     PatrolSession,
     Plot,
     PlotCell,
     Robot,
+    RobotCommand,
     RobotTelemetry,
     Scan,
     SensorReading,
@@ -124,6 +129,23 @@ class ReadingsBatchPayload(BaseModel):
     readings: list[SensorReadingItem]
 
 
+class FarmerRobotPairPayload(BaseModel):
+    code: str = PydField(..., min_length=2, max_length=80)
+
+
+class RobotConnectionPayload(BaseModel):
+    ip_address: str = PydField(..., min_length=2, max_length=45)
+
+
+class FarmerRobotCommandPayload(BaseModel):
+    command_type: Literal["start_patrol", "pause_patrol", "resume_patrol", "return_to_base", "stop_patrol", "fetch_status"]
+
+
+class RobotCommandAckPayload(BaseModel):
+    status: Literal["completed", "failed"]
+    result: str | None = PydField(default=None, max_length=500)
+
+
 def _resolve_source(requested: str) -> str:
     if requested == "simulator":
         if not settings.allow_simulator:
@@ -147,6 +169,42 @@ def robot_heartbeat(payload: HeartbeatPayload, robot: Robot = Depends(get_robot_
     robot.status = "patrolling" if payload.mode in ("auto", "patrolling") else "online"
     db.commit()
     return {"robot_id": robot.id, "status": robot.status, "last_seen_at": robot.last_seen_at.isoformat()}
+
+
+@router.get("/api/robot/commands/next")
+def get_next_robot_command(robot: Robot = Depends(get_robot_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    """Device-agent poll endpoint. Unacknowledged commands are redelivered after 30 seconds."""
+    now = datetime.now(timezone.utc)
+    retry_before = now - timedelta(seconds=30)
+    command = (
+        db.query(RobotCommand)
+        .filter(
+            RobotCommand.robot_id == robot.id,
+            or_(RobotCommand.status == "queued", (RobotCommand.status == "delivered") & (RobotCommand.delivered_at < retry_before)),
+        )
+        .order_by(RobotCommand.created_at.asc())
+        .first()
+    )
+    if not command:
+        return {"command": None}
+    command.status = "delivered"
+    command.delivered_at = now
+    robot.last_seen_at = now
+    db.commit()
+    return {"command": {"id": command.id, "type": command.command_type, "payload": json.loads(command.payload_json or "{}"), "created_at": command.created_at.isoformat()}}
+
+
+@router.post("/api/robot/commands/{command_id}/ack")
+def acknowledge_robot_command(command_id: str, payload: RobotCommandAckPayload, robot: Robot = Depends(get_robot_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    command = db.query(RobotCommand).filter(RobotCommand.id == command_id, RobotCommand.robot_id == robot.id).first()
+    if not command:
+        raise HTTPException(status_code=404, detail="Robot command not found.")
+    command.status = payload.status
+    command.result_text = payload.result
+    command.completed_at = datetime.now(timezone.utc)
+    robot.last_seen_at = command.completed_at
+    db.commit()
+    return {"id": command.id, "status": command.status}
 
 
 @router.get("/api/robot/mission")
@@ -456,11 +514,73 @@ async def post_robot_scan(
     }
 
 
+def _robot_ip_setting(db: Session, robot_id: str) -> AppSetting | None:
+    return db.query(AppSetting).filter(AppSetting.key == f"robot-ip:{robot_id}").first()
+
+
+@router.post("/api/my-robot/pair")
+def pair_my_robot(payload: FarmerRobotPairPayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    code = payload.code.strip().upper()
+    robot = db.query(Robot).filter(func.upper(func.trim(Robot.pairing_code)) == code).first()
+    if not robot:
+        robot = db.query(Robot).filter(func.upper(func.trim(Robot.serial)) == code).first()
+    if not robot:
+        raise HTTPException(status_code=404, detail="Robot not found. Enter the serial number or pairing code shown in the admin panel.")
+    if robot.owner_user_id and robot.owner_user_id != actor.user_id:
+        raise HTTPException(status_code=409, detail="This robot is already paired with another farmer.")
+    farm = db.query(Farm).filter(Farm.user_id == actor.user_id).order_by(Farm.created_at.asc()).first()
+    if not farm:
+        raise HTTPException(status_code=400, detail="Create or finish setting up a farm before pairing a robot.")
+    robot.owner_user_id = actor.user_id
+    robot.farm_id = farm.id
+    robot.pairing_code = None
+    db.add(AuditLog(actor_role=actor.role, actor_id=actor.user_id, action="pair_robot", target_type="robot", target_id=robot.id, details_json=json.dumps({"serial": robot.serial, "farm_id": farm.id})))
+    db.commit()
+    return {"robot": {"id": robot.id, "name": robot.name, "serial": robot.serial, "farm_id": robot.farm_id}, "message": f"Robot {robot.name} paired successfully."}
+
+
+@router.put("/api/my-robot/connection")
+def save_robot_connection(payload: RobotConnectionPayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    robots = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).order_by(Robot.created_at.desc()).all()
+    if not robots:
+        raise HTTPException(status_code=404, detail="Pair a robot before saving its IP address.")
+    try:
+        address = ipaddress.ip_address(payload.ip_address.strip())
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Enter a valid IPv4 or IPv6 address, without a port or URL.") from exc
+    if address.is_unspecified or address.is_multicast:
+        raise HTTPException(status_code=422, detail="Enter a usable robot IP address.")
+    robot = robots[0]
+    key = f"robot-ip:{robot.id}"
+    setting = _robot_ip_setting(db, robot.id)
+    if setting:
+        setting.value_json = json.dumps({"ip_address": str(address)})
+        setting.updated_by = actor.user_id
+    else:
+        db.add(AppSetting(key=key, value_json=json.dumps({"ip_address": str(address)}), updated_by=actor.user_id))
+    db.commit()
+    return {"robot_id": robot.id, "ip_address": str(address)}
+
+
+@router.post("/api/my-robot/commands")
+def queue_my_robot_command(payload: FarmerRobotCommandPayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    robot = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).order_by(Robot.created_at.desc()).first()
+    if not robot:
+        raise HTTPException(status_code=404, detail="Pair a robot before sending it commands.")
+    queued_count = db.query(RobotCommand).filter(RobotCommand.robot_id == robot.id, RobotCommand.status.in_(["queued", "delivered"])).count()
+    if queued_count >= 10:
+        raise HTTPException(status_code=429, detail="The robot has 10 commands awaiting acknowledgement. Wait for it to check in before sending more.")
+    command = RobotCommand(id=f"cmd_{uuid.uuid4().hex[:12]}", robot_id=robot.id, requested_by=actor.user_id, command_type=payload.command_type, payload_json="{}", status="queued")
+    db.add(command)
+    db.commit()
+    return {"id": command.id, "command_type": command.command_type, "status": command.status, "created_at": command.created_at.isoformat()}
+
+
 @router.get("/api/my-robot")
 def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
-    robots = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).all()
+    robots = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).order_by(Robot.created_at.desc()).all()
     if not robots:
-        return {"robot": None, "patrols": [], "patrols_this_month": 0}
+        return {"robot": None, "patrols": [], "patrols_this_month": 0, "telemetry": [], "commands": []}
     r = robots[0]
     cutoff = datetime.now(timezone.utc) - timedelta(minutes=settings.robot_offline_minutes)
     online_now = False
@@ -472,6 +592,10 @@ def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session =
     sessions = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id).order_by(PatrolSession.started_at.desc()).limit(10).all()
     month_start = datetime.now(timezone.utc).replace(day=1, hour=0, minute=0, second=0, microsecond=0)
     month_count = db.query(PatrolSession).filter(PatrolSession.robot_id == r.id, PatrolSession.started_at >= month_start).count()
+    ip_setting = _robot_ip_setting(db, r.id)
+    ip_address = json.loads(ip_setting.value_json).get("ip_address") if ip_setting else None
+    telemetry_rows = db.query(RobotTelemetry).filter(RobotTelemetry.robot_id == r.id).order_by(RobotTelemetry.ts.desc()).limit(20).all()
+    command_rows = db.query(RobotCommand).filter(RobotCommand.robot_id == r.id).order_by(RobotCommand.created_at.desc()).limit(20).all()
     return {
         "robot": {
             "id": r.id,
@@ -485,6 +609,8 @@ def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session =
             "last_lat": r.last_lat,
             "last_lon": r.last_lon,
             "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None,
+            "ip_address": ip_address,
+            "connected": online_now,
         },
         "patrols": [
             {
@@ -499,4 +625,6 @@ def get_my_robot_status(actor: Actor = Depends(get_current_actor), db: Session =
             for s in sessions
         ],
         "patrols_this_month": month_count,
+        "telemetry": [{"ts": row.ts.isoformat(), "lat": row.lat, "lon": row.lon, "battery_v": row.battery_v, "mode": row.mode, "speed": row.speed} for row in telemetry_rows],
+        "commands": [{"id": row.id, "command_type": row.command_type, "status": row.status, "result": row.result_text, "created_at": row.created_at.isoformat(), "completed_at": row.completed_at.isoformat() if row.completed_at else None} for row in command_rows],
     }

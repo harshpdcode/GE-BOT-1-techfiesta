@@ -8,6 +8,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field as PydField
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
@@ -318,10 +319,16 @@ def save_step6(payload: Step6RobotChoice, actor: Actor = Depends(get_current_act
 
     msg = "Onboarding completed."
     if payload.mode == "pair":
-        code = (payload.pairing_code or "").strip()
-        robot = db.query(Robot).filter(Robot.pairing_code == code).first()
+        code = (payload.pairing_code or "").strip().upper()
+        if not code:
+            raise HTTPException(status_code=400, detail="Enter the robot serial number or pairing code.")
+        robot = db.query(Robot).filter(func.upper(func.trim(Robot.pairing_code)) == code).first()
         if not robot:
-            raise HTTPException(status_code=404, detail="Robot pairing code not found. Check serial/pairing code or request a visit.")
+            robot = db.query(Robot).filter(func.upper(func.trim(Robot.serial)) == code).first()
+        if not robot:
+            raise HTTPException(status_code=404, detail="Robot not found. Check the serial number or pairing code shown in the admin robot list.")
+        if robot.owner_user_id and robot.owner_user_id != user.id:
+            raise HTTPException(status_code=409, detail="This robot is already paired with another farmer. Ask an administrator to reassign it.")
         robot.owner_user_id = user.id
         robot.farm_id = farm.id
         robot.pairing_code = None

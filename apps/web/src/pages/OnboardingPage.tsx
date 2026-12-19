@@ -496,7 +496,7 @@ export function OnboardingPage() {
               <div className="flex-1 space-y-2">
                 <div className="font-bold text-ink">{t("onboarding.robot_own")}</div>
                 {robotChoice === "own" && (
-                  <input value={pairingCode} onChange={(e) => setPairingCode(e.target.value)} placeholder="GEBOT-SERIAL-001" className="w-full px-3 py-2 rounded-xl border border-borderline bg-surface text-sm" />
+                  <div className="space-y-1.5"><input value={pairingCode} onChange={(e) => setPairingCode(e.target.value)} placeholder="Robot serial number or pairing code" autoCapitalize="characters" className="w-full px-3 py-2 rounded-xl border border-borderline bg-surface text-sm" /><p className="text-xs text-muted">Enter the serial printed on the robot or its pairing code from the administrator.</p></div>
                 )}
               </div>
             </label>

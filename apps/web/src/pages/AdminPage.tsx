@@ -5,6 +5,7 @@ import {
   Bot,
   CheckCircle2,
   ClipboardList,
+  Copy,
   Download,
   ExternalLink,
   FileDown,
@@ -51,6 +52,17 @@ export function AdminPage() {
   const [newBotName, setNewBotName] = useState("");
   const [newBotSerial, setNewBotSerial] = useState("");
   const [botTokenBanner, setBotTokenBanner] = useState("");
+  const [robotCopyNotice, setRobotCopyNotice] = useState("");
+
+  const copyRobotValue = async (label: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setRobotCopyNotice(`${label} copied.`);
+    } catch {
+      setRobotCopyNotice("");
+      setBotTokenBanner(`${label}: ${value}`);
+    }
+  };
 
   const [requests, setRequests] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
@@ -405,7 +417,8 @@ export function AdminPage() {
             <Button
               onClick={async () => {
                 const res = await api.adminCreateRobot({ name: newBotName, serial: newBotSerial });
-                setBotTokenBanner(`New robot device token (copy once): ${res.device_token}`);
+                setBotTokenBanner(`Robot registered. Serial: ${res.serial}. Pairing code: ${res.pairing_code}. One-time device token: ${res.one_time_token}`);
+                setRobotCopyNotice("");
                 setNewBotName("");
                 setNewBotSerial("");
                 loadAll();
@@ -419,15 +432,26 @@ export function AdminPage() {
             {robots.map((r) => (
               <Card key={r.id} className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-sm text-ink">{r.name} ({r.serial})</span>
+                  <span className="font-bold text-sm text-ink">{r.name}</span>
                   <StatusPill tone={r.status === "online" ? "healthy" : "unknown"} label={r.status} />
                 </div>
+                <div className="grid gap-2 rounded-xl border border-borderline bg-canvas p-3 sm:grid-cols-2">
+                  <div>
+                    <div className="font-bold uppercase tracking-wide text-muted">Robot serial number</div>
+                    <div className="mt-1 flex items-center justify-between gap-2"><code className="break-all text-sm font-bold text-ink">{r.serial}</code><button type="button" onClick={() => void copyRobotValue("Serial number", r.serial)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-borderline bg-surface px-2 font-bold text-ink" aria-label={`Copy serial number ${r.serial}`}><Copy className="h-3.5 w-3.5"/>Copy</button></div>
+                  </div>
+                  <div>
+                    <div className="font-bold uppercase tracking-wide text-muted">Farmer pairing code</div>
+                    <div className="mt-1 flex items-center justify-between gap-2"><code className="break-all text-sm font-bold text-ink">{r.pairing_code || (r.owner_user_id ? "Already paired" : "Not available")}</code>{r.pairing_code && <button type="button" onClick={() => void copyRobotValue("Pairing code", r.pairing_code)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-borderline bg-surface px-2 font-bold text-ink" aria-label={`Copy pairing code for ${r.serial}`}><Copy className="h-3.5 w-3.5"/>Copy</button>}</div>
+                  </div>
+                </div>
+                <p className="text-muted">Farmers can pair using either the serial number or the pairing code.</p>
                 <div className="text-muted">Firmware: {r.firmware} • Farm ID: {r.farm_id || "Unassigned"}</div>
                 <Button
                   variant="secondary"
                   onClick={async () => {
                     const res = await api.adminRotateRobotToken(r.id);
-                    setBotTokenBanner(`Rotated token for ${r.serial}: ${res.device_token}`);
+                    setBotTokenBanner(`Rotated token for ${r.serial} (copy once): ${res.one_time_token}`);
                   }}
                   className="text-xs py-1.5 min-h-[36px]"
                 >
@@ -436,6 +460,7 @@ export function AdminPage() {
               </Card>
             ))}
           </div>
+          {robotCopyNotice && <p role="status" className="text-xs font-semibold text-accent">{robotCopyNotice}</p>}
         </div>
       )}
 

@@ -173,6 +173,23 @@ class Robot(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
 
+class RobotCommand(Base):
+    """Farmer requests queued for a robot agent to fetch and acknowledge."""
+
+    __tablename__ = "robot_commands"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    robot_id: Mapped[str] = mapped_column(String(64), ForeignKey("robots.id"), nullable=False, index=True)
+    requested_by: Mapped[str] = mapped_column(String(64), ForeignKey("users.id"), nullable=False, index=True)
+    command_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    payload_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    status: Mapped[str] = mapped_column(String(24), nullable=False, default="queued", index=True)
+    result_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class PatrolSession(Base):
     __tablename__ = "patrol_sessions"
 

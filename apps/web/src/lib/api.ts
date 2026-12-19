@@ -468,7 +468,10 @@ export const api = {
     req<any>(`/api/plots/${plotId}/soil-tests`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
 
   // Farmer Agronomy & Dashboard
-  myRobot: () => req<{ robots: any[]; telemetry: any[] }>("/api/my-robot"),
+  myRobot: () => req<{ robot: any | null; patrols: any[]; patrols_this_month: number; telemetry: any[]; commands: any[] }>("/api/my-robot"),
+  pairMyRobot: (code: string) => req<any>("/api/my-robot/pair", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) }),
+  saveRobotConnection: (ip_address: string) => req<any>("/api/my-robot/connection", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ip_address }) }),
+  queueRobotCommand: (command_type: string) => req<any>("/api/my-robot/commands", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ command_type }) }),
   products: () => req<{ products: any[] }>("/api/products"),
   farmerDashboard: (params?: { farm_id?: string; plot_id?: string; language?: string; include_simulated?: boolean }) => {
     const qs = new URLSearchParams();
