@@ -219,7 +219,8 @@ export function AdminPage() {
                       <td className="py-2 uppercase">{u.role}</td>
                       <td className="py-2">{u.district}, {u.state}</td>
                       <td className="py-2">{u.farms_count ?? u.farm_count ?? 0} ({u.scans_count ?? u.scan_count ?? 0} scans)</td>
-                      <td className="py-2 flex flex-wrap gap-1">
+                      <td className="py-2 min-w-[190px]">
+                        <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
                           onClick={() => api.adminUserDetail(u.id).then(setSelectedUser)}
@@ -227,6 +228,19 @@ export function AdminPage() {
                         >
                           Inspect
                         </button>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const enabled = !u.demo_access_enabled;
+                            await api.adminSetUserDemoAccess(u.id, enabled);
+                            setUsers((current) => current.map((item) => item.id === u.id ? { ...item, demo_access_enabled: enabled } : item));
+                            setNotice(`${enabled ? "Shared demo access enabled for" : "Shared demo access disabled for"} ${u.name}.`);
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg font-bold min-h-[34px] whitespace-nowrap ${u.demo_access_enabled ? "bg-sky-100 text-sky-900" : "bg-canvas text-muted border border-borderline"}`}
+                        >
+                          {u.demo_access_enabled ? "Demo access: on" : "Show demo to user"}
+                        </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

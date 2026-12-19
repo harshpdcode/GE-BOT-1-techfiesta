@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
 from apps.api.database import get_db
-from apps.api.models import AuditLog, User
+from apps.api.models import AppSetting, AuditLog, Field as FarmField, Robot, User
 from apps.api.services.auth_service import (
     authenticate_user,
     clear_auth_cookies,
@@ -63,6 +63,17 @@ class ChangePasswordRequest(BaseModel):
 @router.get("/privacy-notice")
 def get_privacy_notice(language: str = "en") -> dict[str, str]:
     return {"language": language, "notice": PRIVACY_NOTICES.get(language, PRIVACY_NOTICES["en"])}
+
+
+@router.get("/demo-access")
+def get_demo_access(actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
+    setting = db.query(AppSetting).filter(AppSetting.key == f"shared_demo_access:{actor.user_id}").first()
+    enabled = bool(json.loads(setting.value_json).get("enabled", False)) if setting else False
+    if not enabled:
+        return {"enabled": False, "robot_count": 0, "robots": [], "fields": []}
+    robots = db.query(Robot).filter(Robot.simulated.is_(True), Robot.last_lat.isnot(None), Robot.last_lon.isnot(None)).all()
+    fields = db.query(FarmField).filter(FarmField.simulated.is_(True)).order_by(FarmField.district, FarmField.name).all()
+    return {"enabled": True, "robot_count": len(robots), "robots": [{"name": r.name, "status": r.status, "battery_v": r.battery_v, "lat": r.last_lat, "lon": r.last_lon, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None} for r in robots], "fields": [{"name": f.name, "crop_id": f.crop_id, "stage": f.stage, "state": f.state, "district": f.district, "village": f.village_or_block, "lat": f.lat, "lon": f.lon} for f in fields]}
 
 
 @router.get("/csrf")

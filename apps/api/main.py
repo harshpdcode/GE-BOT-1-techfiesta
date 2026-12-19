@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
 from apps.api.database import Base, SessionLocal, get_db, get_engine
-from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Plot, PlotCell, Scan, User
+from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Plot, PlotCell, Robot, Scan, User
 from apps.api.routers import admin, agronomy, auth as auth_router, farms, onboarding, robot, soil
 from apps.api.schemas import ChatRequest, EscalationCreate, EscalationPatch, FieldCreate, TtsRequest
 from apps.api.services.classifier_service import get_classifier_service
@@ -47,12 +47,38 @@ def seed_default_users(db: Session) -> None:
     db.commit()
 
 
+def seed_shared_demo_data(db: Session) -> None:
+    """Create a small, clearly simulated fleet and map dataset for admin-enabled previews."""
+    demo_points = [
+        ("Pune Tomato Demo Plot", "tomato", "Maharashtra", "Pune", "Narayangaon", 19.1200, 73.9750),
+        ("Pune Onion Demo Plot", "onion", "Maharashtra", "Pune", "Junnar", 19.2050, 73.8750),
+        ("Nashik Grape Demo Plot", "grape", "Maharashtra", "Nashik", "Niphad", 20.0750, 74.1050),
+        ("Anand Tomato Demo Plot", "tomato", "Gujarat", "Anand", "Anand Block", 22.5640, 72.9280),
+        ("Deesa Potato Demo Plot", "potato", "Gujarat", "Banaskantha", "Deesa", 24.2580, 72.1900),
+        ("Rajkot Groundnut Demo Plot", "groundnut", "Gujarat", "Rajkot", "Gondal", 21.9610, 70.7990),
+    ]
+    for idx, (name, crop, state, district, block, lat, lon) in enumerate(demo_points, 1):
+        field_id = f"shared_demo_field_{idx:02d}"
+        if not db.query(FieldModel).filter(FieldModel.id == field_id).first():
+            db.add(FieldModel(id=field_id, user_id="farmer_demo", name=name, crop_id=crop, stage="vegetative", state=state, district=district, village_or_block=block, lat=lat, lon=lon, simulated=True))
+    demo_robots = [
+        ("GE-BOT-1 Demo Pune", "SIM-GEBOT-PN-01", 12.4, 19.1200, 73.9750, "patrolling"),
+        ("GE-BOT-1 Demo Anand", "SIM-GEBOT-GJ-01", 12.1, 22.5640, 72.9280, "online"),
+        ("GE-BOT-1 Demo Deesa", "SIM-GEBOT-GJ-02", 11.8, 24.2580, 72.1900, "online"),
+    ]
+    for name, serial, battery, lat, lon, status in demo_robots:
+        if not db.query(Robot).filter(Robot.serial == serial).first():
+            db.add(Robot(id=serial.lower().replace("-", "_"), name=name, serial=serial, owner_user_id="farmer_demo", token_hash=None, firmware="demo-1.0", battery_v=battery, mode="auto", last_lat=lat, last_lon=lon, last_seen_at=datetime.now(timezone.utc), status=status, simulated=True))
+    db.commit()
+
+
 def init_app_state() -> None:
     Base.metadata.create_all(bind=get_engine())
     db = SessionLocal()
     try:
         get_knowledge_store().sync_to_db(db)
         seed_default_users(db)
+        seed_shared_demo_data(db)
         agronomy.seed_default_organic_products(db)
     finally:
         db.close()

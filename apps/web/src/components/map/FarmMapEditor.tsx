@@ -431,6 +431,8 @@ export function FarmMapEditor({
     }
     }
 
+    // Preserve the farmer's chosen zoom while tracing a boundary or plot.
+    if (pointDrawActiveRef.current) return;
     try {
       const bounds = group.getBounds();
       if (bounds.isValid()) {

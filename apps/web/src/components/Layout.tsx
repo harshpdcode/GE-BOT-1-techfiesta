@@ -34,7 +34,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
   const loc = useLocation();
   const nav = useNavigate();
-  const { user, logout, includeSimulated, setIncludeSimulated, simpleMode, darkMode, setDarkMode } = useAppPrefs();
+  const { user, logout, includeSimulated, setIncludeSimulated, simpleMode, darkMode, setDarkMode, sharedDemo } = useAppPrefs();
   const [menuOpen, setMenuOpen] = useState(false);
   const [clock, setClock] = useState(() => new Date().toLocaleTimeString());
   const [toast, setToast] = useState("");
@@ -163,6 +163,14 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               Hide simulated
             </button>
+          </div>
+        )}
+
+        {user?.role === "farmer" && sharedDemo.enabled && (
+          <div className="no-print bg-sky-50 border-b border-sky-200 text-sky-950 px-4 py-2 text-xs font-semibold" role="status">
+            DEMO DATA — shared robot readings are simulated, not live. {sharedDemo.robotCount ? `${sharedDemo.robotCount} sample robot${sharedDemo.robotCount === 1 ? "" : "s"} available.` : "No sample robot readings are available yet."}
+            {sharedDemo.robotCount > 0 && <details className="mt-1 font-normal"><summary className="w-fit cursor-pointer underline">View shared sample robot readings</summary><div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">{sharedDemo.robots.map((robot, index) => <span key={`${robot.name}-${index}`}><strong>{robot.name}</strong> · {robot.status || "status unknown"} · Battery {robot.battery_v == null ? "—" : `${robot.battery_v} V`} · {Number(robot.lat).toFixed(4)}, {Number(robot.lon).toFixed(4)}</span>)}</div></details>}
+            {sharedDemo.fields.length > 0 && <details className="mt-1 font-normal"><summary className="w-fit cursor-pointer underline">View shared sample fields ({sharedDemo.fields.length})</summary><div className="mt-1 grid gap-1 sm:grid-cols-2 lg:grid-cols-3">{sharedDemo.fields.map((field, index) => <span key={`${field.name}-${index}`} className="rounded-lg bg-white/70 px-2 py-1"><strong>{field.name}</strong> · {field.crop_id} · {field.village}, {field.district}</span>)}</div></details>}
           </div>
         )}
 

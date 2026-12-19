@@ -24,18 +24,30 @@ export function DashboardPage() {
   const [levelFilter, setLevelFilter] = useState("");
   const [blockFilter, setBlockFilter] = useState("");
   const [mapLayerMode, setMapLayerMode] = useState<"satellite" | "street">("satellite");
+  const [users, setUsers] = useState<any[]>([]);
+  const [selectedUserId, setSelectedUserId] = useState("");
+  const [selectedUserDetail, setSelectedUserDetail] = useState<any>(null);
 
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
-  const overlayLayerRef = useRef<L.LayerGroup | null>(null);
+  const overlayLayerRef = useRef<L.FeatureGroup | null>(null);
 
   const loadData = () => {
-    api.adminRegionalMap().then((r) => {
+    api.adminRegionalMapForUser(selectedUserId || undefined).then((r) => {
       const plotFields = (r.plots || []).filter((p: any) => p.lat != null && p.lon != null && (includeSimulated || !p.simulated)).map((p: any) => ({
         id: p.id, name: `${p.farm_name} · ${p.name}`, crop_id: p.crop_id || "unknown", stage: "unknown", state: "India", district: p.district || "", village_or_block: p.district || "", lat: p.lat, lon: p.lon,
-        simulated: Boolean(p.simulated), risk_level: p.cells?.red ? "high" : p.cells?.yellow ? "watch" : "low", active_alert_count: p.cells?.red || 0,
+        geometry_geojson: p.geometry_geojson, simulated: Boolean(p.simulated), risk_level: p.cells?.red ? "high" : p.cells?.yellow ? "watch" : "low", active_alert_count: p.cells?.red || 0,
       }));
+      for (const f of r.fields || []) {
+        if (!includeSimulated && f.simulated) continue;
+        plotFields.push({ id: f.id, name: `${f.village_or_block || f.district} · ${f.name}`, crop_id: f.crop_id || "unknown", stage: f.stage || "unknown", state: f.state || "India", district: f.district || "", village_or_block: f.village_or_block || f.district || "", lat: f.lat, lon: f.lon, geometry_geojson: f.polygon_geojson, simulated: Boolean(f.simulated), risk_level: f.risk_level || "low", active_alert_count: 0 } as FieldItem);
+      }
+      if (plotFields.length === 0) {
+        for (const farm of r.farms || []) {
+          if (farm.boundary_geojson && (includeSimulated || !farm.simulated)) plotFields.push({ id: farm.id, name: farm.name, crop_id: "unknown", stage: "unknown", state: "India", district: farm.district || "", village_or_block: farm.district || "", lat: farm.lat, lon: farm.lon, geometry_geojson: farm.boundary_geojson, simulated: Boolean(farm.simulated), risk_level: "low", active_alert_count: 0 } as FieldItem);
+        }
+      }
       setFields(plotFields);
       const scanAlerts = (r.scans || []).filter((s: any) => s.lat != null && s.lon != null && (includeSimulated || !s.simulated)).map((s: any) => ({ id: s.id, field_id: s.plot_id, field_name: (r.plots || []).find((p: any) => p.id === s.plot_id)?.name || "Mapped plot", district: (r.farms || []).find((f: any) => f.id === s.farm_id)?.district || "", crop_id: s.crop_id || "unknown", threat_id: s.threat_id || "", level: s.state === "likely" ? "high" : "watch", title: s.threat_id || s.state || "Recent scan", reasons: [], status: s.state || "unknown", is_outbreak_alert: false, simulated: Boolean(s.simulated), created_at: s.created_at, lat: s.lat, lon: s.lon }));
       setAlerts(scanAlerts as AlertItem[]);
@@ -50,7 +62,13 @@ export function DashboardPage() {
     const onRef = () => loadData();
     window.addEventListener("gebot-refresh", onRef);
     return () => window.removeEventListener("gebot-refresh", onRef);
-  }, [includeSimulated, cropFilter, levelFilter, blockFilter]);
+  }, [includeSimulated, cropFilter, levelFilter, blockFilter, selectedUserId]);
+
+  useEffect(() => { api.adminUsers().then((r) => setUsers(r.users || [])).catch(() => setUsers([])); }, []);
+  useEffect(() => {
+    if (!selectedUserId) { setSelectedUserDetail(null); return; }
+    api.adminUserDetail(selectedUserId).then(setSelectedUserDetail).catch(() => setSelectedUserDetail(null));
+  }, [selectedUserId]);
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -59,7 +77,7 @@ export function DashboardPage() {
       "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       { attribution: "Tiles &copy; Esri / OpenStreetMap", maxZoom: 18 }
     ).addTo(map);
-    const layer = L.layerGroup().addTo(map);
+    const layer = L.featureGroup().addTo(map);
     mapRef.current = map;
     tileLayerRef.current = tile;
     overlayLayerRef.current = layer;
@@ -89,6 +107,12 @@ export function DashboardPage() {
 
     visibleFields.forEach((f) => {
       const col = LEVEL_COLORS[f.risk_level] || "#2F7D5B";
+      if (f.geometry_geojson) {
+        L.geoJSON(f.geometry_geojson, { style: { color: col, weight: 3, fillColor: col, fillOpacity: 0.24 } })
+          .bindPopup(`<strong>${f.name}</strong><br/>Crop: ${f.crop_id}<br/>District: ${f.district || "—"}${f.simulated ? "<br/><em>SIMULATED DATA</em>" : ""}`)
+          .addTo(layer);
+        return;
+      }
       const dot = L.circleMarker([f.lat, f.lon], {
         color: "#FFFFFF",
         fillColor: col,
@@ -111,8 +135,9 @@ export function DashboardPage() {
     });
 
     if (visibleFields.length > 0 && mapRef.current) {
-      if (visibleFields.length === 1) mapRef.current.setView([visibleFields[0].lat, visibleFields[0].lon], 13, { animate: true });
-      else mapRef.current.fitBounds(L.latLngBounds(visibleFields.map((f) => [f.lat, f.lon])), { padding: [24, 24], maxZoom: 10, animate: true });
+      const bounds = layer.getBounds();
+      if (bounds.isValid()) mapRef.current.fitBounds(bounds, { padding: [24, 24], maxZoom: 15, animate: true });
+      else if (visibleFields.length === 1) mapRef.current.setView([visibleFields[0].lat, visibleFields[0].lon], 13, { animate: true });
     }
   }, [fields, alerts, robots, cropFilter, blockFilter]);
 
@@ -146,6 +171,11 @@ export function DashboardPage() {
           </p>
         </div>
         <div className="no-print flex flex-wrap gap-2">
+          <label className="inline-flex items-center gap-2 rounded-xl border border-borderline bg-surface px-3 py-2 text-xs font-bold text-ink">View farmer
+            <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)} className="min-h-0 bg-transparent text-xs">
+              <option value="">All farmers</option>{users.map((farmer) => <option key={farmer.id} value={farmer.id}>{farmer.name} · {farmer.district || farmer.state || "India"}</option>)}
+            </select>
+          </label>
           <Button variant="secondary" onClick={() => setIncludeSimulated(!includeSimulated)}>
             {includeSimulated ? "SIMULATED DATA: ON" : "SIMULATED DATA: OFF"}
           </Button>
@@ -158,14 +188,22 @@ export function DashboardPage() {
         </div>
       </div>
 
+      {selectedUserDetail && <Card className="space-y-3">
+        <div><h2 className="font-bold text-ink">{selectedUserDetail.user?.name} · farm workspace</h2><p className="text-xs text-muted">Read-only admin view · {selectedUserDetail.user?.district || selectedUserDetail.user?.state || "Location not set"}</p></div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+          {[["Soil tests", selectedUserDetail.soil_tests], ["Next crop options", selectedUserDetail.crop_suggestions], ["Fertilizer plans", selectedUserDetail.fertilizer_plans]].map(([label, records]: any) => <div key={label} className="rounded-xl bg-canvas p-3"><strong>{label}</strong><p className="mt-1 text-muted">{records?.length || 0} saved records</p>{records?.length > 0 && <details className="mt-2"><summary className="cursor-pointer font-semibold text-accent">View records</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-2 text-[10px]">{JSON.stringify(records, null, 2)}</pre></details>}</div>)}
+          <div className="rounded-xl bg-canvas p-3"><strong>Robots</strong><p className="mt-1 text-muted">{selectedUserDetail.robots?.length || 0} assigned devices</p>{selectedUserDetail.robots?.slice(0, 2).map((x: any) => <p key={x.id} className="mt-1">{x.name} · {x.status}</p>)}</div>
+        </div>
+      </Card>}
+
       {/* KPI Strip (Reference Accent-Top Tile Cards) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <MetricTile
           accent="green"
-          label="SCANS THIS WEEK"
-          value={kpis.farms ?? 0}
-          leftSub={`${kpis.plots ?? 0} mapped plots`}
-          rightSub="Real farms"
+          label="MAPPED FIELD LOCATIONS"
+          value={kpis.plots ?? 0}
+          leftSub={`${kpis.farms ?? 0} farm records`}
+          rightSub="Saved field data"
           icon={<Camera className="w-5 h-5" />}
         />
         <MetricTile

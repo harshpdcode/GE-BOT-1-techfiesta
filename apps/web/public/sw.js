@@ -1,4 +1,4 @@
-const CACHE_NAME = "ge-bot-1-shell-v2";
+const CACHE_NAME = "ge-bot-1-shell-v3";
 const SHELL_ASSETS = ["/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -81,14 +81,12 @@ self.addEventListener("fetch", (event) => {
 
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request);
-        if (cached) return cached;
-
-        const response = await fetch(request);
-        if (response.ok) cache.put(request, response.clone());
-        return response;
-      })
+      fetch(new Request(request, { cache: "no-cache" }))
+        .then((response) => {
+          if (response.ok) caches.open(CACHE_NAME).then((cache) => cache.put(request, response.clone()));
+          return response;
+        })
+        .catch(() => caches.open(CACHE_NAME).then(async (cache) => (await cache.match(request)) || Response.error()))
     );
   }
 });

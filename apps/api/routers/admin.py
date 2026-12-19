@@ -27,6 +27,7 @@ from apps.api.models import (
     Escalation,
     Farm,
     FertilizerPlan,
+    Field as LegacyField,
     KnowledgeIntervention,
     OrganicProduct,
     PatrolSession,
@@ -66,26 +67,54 @@ def _audit(db: Session, actor: Actor, action: str, target_type: str, target_id: 
 
 
 @router.get("/regional-map")
-def admin_regional_map(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+def admin_regional_map(user_id: str | None = None, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
     """Return real farm, plot, recent scan and robot coordinates for the admin map."""
-    farms = db.query(Farm).all()
-    plots = db.query(Plot).all()
+    farms_query = db.query(Farm)
+    plots_query = db.query(Plot)
+    if user_id:
+        if not db.query(User.id).filter(User.id == user_id).first():
+            raise HTTPException(status_code=404, detail="User not found.")
+        farms_query = farms_query.filter(Farm.user_id == user_id)
+        plots_query = plots_query.filter(Plot.user_id == user_id)
+    farms = farms_query.all()
+    plots = plots_query.all()
+    legacy_fields_query = db.query(LegacyField)
+    if user_id:
+        legacy_fields_query = legacy_fields_query.filter(LegacyField.user_id == user_id)
+    legacy_fields = legacy_fields_query.all()
     farm_by_id = {f.id: f for f in farms}
     plot_by_id = {p.id: p for p in plots}
-    scans = db.query(Scan).filter(Scan.plot_id.isnot(None)).order_by(Scan.created_at.desc()).limit(500).all()
-    robots = db.query(Robot).all()
-    cases = db.query(Escalation).filter(Escalation.status != "resolved").order_by(Escalation.created_at.desc()).limit(200).all()
-    cells = db.query(CellStatus).all()
+    scans_query = db.query(Scan).filter(Scan.plot_id.isnot(None))
+    robots_query = db.query(Robot)
+    cases_query = db.query(Escalation).filter(Escalation.status != "resolved")
+    if user_id:
+        scans_query = scans_query.filter(Scan.user_id == user_id)
+        robots_query = robots_query.filter(Robot.owner_user_id == user_id)
+        cases_query = cases_query.filter(Escalation.farmer_id == user_id)
+    scans = scans_query.order_by(Scan.created_at.desc()).limit(500).all()
+    legacy_scan_query = db.query(Scan).filter(Scan.field_id.isnot(None))
+    if user_id:
+        legacy_scan_query = legacy_scan_query.filter(Scan.user_id == user_id)
+    legacy_scans = legacy_scan_query.order_by(Scan.created_at.desc()).limit(500).all()
+    robots = robots_query.all()
+    cases = cases_query.order_by(Escalation.created_at.desc()).limit(200).all()
+    cell_query = db.query(CellStatus)
+    if plots:
+        cell_query = cell_query.filter(CellStatus.plot_id.in_([p.id for p in plots]))
+    elif user_id:
+        cell_query = cell_query.filter(CellStatus.plot_id == "__none__")
+    cells = cell_query.all()
     cell_counts: dict[str, dict[str, int]] = {}
     for cell in cells:
         item = cell_counts.setdefault(cell.plot_id, {"green": 0, "yellow": 0, "red": 0, "grey": 0})
         state = cell.status if cell.status in item else "grey"
         item[state] += 1
-    _audit(db, actor, "view_regional_map", "regional_map", "all_farms", {"farms": len(farms)})
+    _audit(db, actor, "view_regional_map", "regional_map", user_id or "all_farms", {"farms": len(farms), "selected_user_id": user_id})
     db.commit()
     return {
-        "farms": [{"id": f.id, "user_id": f.user_id, "name": f.name, "district": f.district, "village": f.village, "lat": f.centroid_lat, "lon": f.centroid_lon, "plot_count": sum(1 for p in plots if p.farm_id == f.id), "simulated": f.simulated} for f in farms],
-        "plots": [{"id": p.id, "farm_id": p.farm_id, "farm_name": farm_by_id[p.farm_id].name if p.farm_id in farm_by_id else "", "district": farm_by_id[p.farm_id].district if p.farm_id in farm_by_id else "", "name": p.name, "crop_id": p.crop_id, "lat": p.centroid_lat, "lon": p.centroid_lon, "cells": cell_counts.get(p.id, {"green": 0, "yellow": 0, "red": 0, "grey": 0}), "simulated": p.simulated} for p in plots if p.farm_id in farm_by_id],
+        "farms": [{"id": f.id, "user_id": f.user_id, "name": f.name, "district": f.district, "village": f.village, "lat": f.centroid_lat, "lon": f.centroid_lon, "boundary_geojson": json.loads(f.boundary_geojson) if f.boundary_geojson else None, "plot_count": sum(1 for p in plots if p.farm_id == f.id), "simulated": f.simulated} for f in farms],
+        "plots": [{"id": p.id, "user_id": p.user_id, "farm_id": p.farm_id, "farm_name": farm_by_id[p.farm_id].name if p.farm_id in farm_by_id else "", "district": farm_by_id[p.farm_id].district if p.farm_id in farm_by_id else "", "name": p.name, "crop_id": p.crop_id, "geometry_geojson": json.loads(p.geometry_geojson) if p.geometry_geojson else None, "lat": p.centroid_lat, "lon": p.centroid_lon, "cells": cell_counts.get(p.id, {"green": 0, "yellow": 0, "red": 0, "grey": 0}), "simulated": p.simulated} for p in plots if p.farm_id in farm_by_id],
+        "fields": [{"id": f.id, "user_id": f.user_id, "name": f.name, "crop_id": f.crop_id, "stage": f.stage, "state": f.state, "district": f.district, "village_or_block": f.village_or_block, "lat": f.lat, "lon": f.lon, "polygon_geojson": json.loads(f.polygon_json) if f.polygon_json else None, "risk_level": next(("high" if s.decision_state == "likely" else "watch" if s.decision_state == "uncertain" else "low" for s in legacy_scans if s.field_id == f.id), "low"), "simulated": f.simulated} for f in legacy_fields],
         "scans": [{"id": s.id, "plot_id": s.plot_id, "farm_id": plot_by_id[s.plot_id].farm_id if s.plot_id in plot_by_id else None, "lat": plot_by_id[s.plot_id].centroid_lat if s.plot_id in plot_by_id else None, "lon": plot_by_id[s.plot_id].centroid_lon if s.plot_id in plot_by_id else None, "crop_id": s.crop_id, "threat_id": s.top_threat_id, "state": s.decision_state, "created_at": s.created_at.isoformat() if s.created_at else None, "simulated": s.simulated} for s in scans if s.plot_id in plot_by_id],
         "robots": [{"id": r.id, "farm_id": r.farm_id, "name": r.name, "serial": r.serial, "lat": r.last_lat, "lon": r.last_lon, "status": r.status, "last_seen_at": r.last_seen_at.isoformat() if r.last_seen_at else None, "simulated": r.simulated} for r in robots],
         "pending_cases": [{"id": c.id, "scan_id": c.scan_id, "plot_id": c.plot_id, "farm_id": c.farm_id, "status": c.status, "urgency": c.urgency, "created_at": c.created_at.isoformat() if c.created_at else None} for c in cases],
@@ -177,11 +206,15 @@ def admin_list_users(
     if role:
         query = query.filter(User.role == role)
     users = query.order_by(User.created_at.desc()).all()
+    demo_keys = [f"shared_demo_access:{user.id}" for user in users]
+    demo_settings = {setting.key: setting for setting in db.query(AppSetting).filter(AppSetting.key.in_(demo_keys)).all()} if demo_keys else {}
     out = []
     for u in users:
         s = serialize_user(u)
         s["farms_count"] = db.query(Farm).filter(Farm.user_id == u.id).count()
         s["scans_count"] = db.query(Scan).filter(Scan.user_id == u.id).count()
+        demo_setting = demo_settings.get(f"shared_demo_access:{u.id}")
+        s["demo_access_enabled"] = bool(json.loads(demo_setting.value_json).get("enabled", False)) if demo_setting else False
         out.append(s)
     return {"users": out}
 
@@ -219,6 +252,23 @@ def admin_get_user_full_record(user_id: str, actor: Actor = Depends(require_role
         "escalations": [{"id": e.id, "status": e.status, "urgency": e.urgency, "reason": e.reason, "expert_reply": e.expert_reply} for e in escalations],
         "audit_activity": [{"id": a.id, "action": a.action, "actor_id": a.actor_id, "target_type": a.target_type, "created_at": a.created_at.isoformat()} for a in activity],
     }
+
+
+@router.patch("/users/{user_id}/demo-access")
+def admin_set_demo_access(user_id: str, enabled: bool, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    key = f"shared_demo_access:{user_id}"
+    setting = db.query(AppSetting).filter(AppSetting.key == key).first()
+    if setting:
+        setting.value_json = json.dumps({"enabled": enabled})
+        setting.updated_by = actor.user_id
+    else:
+        db.add(AppSetting(key=key, value_json=json.dumps({"enabled": enabled}), updated_by=actor.user_id))
+    _audit(db, actor, "admin_set_demo_access", "user", user_id, {"enabled": enabled})
+    db.commit()
+    return {"user_id": user_id, "enabled": enabled}
 
 
 @router.patch("/users/{user_id}/status")

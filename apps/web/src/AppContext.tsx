@@ -20,6 +20,7 @@ interface AppPrefsContext {
   setDarkMode: (v: boolean) => void;
   includeSimulated: boolean;
   setIncludeSimulated: (v: boolean) => void;
+  sharedDemo: { enabled: boolean; robotCount: number; robots: any[]; fields: any[] };
   languagePicked: boolean;
   markLanguagePicked: () => void;
   lang: string;
@@ -43,6 +44,7 @@ const Ctx = createContext<AppPrefsContext>({
   setDarkMode: () => {},
   includeSimulated: true,
   setIncludeSimulated: () => {},
+  sharedDemo: { enabled: false, robotCount: 0, robots: [], fields: [] },
   languagePicked: false,
   markLanguagePicked: () => {},
   lang: "en",
@@ -58,6 +60,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [largeText, setLargeTextState] = useState(() => localStorage.getItem("kr_large") === "true");
   const [darkMode, setDarkModeState] = useState(() => localStorage.getItem("kr_dark") === "true");
   const [includeSimulated, setIncludeSimulatedState] = useState(() => localStorage.getItem("kr_sim") !== "false");
+  const [sharedDemo, setSharedDemo] = useState<{ enabled: boolean; robotCount: number; robots: any[]; fields: any[] }>({ enabled: false, robotCount: 0, robots: [], fields: [] });
   const [languagePicked, setLanguagePicked] = useState(() => localStorage.getItem("kr_lang_picked") === "true");
 
   const refreshUser = useCallback(async () => {
@@ -70,6 +73,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     try {
       const res = await api.me();
       setUser(res.user);
+      if (res.user?.role !== "admin") {
+        try {
+          const demo = await api.demoAccess();
+          setSharedDemo({ enabled: demo.enabled, robotCount: demo.robot_count || 0, robots: demo.robots || [], fields: demo.fields || [] });
+        } catch {
+          setSharedDemo({ enabled: false, robotCount: 0, robots: [], fields: [] });
+        }
+      } else setSharedDemo({ enabled: false, robotCount: 0, robots: [], fields: [] });
       if (res.user?.language && !localStorage.getItem("kr_lang")) {
         i18n.changeLanguage(res.user.language);
         localStorage.setItem("kr_lang", res.user.language);
@@ -87,6 +98,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, [refreshUser]);
 
+  useEffect(() => {
+    let active = true;
+    if (user?.role !== "farmer") { setSharedDemo({ enabled: false, robotCount: 0, robots: [], fields: [] }); return; }
+    const syncDemoAccess = () => api.demoAccess().then((demo) => {
+      if (active) setSharedDemo({ enabled: demo.enabled, robotCount: demo.robot_count || 0, robots: demo.robots || [], fields: demo.fields || [] });
+    }).catch(() => { if (active) setSharedDemo({ enabled: false, robotCount: 0, robots: [], fields: [] }); });
+    void syncDemoAccess();
+    const interval = window.setInterval(syncDemoAccess, 20_000);
+    window.addEventListener("gebot-refresh", syncDemoAccess);
+    return () => { active = false; window.clearInterval(interval); window.removeEventListener("gebot-refresh", syncDemoAccess); };
+  }, [user?.id, user?.role]);
+
   const logout = async () => {
     try {
       await api.logout();
@@ -94,6 +117,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // ignore
     }
     setUser(null);
+    setSharedDemo({ enabled: false, robotCount: 0, robots: [], fields: [] });
     setActiveFarmIdState("");
     setActivePlotIdState("");
     localStorage.removeItem("gebot_farm_id");
@@ -159,6 +183,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDarkMode,
         includeSimulated,
         setIncludeSimulated,
+        sharedDemo,
         languagePicked,
         markLanguagePicked,
         lang: i18n.language || "en",

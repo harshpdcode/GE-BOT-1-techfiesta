@@ -176,6 +176,7 @@ export interface FieldItem {
   village_or_block?: string | null;
   lat: number;
   lon: number;
+  geometry_geojson?: any;
   simulated: boolean;
   risk_level: "low" | "watch" | "high" | "severe";
   active_alert_count: number;
@@ -522,6 +523,7 @@ export const api = {
   // Admin Control Center
   adminOverview: (includeSimulated = true) => req<any>(`/api/admin/overview?include_simulated=${includeSimulated}`),
   adminRegionalMap: () => req<any>("/api/admin/regional-map"),
+  adminRegionalMapForUser: (userId?: string) => req<any>(`/api/admin/regional-map${userId ? `?user_id=${encodeURIComponent(userId)}` : ""}`),
   adminUsers: (q = "", role = "") => {
     const qs = new URLSearchParams();
     if (q) qs.set("q", q);
@@ -529,6 +531,8 @@ export const api = {
     return req<{ users: any[] }>(`/api/admin/users?${qs.toString()}`);
   },
   adminUserDetail: (userId: string) => req<any>(`/api/admin/users/${userId}`),
+  adminSetUserDemoAccess: (userId: string, enabled: boolean) => req<any>(`/api/admin/users/${userId}/demo-access?enabled=${enabled}`, { method: "PATCH" }),
+  demoAccess: () => req<{ enabled: boolean; robot_count: number; robots: any[]; fields: any[] }>("/api/auth/demo-access"),
   adminSetUserStatus: (userId: string, isActive: boolean) =>
     req<any>(`/api/admin/users/${userId}/status?is_active=${isActive}`, {
       method: "PATCH",
