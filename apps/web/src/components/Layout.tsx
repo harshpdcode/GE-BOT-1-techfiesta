@@ -25,6 +25,7 @@ import {
   Shield,
   Sprout,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 import { useAppPrefs } from "../AppContext";
@@ -68,6 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       { to: "/design", label: "UI Components", icon: <LayoutGrid className="w-5 h-5" /> },
     ] : []),
     { to: "/settings", label: t("nav.settings"), icon: <Settings className="w-5 h-5" /> },
+    ...(user ? [{ to: "/profile", label: t("nav.profile"), icon: <UserRound className="w-5 h-5" /> }] : []),
   ];
 
   const mobileBottomNav = [
@@ -129,12 +131,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
         <div className="p-3 border-t border-borderline text-xs text-muted space-y-2">
           {user && (
-            <div className="rounded-xl bg-canvas p-2.5 border border-borderline/60">
+            <Link to="/profile" className="block rounded-xl bg-canvas p-2.5 border border-borderline/60 hover:border-accent/50 transition-colors">
               <div className="font-bold text-ink truncate">{user.name}</div>
               <div className="text-[11px] uppercase text-accent font-semibold">
                 {user.role} • {user.district || "India"}
               </div>
-            </div>
+            </Link>
           )}
           {user?.role === "admin" && <div className="flex items-center gap-2 font-semibold text-accent-deep">
             <Activity className="w-4 h-4" /> ONNX CPU Ready

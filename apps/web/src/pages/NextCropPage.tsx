@@ -10,7 +10,8 @@ export function NextCropPage() {
   const { t } = useTranslation();
   const { activeFarmId, activePlotId, setActivePlotId, lang } = useAppPrefs();
   const [farms, setFarms] = useState<FarmItem[]>([]);
-  const [selectedPlotId, setSelectedPlotId] = useState(activePlotId || "");
+  const [selectedPlotId, setSelectedPlotId] = useState("");
+  const [farmsLoaded, setFarmsLoaded] = useState(false);
   const [targetSeason, setTargetSeason] = useState("Kharif");
   const [result, setResult] = useState<any>(null);
   const [loading, setLoading] = useState(false);
@@ -20,12 +21,15 @@ export function NextCropPage() {
     api.farms().then((res) => {
       const fs = res.farms || [];
       setFarms(fs);
-      const farm = fs.find((f) => f.id === activeFarmId) || fs[0];
-      if (!selectedPlotId && farm?.plots?.[0]) {
-        setSelectedPlotId(farm.plots[0].id);
-        setActivePlotId(farm.plots[0].id);
-      }
-    }).catch(() => {});
+      const preferredFarm = fs.find((f) => f.id === activeFarmId) || fs[0];
+      const preferredPlot = preferredFarm?.plots?.find((plot) => plot.id === activePlotId)
+        || preferredFarm?.plots?.[0]
+        || fs.flatMap((farm) => farm.plots || [])[0];
+      setSelectedPlotId(preferredPlot?.id || "");
+      if (preferredPlot) setActivePlotId(preferredPlot.id);
+    }).catch((error: any) => {
+      setErr(error?.message || "Could not load your farm plots.");
+    }).finally(() => setFarmsLoaded(true));
   }, []);
 
   const allPlots: { farmName: string; plot: PlotItem }[] = farms.flatMap((f) =>
@@ -33,7 +37,8 @@ export function NextCropPage() {
   );
 
   const runEngine = async () => {
-    if (!selectedPlotId) return;
+    // Do not send stale plot IDs restored from a different account/session.
+    if (!selectedPlotId || !allPlots.some(({ plot }) => plot.id === selectedPlotId)) return;
     setLoading(true);
     setErr("");
     try {
@@ -47,8 +52,8 @@ export function NextCropPage() {
   };
 
   useEffect(() => {
-    if (selectedPlotId) runEngine();
-  }, [selectedPlotId]);
+    if (farmsLoaded && selectedPlotId && allPlots.some(({ plot }) => plot.id === selectedPlotId)) void runEngine();
+  }, [farmsLoaded, selectedPlotId]);
 
   const recs = result?.top_3 || result?.all_ranked || [];
   const avoidList = result?.do_not_grow || [];
@@ -73,6 +78,7 @@ export function NextCropPage() {
             }}
             className="px-3 py-2 rounded-xl border border-borderline bg-surface text-sm min-h-[44px]"
           >
+            {!selectedPlotId && <option value="">{farmsLoaded ? "No plots available" : "Loading plots…"}</option>}
             {allPlots.map(({ farmName, plot }) => (
               <option key={plot.id} value={plot.id}>
                 {farmName} — {plot.name} ({getLocalCropName(plot.crop_id, lang)})
@@ -90,7 +96,7 @@ export function NextCropPage() {
             <option value="Zaid">Next Season: Zaid</option>
           </select>
 
-          <Button onClick={runEngine} disabled={loading || !selectedPlotId}>
+          <Button onClick={runEngine} disabled={loading || !farmsLoaded || !allPlots.some(({ plot }) => plot.id === selectedPlotId)}>
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             {t("rotation.run_engine")}
           </Button>
@@ -99,7 +105,9 @@ export function NextCropPage() {
 
       {err && <div className="rounded-xl bg-red-50 border border-status-red/30 p-3 text-sm text-red-900">{err}</div>}
 
-      {allPlots.length === 0 ? (
+      {!farmsLoaded ? (
+        <Card className="text-sm text-muted">Loading your farm plots…</Card>
+      ) : allPlots.length === 0 ? (
         <EmptyStateIllustration
           title="No mapped plots yet"
           description="Draw your farm and assign a crop to a plot to compute rule-based rotation options."

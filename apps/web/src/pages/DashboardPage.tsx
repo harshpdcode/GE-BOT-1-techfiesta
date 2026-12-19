@@ -27,6 +27,9 @@ export function DashboardPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [selectedUserId, setSelectedUserId] = useState("");
   const [selectedUserDetail, setSelectedUserDetail] = useState<any>(null);
+  const [userProfileDraft, setUserProfileDraft] = useState({ name: "", email: "" });
+  const [savingUserProfile, setSavingUserProfile] = useState(false);
+  const [profileNotice, setProfileNotice] = useState("");
   const [loadingRegional, setLoadingRegional] = useState(true);
   const [regionalError, setRegionalError] = useState("");
 
@@ -73,8 +76,32 @@ export function DashboardPage() {
   useEffect(() => { api.adminUsers().then((r) => setUsers(r.users || [])).catch(() => setUsers([])); }, []);
   useEffect(() => {
     if (!selectedUserId) { setSelectedUserDetail(null); return; }
-    api.adminUserDetail(selectedUserId).then(setSelectedUserDetail).catch(() => setSelectedUserDetail(null));
+    api.adminUserDetail(selectedUserId).then((detail) => {
+      setSelectedUserDetail(detail);
+      setUserProfileDraft({ name: detail.user?.name || "", email: detail.user?.email || "" });
+      setProfileNotice("");
+    }).catch(() => setSelectedUserDetail(null));
   }, [selectedUserId]);
+
+  const saveSelectedUserProfile = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!selectedUserDetail?.user?.id) return;
+    setSavingUserProfile(true);
+    setProfileNotice("");
+    try {
+      const result = await api.adminUpdateUser(selectedUserDetail.user.id, {
+        name: userProfileDraft.name.trim(),
+        email: userProfileDraft.email.trim() || null,
+      });
+      setSelectedUserDetail((current: any) => current ? { ...current, user: result.user } : current);
+      setUsers((current) => current.map((item) => item.id === result.user.id ? { ...item, ...result.user } : item));
+      setProfileNotice("User name and email saved.");
+    } catch (error: any) {
+      setProfileNotice(error?.message || "Could not save user details.");
+    } finally {
+      setSavingUserProfile(false);
+    }
+  };
 
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
@@ -195,7 +222,13 @@ export function DashboardPage() {
       </div>
 
       {selectedUserDetail && <Card className="space-y-3">
-        <div><h2 className="font-bold text-ink">{selectedUserDetail.user?.name} · farm workspace</h2><p className="text-xs text-muted">Read-only admin view · {selectedUserDetail.user?.district || selectedUserDetail.user?.state || "Location not set"}</p></div>
+        <div><h2 className="font-bold text-ink">{selectedUserDetail.user?.name} · farm workspace</h2><p className="text-xs text-muted">Admin view · {selectedUserDetail.user?.district || selectedUserDetail.user?.state || "Location not set"}</p></div>
+        <form onSubmit={saveSelectedUserProfile} className="grid gap-2 rounded-xl border border-borderline bg-canvas p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <label className="text-xs font-semibold text-muted">User name<input required minLength={2} maxLength={120} value={userProfileDraft.name} onChange={(event) => setUserProfileDraft((draft) => ({ ...draft, name: event.target.value }))} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+          <label className="text-xs font-semibold text-muted">User email<input type="email" maxLength={160} value={userProfileDraft.email} onChange={(event) => setUserProfileDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Optional email" className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+          <Button type="submit" disabled={savingUserProfile || userProfileDraft.name.trim().length < 2} className="min-h-[40px] px-3 py-2 text-xs">{savingUserProfile ? "Saving…" : "Save user"}</Button>
+          {profileNotice && <div role="status" className="text-xs font-semibold text-accent-deep sm:col-span-3">{profileNotice}</div>}
+        </form>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
           {[["Soil tests", selectedUserDetail.soil_tests], ["Next crop options", selectedUserDetail.crop_suggestions], ["Fertilizer plans", selectedUserDetail.fertilizer_plans]].map(([label, records]: any) => <div key={label} className="rounded-xl bg-canvas p-3"><strong>{label}</strong><p className="mt-1 text-muted">{records?.length || 0} saved records</p>{records?.length > 0 && <details className="mt-2"><summary className="cursor-pointer font-semibold text-accent">View records</summary><pre className="mt-2 max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-surface p-2 text-[10px]">{JSON.stringify(records, null, 2)}</pre></details>}</div>)}
           <div className="rounded-xl bg-canvas p-3"><strong>Robots</strong><p className="mt-1 text-muted">{selectedUserDetail.robots?.length || 0} assigned devices</p>{selectedUserDetail.robots?.slice(0, 2).map((x: any) => <p key={x.id} className="mt-1">{x.name} · {x.status}</p>)}</div>

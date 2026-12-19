@@ -22,6 +22,7 @@ const DashboardPage = lazy(() => import("./pages/DashboardPage").then((m) => ({ 
 const AdminPage = lazy(() => import("./pages/AdminPage").then((m) => ({ default: m.AdminPage })));
 const EvidencePage = lazy(() => import("./pages/EvidencePage").then((m) => ({ default: m.EvidencePage })));
 const SettingsPage = lazy(() => import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })));
+const ProfilePage = lazy(() => import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 const DesignPage = lazy(() => import("./pages/DesignPage").then((m) => ({ default: m.DesignPage })));
 const LandingPage = lazy(() => import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })));
 import { useAppPrefs } from "./AppContext";
@@ -151,6 +152,7 @@ export default function App() {
               <Route path="/admin" element={<RequireAdmin><AdminPage /></RequireAdmin>} />
               <Route path="/evidence" element={<RequireAdmin><EvidencePage /></RequireAdmin>} />
               <Route path="/settings" element={<RequireAuth><SettingsPage /></RequireAuth>} />
+              <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
               <Route path="/design" element={<RequireAdmin><DesignPage /></RequireAdmin>} />
             </Routes></Suspense></RouteErrorBoundary>
           </Layout>

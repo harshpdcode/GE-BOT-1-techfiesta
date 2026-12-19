@@ -184,8 +184,15 @@ async def compute_next_crop(
     actor: Actor = Depends(get_current_actor),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    plt_obj = require_owned(db.query(Plot).filter(Plot.id == plot_id).first(), actor, label="Plot")
+    plt_obj = db.query(Plot).filter(Plot.id == plot_id).first()
+    if not plt_obj:
+        raise HTTPException(status_code=404, detail="Plot not found.")
     farm = db.query(Farm).filter(Farm.id == plt_obj.farm_id).first()
+    # The farm is the canonical owner. Older rows can have a stale denormalized
+    # plots.user_id after imports or account migrations; use the farm owner to
+    # avoid denying a farmer access to a plot already listed in their own farm.
+    if actor.role != "admin" and (not farm or farm.user_id != actor.user_id):
+        raise HTTPException(status_code=403, detail="You do not have access to this plot.")
     shc = db.query(SoilTest).filter(SoilTest.plot_id == plt_obj.id).order_by(SoilTest.created_at.desc()).first()
     shc_classes = json.loads(shc.classes_json or "{}") if shc else {}
 

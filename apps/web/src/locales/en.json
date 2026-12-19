@@ -19,6 +19,7 @@
     "admin": "Admin Panel",
     "evidence": "Evidence & Model",
     "settings": "Settings",
+    "profile": "Profile",
     "logout": "Sign Out"
   },
   "lang_picker": {
@@ -309,6 +310,22 @@
       "retake_required": "Photo unclear — please retake"
     },
     "simple_mode_on": "Very Simple View"
+  },
+  "profile": {
+    "title": "Your profile",
+    "subtitle": "Review and update the contact details on your account.",
+    "name": "Full name",
+    "email": "Email address",
+    "email_optional": "Optional email address",
+    "phone": "Phone number",
+    "location": "Farm area",
+    "save": "Save profile",
+    "saving": "Saving…",
+    "saved": "Your profile was updated.",
+    "save_error": "Could not update your profile.",
+    "email_note": "Your phone number is managed by your account and cannot be changed here.",
+    "active": "Active account",
+    "inactive": "Inactive account"
   },
   "settings": {
     "title": "Settings & Accessibility",

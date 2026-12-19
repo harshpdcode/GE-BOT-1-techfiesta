@@ -60,6 +60,11 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=8, max_length=128)
 
 
+class ProfileUpdateRequest(BaseModel):
+    name: str = Field(..., min_length=2, max_length=120)
+    email: str | None = Field(default=None, max_length=160)
+
+
 @router.get("/privacy-notice")
 def get_privacy_notice(language: str = "en") -> dict[str, str]:
     return {"language": language, "notice": PRIVACY_NOTICES.get(language, PRIVACY_NOTICES["en"])}
@@ -175,6 +180,28 @@ def me(actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db))
     user = db.query(User).filter(User.id == actor.user_id).first()
     if not user:
         raise HTTPException(status_code=401, detail="User not found.")
+    return {"user": serialize_user(user)}
+
+
+@router.patch("/profile")
+def update_profile(
+    payload: ProfileUpdateRequest,
+    actor: Actor = Depends(get_current_actor),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == actor.user_id).first()
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found.")
+    name = payload.name.strip()
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Name must be at least 2 characters.")
+    email = normalize_email(payload.email)
+    if email and db.query(User).filter(User.email == email, User.id != user.id).first():
+        raise HTTPException(status_code=409, detail="That email is already used by another account.")
+    user.name = name
+    user.email = email
+    db.add(AuditLog(actor_role=actor.role, actor_id=actor.user_id, action="update_profile", target_type="user", target_id=user.id))
+    db.commit()
     return {"user": serialize_user(user)}
 
 

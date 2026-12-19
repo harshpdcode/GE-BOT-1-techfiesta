@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, ChevronDown, ExternalLink, HelpCircle, ShieldAlert, ShieldCheck, Sprout } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { InterventionItem } from "../../lib/api";
@@ -36,13 +36,12 @@ export function Card({ className = "", children }: { className?: string; childre
   );
 }
 
-export function ExpandableCard({ title, value, icon, children, open, onToggle, className = "" }: { title: string; value: React.ReactNode; icon?: React.ReactNode; children?: React.ReactNode; open: boolean; onToggle: () => void; className?: string }) {
+export function ExpandableCard({ title, value, icon, open, onToggle, className = "" }: { title: string; value: React.ReactNode; icon?: React.ReactNode; open: boolean; onToggle: () => void; className?: string }) {
   return <motion.section layout whileHover={{ y: -2 }} transition={{ duration: 0.18 }} className={`self-start overflow-hidden rounded-[20px] border border-borderline bg-surface shadow-sm ${className}`}>
     <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-h-[76px] w-full items-center justify-between gap-3 p-4 text-left">
       <span className="flex min-w-0 items-center gap-3">{icon}<span className="min-w-0"><span className="block text-xs font-semibold text-muted">{title}</span><span className="block truncate text-lg font-bold text-ink">{value}</span></span></span>
       <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
     </button>
-    <AnimatePresence initial={false}>{open && <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }} className="overflow-hidden"><div className="border-t border-borderline px-4 py-3 text-sm text-muted">{children}</div></motion.div>}</AnimatePresence>
   </motion.section>;
 }
 

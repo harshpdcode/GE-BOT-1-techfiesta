@@ -44,7 +44,7 @@ from apps.api.models import (
     TranslationReview,
     User,
 )
-from apps.api.services.auth_service import hash_password, hash_token, serialize_user
+from apps.api.services.auth_service import hash_password, hash_token, normalize_email, serialize_user
 from apps.api.services.demo_mode import ensure_farmer_demo_history
 from apps.api.services.classifier_service import get_classifier_service
 from apps.api.services.gemini_service import get_gemini_service
@@ -56,6 +56,11 @@ from apps.api.utils.auth import Actor, require_roles
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 settings = get_settings()
 logger = logging.getLogger(__name__)
+
+
+class AdminUserUpdate(BaseModel):
+    name: str = PydField(..., min_length=2, max_length=120)
+    email: str | None = PydField(default=None, max_length=160)
 
 
 def _safe_geojson(raw: str | None) -> Any:
@@ -345,6 +350,30 @@ def admin_get_user_full_record(user_id: str, actor: Actor = Depends(require_role
         "escalations": [{"id": e.id, "status": e.status, "urgency": e.urgency, "reason": e.reason, "expert_reply": e.expert_reply} for e in escalations],
         "audit_activity": [{"id": a.id, "action": a.action, "actor_id": a.actor_id, "target_type": a.target_type, "created_at": a.created_at.isoformat()} for a in activity],
     }
+
+
+@router.patch("/users/{user_id}")
+def admin_update_user(
+    user_id: str,
+    payload: AdminUserUpdate,
+    actor: Actor = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> dict[str, Any]:
+    user = db.query(User).filter(User.id == user_id).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found.")
+    name = payload.name.strip()
+    if len(name) < 2:
+        raise HTTPException(status_code=400, detail="Name must be at least 2 characters.")
+    email = normalize_email(payload.email)
+    if email and db.query(User).filter(User.email == email, User.id != user.id).first():
+        raise HTTPException(status_code=409, detail="That email is already used by another account.")
+    before = {"name": user.name, "email": user.email}
+    user.name = name
+    user.email = email
+    _audit(db, actor, "admin_update_user_profile", "user", user.id, {"before": before, "after": {"name": name, "email": email}})
+    db.commit()
+    return {"user": serialize_user(user)}
 
 
 @router.patch("/users/{user_id}/demo-access")

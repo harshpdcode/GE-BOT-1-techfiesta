@@ -391,6 +391,12 @@ export const api = {
     ),
   csrf: () => req<{ csrf_token: string }>("/api/auth/csrf"),
   me: () => req<{ user: AuthUser }>("/api/auth/me"),
+  updateProfile: (body: { name: string; email: string | null }) =>
+    req<{ user: AuthUser }>("/api/auth/profile", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   login: (body: { identifier: string; password: string }) =>
     req<{ user: AuthUser; csrf_token: string }>("/api/auth/login", {
       method: "POST",
@@ -546,6 +552,12 @@ export const api = {
     return req<{ users: any[] }>(`/api/admin/users?${qs.toString()}`);
   },
   adminUserDetail: (userId: string) => req<any>(`/api/admin/users/${userId}`),
+  adminUpdateUser: (userId: string, body: { name: string; email: string | null }) =>
+    req<{ user: AuthUser }>(`/api/admin/users/${userId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    }),
   adminSetUserDemoAccess: (userId: string, enabled: boolean) => req<any>(`/api/admin/users/${userId}/demo-access?enabled=${enabled}`, { method: "PATCH" }),
   demoAccess: () => req<{ enabled: boolean; robot_count: number; robots: any[]; fields: any[] }>("/api/auth/demo-access"),
   adminSetUserStatus: (userId: string, isActive: boolean) =>

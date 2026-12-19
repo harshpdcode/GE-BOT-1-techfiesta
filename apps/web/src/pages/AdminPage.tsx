@@ -43,6 +43,8 @@ export function AdminPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [userSearch, setUserSearch] = useState("");
   const [selectedUser, setSelectedUser] = useState<any>(null);
+  const [adminUserDraft, setAdminUserDraft] = useState({ name: "", email: "" });
+  const [savingUserProfile, setSavingUserProfile] = useState(false);
   const [editingFarmId, setEditingFarmId] = useState<string>("");
   const [tempPwInfo, setTempPwInfo] = useState<string>("");
 
@@ -237,7 +239,10 @@ export function AdminPage() {
                         <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
-                          onClick={() => api.adminUserDetail(u.id).then(setSelectedUser)}
+                          onClick={() => api.adminUserDetail(u.id).then((detail) => {
+                            setSelectedUser(detail);
+                            setAdminUserDraft({ name: detail.user?.name || "", email: detail.user?.email || "" });
+                          })}
                           className="px-2 py-1 rounded-lg bg-accent-soft text-accent-deep font-bold min-h-[30px]"
                         >
                           Inspect
@@ -272,6 +277,27 @@ export function AdminPage() {
                     </div>
                     <StatusPill tone={selectedUser.user.is_active ? "healthy" : "unknown"} label={selectedUser.user.is_active ? "Active" : "Disabled"} />
                   </div>
+                  <form
+                    className="grid gap-2 rounded-xl border border-borderline bg-canvas p-3 sm:grid-cols-2"
+                    onSubmit={async (event) => {
+                      event.preventDefault();
+                      setSavingUserProfile(true);
+                      try {
+                        const result = await api.adminUpdateUser(selectedUser.user.id, { name: adminUserDraft.name.trim(), email: adminUserDraft.email.trim() || null });
+                        setSelectedUser((current: any) => current ? { ...current, user: result.user } : current);
+                        setUsers((current) => current.map((item) => item.id === result.user.id ? { ...item, ...result.user } : item));
+                        setNotice(`Updated name and email for ${result.user.name}.`);
+                      } catch (error: any) {
+                        setNotice(error?.message || "Could not update this user.");
+                      } finally {
+                        setSavingUserProfile(false);
+                      }
+                    }}
+                  >
+                    <label className="text-xs font-semibold text-muted">Edit name<input required minLength={2} maxLength={120} value={adminUserDraft.name} onChange={(event) => setAdminUserDraft((draft) => ({ ...draft, name: event.target.value }))} className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+                    <label className="text-xs font-semibold text-muted">Edit email<input type="email" maxLength={160} value={adminUserDraft.email} onChange={(event) => setAdminUserDraft((draft) => ({ ...draft, email: event.target.value }))} placeholder="Optional email" className="mt-1 w-full rounded-lg border border-borderline bg-surface px-2.5 py-2 text-sm font-normal text-ink"/></label>
+                    <Button type="submit" disabled={savingUserProfile || adminUserDraft.name.trim().length < 2} className="text-xs py-1.5 min-h-[36px] sm:col-span-2 sm:justify-self-start">{savingUserProfile ? "Saving…" : "Save name and email"}</Button>
+                  </form>
                   <div className="flex flex-wrap gap-2 text-xs">
                     <Button
                       variant="secondary"
