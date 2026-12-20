@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from functools import lru_cache
+import os
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
+RUNTIME_DATA_DIR = Path(os.environ.get("VERCEL_RUNTIME_DATA_DIR", "/tmp/ge-bot-1")) if os.environ.get("VERCEL") else ROOT_DIR / "apps" / "api"
 
 
 class Settings(BaseSettings):
@@ -59,10 +61,10 @@ class Settings(BaseSettings):
     # Configurable knowledge / ML paths
     knowledge_dir: Path = ROOT_DIR / "knowledge"
     ml_dir: Path = ROOT_DIR / "ml"
-    uploads_dir: Path = ROOT_DIR / "apps" / "api" / "uploads"
-    reports_dir: Path = ROOT_DIR / "apps" / "api" / "reports_out"
-    feedback_dir: Path = ROOT_DIR / "ml" / "feedback"
-    tts_cache_dir: Path = ROOT_DIR / "apps" / "api" / "tts_cache"
+    uploads_dir: Path = RUNTIME_DATA_DIR / "uploads"
+    reports_dir: Path = RUNTIME_DATA_DIR / "reports_out"
+    feedback_dir: Path = (RUNTIME_DATA_DIR / "feedback") if os.environ.get("VERCEL") else ROOT_DIR / "ml" / "feedback"
+    tts_cache_dir: Path = RUNTIME_DATA_DIR / "tts_cache"
 
 
 @lru_cache(maxsize=1)
