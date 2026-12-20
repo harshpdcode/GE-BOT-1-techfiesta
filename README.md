@@ -12,7 +12,7 @@
 ```powershell
 # 1. Virtual environment & dependencies
 python -m venv .venv
-.\.venv\Scripts\pip.exe install -r requirements.txt
+.\.venv\Scripts\pip.exe install -r requirements-ml.txt
 
 # 2. Configure .env (GEMINI_API_KEY stays server-side only)
 copy .env.example .env
