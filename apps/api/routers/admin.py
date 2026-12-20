@@ -821,7 +821,10 @@ def admin_or_owner_download_farm_pdf(
         raise HTTPException(status_code=404, detail="Farm not found.")
     if actor.role != "admin" and farm.user_id != actor.user_id:
         raise HTTPException(status_code=403, detail="Cannot download another farmer's report.")
-    rec = generate_farm_pdf_report(db, farm, actor_id=actor.user_id, language=language)
+    try:
+        rec = generate_farm_pdf_report(db, farm, actor_id=actor.user_id, language=language)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=501, detail=str(exc)) from exc
     _audit(db, actor, "download_farm_report", "farm", farm_id, {"report_id": rec.id, "language": language})
     db.commit()
     return FileResponse(rec.file_path, media_type="application/pdf", filename=Path(rec.file_path).name)

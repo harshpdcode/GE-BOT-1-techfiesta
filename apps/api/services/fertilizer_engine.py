@@ -7,8 +7,6 @@ import json
 import math
 from typing import Any
 
-from scipy.optimize import linprog
-
 from apps.api.config import get_settings
 
 SQM_PER_HA = 10000.0
@@ -174,38 +172,32 @@ def compute_fertilizer_plan(
     if not usable:
         usable = matching  # Fallback if all blocked, keep warning visible
 
-    # 4. Bounded LP Optimization minimizing cost + penalized unmet nutrient slack (respecting practical max kg/ha!)
-    # Decision vars: [x_0, ..., x_{m-1} (kg/ha per product), slack_n, slack_p, slack_k]
+    # 4. Bounded cost-first nutrient allocation, respecting practical maximum rates.
     m = len(usable)
-    c_cost = []
-    bounds = []
-    for p in usable:
-        price_per_kg = float(p["price_per_bag"]) / max(1.0, float(p["bag_kg"]))
-        c_cost.append(price_per_kg)
-        cap_ha = float(p.get("max_practical_kg_ha", 5000.0))
-        bounds.append((0.0, cap_ha))
-
-    # Huge slack penalty so LP maximizes nutrient coverage within practical caps at minimum cost
-    slack_penalty = 500.0
-    c_cost.extend([slack_penalty, slack_penalty, slack_penalty])
-    bounds.extend([(0.0, None), (0.0, None), (0.0, None)])
-
-    # Inequality -A_ub @ var <= -target  <=> sum(x_i * avail_nutr_i) + slack >= target
-    a_ub = []
-    b_ub = [-target_n_ha, -target_p_ha, -target_k_ha]
-    for nut_idx, (pct_key, avail_key) in enumerate([("n_pct", "n"), ("p_pct", "p"), ("k_pct", "k")]):
-        row = []
-        af = float(avail_cfg[avail_key])
-        for p in usable:
-            eff = (float(p[pct_key]) / 100.0) * af
-            row.append(-eff)
-        slack_vec = [0.0, 0.0, 0.0]
-        slack_vec[nut_idx] = -1.0
-        row.extend(slack_vec)
-        a_ub.append(row)
-
-    res = linprog(c=c_cost, A_ub=a_ub, b_ub=b_ub, bounds=bounds, method="highs")
-    rates_ha = list(res.x[:m]) if res.success else [min(float(p["max_practical_kg_ha"]), 2500.0) for p in usable]
+    # Small bounded cost-first solver keeps the API usable on serverless hosts
+    # that disallow SciPy's large native package. Nutrient shortfalls remain
+    # visible in the existing plan output and are not presented as exact soil science.
+    rates_ha = [0.0] * m
+    remaining = [target_n_ha, target_p_ha, target_k_ha]
+    for nutrient_index, (pct_key, avail_key) in enumerate((("n_pct", "n"), ("p_pct", "p"), ("k_pct", "k"))):
+        candidates = sorted(
+            range(m),
+            key=lambda i: float(usable[i]["price_per_bag"]) / max(
+                1e-6,
+                float(usable[i][pct_key]) / 100.0 * float(avail_cfg[avail_key]),
+            ),
+        )
+        for i in candidates:
+            product = usable[i]
+            efficiency = float(product[pct_key]) / 100.0 * float(avail_cfg[avail_key])
+            if efficiency <= 0 or remaining[nutrient_index] <= 0:
+                continue
+            cap = float(product.get("max_practical_kg_ha", 5000.0))
+            add_rate = min(cap - rates_ha[i], remaining[nutrient_index] / efficiency)
+            if add_rate > 0:
+                rates_ha[i] += add_rate
+                for j, (other_pct, other_key) in enumerate((("n_pct", "n"), ("p_pct", "p"), ("k_pct", "k"))):
+                    remaining[j] = max(0.0, remaining[j] - add_rate * float(product[other_pct]) / 100.0 * float(avail_cfg[other_key]))
 
     # 5. Round up to whole bags for the plot's actual area & enforce high C:N warning
     lines = []

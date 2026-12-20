@@ -9,10 +9,8 @@ dependencies = [
   "httpx==0.29.0",
   "numpy==2.5.4",
   "onnxruntime==1.32.0",
-  "opencv-python-headless==5.1.0.95",
   "openpyxl==3.1.5",
   "Pillow==13.0.0",
-  "playwright==1.66.0",
   "psycopg[binary]==3.3.10",
   "pydantic==2.14.4",
   "pydantic-settings==2.16.4",
@@ -21,7 +19,6 @@ dependencies = [
   "python-dotenv==1.2.4",
   "python-multipart==0.0.34",
   "PyYAML==6.0.5",
-  "scipy==1.18.1",
   "shapely==2.2.0",
   "SQLAlchemy==2.1.10",
 ]

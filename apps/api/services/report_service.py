@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 from openpyxl import Workbook
-from playwright.sync_api import sync_playwright
 from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
@@ -219,14 +218,7 @@ th {{ background: #F7F6F2; font-weight: bold; }}
 
 
 def render_pdf_from_html(html_text: str, out_path: Path) -> Path:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.set_content(html_text, wait_until="load")
-        page.pdf(path=str(out_path), format="A4", print_background=True, margin={"top": "12mm", "bottom": "12mm", "left": "10mm", "right": "10mm"})
-        browser.close()
-    return out_path
+    raise RuntimeError("PDF generation is unavailable in the free serverless deployment; use the CSV/XLSX export.")
 
 
 def generate_farm_pdf_report(db: Session, farm: Farm, actor_id: str, language: str = "en") -> ReportRecord:

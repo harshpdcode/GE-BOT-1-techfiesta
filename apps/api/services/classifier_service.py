@@ -6,7 +6,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-import cv2
 import numpy as np
 import onnxruntime as ort
 import yaml
@@ -65,7 +64,7 @@ class ClassifierService:
     def _preprocess(self, image_path: Path) -> tuple[np.ndarray, np.ndarray]:
         with Image.open(image_path) as im:
             rgb = im.convert("RGB")
-            bgr = cv2.cvtColor(np.array(rgb), cv2.COLOR_RGB2BGR)
+            bgr = np.asarray(rgb, dtype=np.uint8)[:, :, ::-1].copy()
             w, h = rgb.size
             size = int(self.classes_meta.get("input_size", 224))
             scale = 256.0 / min(w, h)
@@ -81,7 +80,8 @@ class ClassifierService:
         return tensor, bgr
 
     def analyze_image(self, image_path: Path, crop_id: str | None = None, bypass_quality_gate: bool = False) -> dict[str, Any]:
-        bgr = cv2.imread(str(image_path))
+        with Image.open(image_path) as im:
+            bgr = np.asarray(im.convert("RGB"), dtype=np.uint8)[:, :, ::-1].copy()
         quality = check_image_quality(bgr)
         if not quality["ok"] and not bypass_quality_gate:
             return {

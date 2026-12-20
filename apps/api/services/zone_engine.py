@@ -7,8 +7,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-import cv2
 import numpy as np
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from apps.api.config import get_settings
@@ -23,10 +23,11 @@ def load_zone_rules() -> dict[str, Any]:
 def compute_canopy_exg(image_path: Path) -> float | None:
     """Compute mean normalized Excess-Green Index (2G - R - B) / 255 as a relative canopy indicator."""
     try:
-        bgr = cv2.imread(str(image_path))
-        if bgr is None or bgr.size == 0:
+        with Image.open(image_path) as image:
+            rgb = np.asarray(image.convert("RGB"), dtype=np.float32) / 255.0
+        if rgb.size == 0:
             return None
-        b, g, r = cv2.split(bgr.astype(np.float32) / 255.0)
+        r, g, b = rgb[:, :, 0], rgb[:, :, 1], rgb[:, :, 2]
         exg = 2.0 * g - r - b
         return round(float(np.mean(exg)), 4)
     except Exception:

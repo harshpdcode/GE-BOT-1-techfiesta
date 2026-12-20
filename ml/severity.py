@@ -2,8 +2,12 @@
 
 from __future__ import annotations
 
-import cv2
 import numpy as np
+from PIL import Image, ImageFilter
+
+
+def _rgb_image(bgr: np.ndarray) -> Image.Image:
+    return Image.fromarray(np.asarray(bgr[:, :, ::-1], dtype=np.uint8), mode="RGB")
 
 
 def check_image_quality(bgr: np.ndarray) -> dict:
@@ -11,14 +15,18 @@ def check_image_quality(bgr: np.ndarray) -> dict:
     if bgr is None or bgr.size == 0:
         return {"ok": False, "reason": "unreadable_image", "blur_score": 0.0, "brightness": 0.0, "leaf_coverage_pct": 0.0}
 
-    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
-    blur_score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    gray = np.asarray(_rgb_image(bgr).convert("L"), dtype=np.float32)
+    laplacian = (
+        gray[1:-1, :-2] + gray[1:-1, 2:] + gray[:-2, 1:-1] + gray[2:, 1:-1]
+        - 4.0 * gray[1:-1, 1:-1]
+    )
+    blur_score = float(laplacian.var()) if laplacian.size else 0.0
     brightness = float(gray.mean())
 
-    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
-    # Plant tissue mask (green + yellow/brown foliage hues excluding dark/sky background)
-    h, s, v = cv2.split(hsv)
-    foliage_mask = (h >= 10) & (h <= 95) & (s >= 25) & (v >= 25)
+    hsv = np.asarray(_rgb_image(bgr).convert("HSV"), dtype=np.uint8)
+    h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
+    # Pillow hue is 0..255; convert the prior OpenCV hue range (0..179) proportionally.
+    foliage_mask = (h >= 14) & (h <= 135) & (s >= 25) & (v >= 25)
     leaf_coverage_pct = float(foliage_mask.mean() * 100.0)
 
     if blur_score < 35.0:
@@ -77,24 +85,20 @@ def estimate_severity(bgr: np.ndarray, is_healthy: bool = False) -> dict:
     if bgr is None or bgr.size == 0:
         return {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": 0.0, "note": "estimate from this photo"}
 
-    resized = cv2.resize(bgr, (256, 256))
-    hsv = cv2.cvtColor(resized, cv2.COLOR_BGR2HSV)
-    h, s, v = cv2.split(hsv)
+    hsv = np.asarray(_rgb_image(bgr).resize((256, 256)).convert("HSV"), dtype=np.uint8)
+    h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
 
     # Healthy green leaf pixels (H: 34..90 in OpenCV 0..179 scale, S>=35, V>=30)
-    green_mask = (h >= 34) & (h <= 92) & (s >= 35) & (v >= 30)
+    green_mask = (h >= 48) & (h <= 131) & (s >= 35) & (v >= 30)
     # Symptomatic lesion/chlorosis/rust/necrotic tissue on leaf:
     # yellow/orange/brown/dark-necrotic with saturation or dark value inside plant region
-    yellow_brown_mask = (h >= 5) & (h < 34) & (s >= 35) & (v >= 25)
+    yellow_brown_mask = (h >= 7) & (h < 48) & (s >= 35) & (v >= 25)
     # Dark necrotic spots inside leaf interior (morphological close fills interior holes without expanding border)
-    foliage_union = (
-        cv2.morphologyEx(
-            (green_mask | yellow_brown_mask).astype(np.uint8),
-            cv2.MORPH_CLOSE,
-            np.ones((15, 15), np.uint8),
-        )
-        > 0
-    )
+    foliage_pixels = ((green_mask | yellow_brown_mask).astype(np.uint8) * 255)
+    foliage_image = Image.fromarray(foliage_pixels, mode="L")
+    foliage_union = np.asarray(
+        foliage_image.filter(ImageFilter.MaxFilter(15)).filter(ImageFilter.MinFilter(15))
+    ) > 0
     dark_necrotic = foliage_union & (v < 70) & (s < 160) & (~green_mask) & (~yellow_brown_mask)
 
     lesion_mask = yellow_brown_mask | dark_necrotic
