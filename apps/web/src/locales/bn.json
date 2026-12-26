@@ -167,7 +167,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "সাম্প্রতিক মাঠের কার্যকলাপ",
+    "no_activity": "এই নির্বাচনের জন্য সাম্প্রতিক কোনো স্ক্যান বা টহল নেই।",
+    "patrol_event": "রোবট টহল",
+    "scan_event": "পাতা পরীক্ষা"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "মডেলের ইঙ্গিত",
+    "model_score": "সেরা মিল: {{score}}%",
+    "model_signal_strong": "ছবিতে মডেলটি স্পষ্ট দৃশ্যগত মিল পেয়েছে। এটি প্রাথমিক পরীক্ষা, নিশ্চিত রোগ নির্ণয় নয়।",
+    "model_signal_cautious": "দৃশ্যগত মিল নিশ্চিত নয়। চিকিৎসার আগে অন্য গাছের সঙ্গে তুলনা করুন এবং বিশেষজ্ঞের পরামর্শ নিন।",
+    "crop_context": "নির্বাচিত ফসল: {{crop}}"
   },
   "settings": {
     "title": "Settings & Accessibility",

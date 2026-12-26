@@ -167,7 +167,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "சமீபத்திய வயல் செயல்பாடு",
+    "no_activity": "இந்தத் தேர்வுக்கு சமீபத்திய ஸ்கேன் அல்லது ரோந்து இல்லை.",
+    "patrol_event": "ரோபோ ரோந்து",
+    "scan_event": "இலை பரிசோதனை"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "மாதிரி குறிப்பு",
+    "model_score": "சிறந்த பொருத்தம்: {{score}}%",
+    "model_signal_strong": "படத்தில் தெளிவான காட்சி பொருத்தத்தை மாதிரி கண்டுள்ளது. இது ஆரம்பச் சோதனை மட்டுமே; உறுதியான நோயறிதல் அல்ல.",
+    "model_signal_cautious": "காட்சி பொருத்தம் உறுதியில்லை. சிகிச்சைக்கு முன் மற்ற செடிகளுடன் ஒப்பிட்டு நிபுணரிடம் கேளுங்கள்.",
+    "crop_context": "தேர்ந்தெடுத்த பயிர்: {{crop}}"
   },
   "settings": {
     "title": "Settings & Accessibility",

@@ -167,7 +167,11 @@
     "open_full": "पूर्ण साधन उघडा",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "शेतातील अलीकडील हालचाल",
+    "no_activity": "या निवडीसाठी अलीकडे स्कॅन किंवा गस्त नाही.",
+    "patrol_event": "रोबोट गस्त",
+    "scan_event": "पान तपासणी"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "प्राथमिक सल्ला — तज्ज्ञ तपासणी आवश्यक",
       "retake_required": "फोटो स्पष्ट नाही — कृपया पुन्हा काढा"
     },
-    "simple_mode_on": "अति सोपे रूप"
+    "simple_mode_on": "अति सोपे रूप",
+    "model_signal_title": "मॉडेलचा संकेत",
+    "model_score": "सर्वोत्तम जुळणी: {{score}}%",
+    "model_signal_strong": "मॉडेलला फोटोमध्ये स्पष्ट दृश्य जुळणी दिसते. हा प्राथमिक तपास आहे, निश्चित निदान नाही.",
+    "model_signal_cautious": "दृश्य जुळणी निश्चित नाही. उपचारापूर्वी इतर झाडांशी तुलना करा आणि तज्ज्ञांचा सल्ला घ्या.",
+    "crop_context": "निवडलेले पीक: {{crop}}"
   },
   "settings": {
     "title": "सेटिंग्ज आणि सोय",

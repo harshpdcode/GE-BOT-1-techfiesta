@@ -167,7 +167,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "ಇತ್ತೀಚಿನ ಹೊಲದ ಚಟುವಟಿಕೆ",
+    "no_activity": "ಈ ಆಯ್ಕೆಗೆ ಇತ್ತೀಚಿನ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಗಸ್ತು ಇಲ್ಲ.",
+    "patrol_event": "ರೋಬೋಟ್ ಗಸ್ತು",
+    "scan_event": "ಎಲೆ ಸ್ಕ್ಯಾನ್"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "ಮಾದರಿಯ ಸೂಚನೆ",
+    "model_score": "ಅತ್ಯುತ್ತಮ ಹೊಂದಾಣಿಕೆ: {{score}}%",
+    "model_signal_strong": "ಚಿತ್ರದಲ್ಲಿ ಮಾದರಿಗೆ ಸ್ಪಷ್ಟ ದೃಶ್ಯ ಹೊಂದಾಣಿಕೆ ಕಂಡಿದೆ. ಇದು ಪ್ರಾಥಮಿಕ ತಪಾಸಣೆ ಮಾತ್ರ, ಖಚಿತ ರೋಗನಿರ್ಣಯವಲ್ಲ.",
+    "model_signal_cautious": "ದೃಶ್ಯ ಹೊಂದಾಣಿಕೆ ಖಚಿತವಿಲ್ಲ. ಚಿಕಿತ್ಸೆಗೂ ಮೊದಲು ಇತರ ಸಸ್ಯಗಳೊಂದಿಗೆ ಹೋಲಿಸಿ ತಜ್ಞರನ್ನು ಕೇಳಿ.",
+    "crop_context": "ಆಯ್ದ ಬೆಳೆ: {{crop}}"
   },
   "settings": {
     "title": "Settings & Accessibility",

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CloudRain, ArrowLeft } from "lucide-react";
 import { api } from "../lib/api";
-import { Button, Card, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, Skeleton, StatusPill } from "../components/ui/Primitives";
 
 export function FieldDetailPage() {
   const { id } = useParams();
@@ -15,7 +15,7 @@ export function FieldDetailPage() {
     api.fieldRisk(id).then(setRisk).catch(() => {});
   }, [id]);
 
-  if (!detail) return <Card>Loading field details...</Card>;
+  if (!detail) return <div className="space-y-4" role="status" aria-label="Loading field details"><Skeleton className="h-7 w-32"/><Skeleton className="h-28 rounded-2xl"/><Skeleton className="h-40 rounded-2xl"/><Skeleton className="h-64 rounded-2xl"/></div>;
   const { field, scans, alerts, escalations } = detail;
 
   return (

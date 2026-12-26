@@ -7,7 +7,7 @@ import { api, ScanResult } from "../lib/api";
 import { speakText, stopSpeaking } from "../lib/voice";
 import { getScanGuidance } from "../lib/scanGuidance";
 import { useAppPrefs } from "../AppContext";
-import { ActionCard, Button, Card, Gauge, StatusPill } from "../components/ui/Primitives";
+import { ActionCard, Button, Card, Gauge, Skeleton, StatusPill } from "../components/ui/Primitives";
 
 export function ResultPage() {
   const { id } = useParams();
@@ -41,8 +41,10 @@ export function ResultPage() {
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto space-y-4">
-        <div className="h-36 rounded-[18px] bg-borderline/50 animate-pulse" />
-        <div className="h-44 rounded-[18px] bg-borderline/50 animate-pulse" />
+        <div className="flex justify-between gap-3"><Skeleton className="h-5 w-32" /><Skeleton className="h-7 w-40 rounded-full" /></div>
+        <Card><div className="flex gap-4"><Skeleton className="h-32 w-32 shrink-0 rounded-xl" /><div className="flex-1 space-y-3"><Skeleton className="h-6 w-40 rounded-full" /><Skeleton className="h-7 w-64 max-w-full" /><Skeleton className="h-11 w-28 rounded-xl" /></div></div><Skeleton className="mt-5 h-16" /></Card>
+        <Skeleton className="h-32 rounded-[18px]" />
+        <Skeleton className="h-52 rounded-[18px]" />
       </div>
     );
   }
@@ -206,6 +208,23 @@ export function ResultPage() {
           )}
         </Card>
       </motion.div>
+
+      {!rejectedNonLeaf && scan.predictions?.[0] && (
+        <Card className="space-y-2 border-accent/20 bg-accent-soft/20">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-ink">{t("result.model_signal_title")}</h2>
+            <span className="rounded-full border border-borderline bg-surface px-3 py-1 text-xs font-bold text-muted">
+              {t("result.model_score", { score: Math.round(scan.predictions[0].probability * 100) })}
+            </span>
+          </div>
+          <p className="text-sm leading-relaxed text-muted">
+            {scan.decision_state === "likely" || scan.decision_state === "healthy"
+              ? t("result.model_signal_strong")
+              : t("result.model_signal_cautious")}
+          </p>
+          {scan.crop_local_name && <p className="text-xs font-semibold text-ink">{t("result.crop_context", { crop: scan.crop_local_name })}</p>}
+        </Card>
+      )}
 
       {/* Very Simple Mode shows only 1 step + audio */}
       {simpleMode ? (

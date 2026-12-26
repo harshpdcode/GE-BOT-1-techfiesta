@@ -28,7 +28,7 @@ import { listQueuedScans, syncQueuedScans } from "../lib/offlineQueue";
 import { speakText } from "../lib/voice";
 import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
-import { Button, Card, EmptyStateIllustration, ExpandableCard, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
+import { Button, Card, EmptyStateIllustration, ExpandableCard, ProvenanceBadge, Skeleton, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
 
@@ -186,6 +186,15 @@ export function HomePage() {
     );
   }
 
+  if (loadingDash && !dash) {
+    return <section className="space-y-4" role="status" aria-label="Loading farm dashboard">
+      <Skeleton className="h-20 rounded-2xl" />
+      <div className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-24 rounded-2xl" />)}</div>
+      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div>
+      <div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-52 rounded-2xl" /><Skeleton className="h-52 rounded-2xl" /></div>
+    </section>;
+  }
+
   const farms = dash?.farms || [];
   const activeFarm = dash?.active_farm || null;
   const plots = dash?.plots || [];
@@ -201,6 +210,10 @@ export function HomePage() {
   const expertCases = dash?.expert_cases || [];
   const nextCropTop = dash?.latest_next_crop?.top_3?.[0] || null;
   const latestPlan = dash?.latest_fertilizer_plan || null;
+  const activity = [
+    ...(dash?.patrol_history || []).map((item: any) => ({ ...item, kind: "patrol", at: item.started_at })),
+    ...(dash?.recent_scans || []).map((item: any) => ({ ...item, kind: "scan", at: item.created_at })),
+  ].filter((item: any) => item.at).sort((a: any, b: any) => new Date(b.at).getTime() - new Date(a.at).getTime()).slice(0, 8);
 
   const locationLine = activeFarm
     ? [activeFarm.village, activeFarm.taluka, activeFarm.district].filter(Boolean).join(", ")
@@ -422,6 +435,24 @@ export function HomePage() {
           </Card>
         </div>
       </div>
+
+      <Card className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-bold text-ink"><Calendar className="h-5 w-5 text-accent" />{t("dashboard.activity_title")}</h2>
+          <span className="text-xs text-muted">{activePlot?.name || activeFarm?.name || ""}</span>
+        </div>
+        {activity.length === 0 ? <p className="text-sm text-muted">{t("dashboard.no_activity")}</p> : <ol className="relative space-y-2 border-l border-borderline pl-4">
+          {activity.map((item: any) => <li key={`${item.kind}-${item.id}`} className="relative rounded-xl bg-canvas p-3">
+            <span className="absolute -left-[1.34rem] top-4 h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent" />
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0"><div className="text-xs font-bold uppercase tracking-wide text-accent">{item.kind === "patrol" ? t("dashboard.patrol_event") : t("dashboard.scan_event")}</div>
+                <div className="mt-1 font-semibold text-ink">{item.kind === "patrol" ? `${item.status || "completed"} · ${Math.round(item.distance_m || 0)} m · ${item.cells_covered || 0} cells` : `${getLocalCropName(item.crop_id, lang) || item.crop_id || "Crop"} · ${item.top_threat_id || item.decision_state}`}</div>
+                <div className="mt-1 text-xs text-muted">{new Date(item.at).toLocaleString()}</div></div>
+              <ProvenanceBadge source={item.source || (item.kind === "patrol" ? "robot" : "computed")} timestamp={item.at} />
+            </div>
+          </li>)}
+        </ol>}
+      </Card>
 
       {/* Soil and alerts follow the compact, expandable glance strip. */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

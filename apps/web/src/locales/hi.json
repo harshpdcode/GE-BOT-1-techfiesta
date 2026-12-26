@@ -167,7 +167,11 @@
     "open_full": "पूरा टूल खोलें",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "खेत की हाल की गतिविधि",
+    "no_activity": "इस चयन के लिए हाल में कोई स्कैन या गश्त नहीं हुई।",
+    "patrol_event": "रोबोट गश्त",
+    "scan_event": "पत्ती की जाँच"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "प्रारंभिक सलाह — विशेषज्ञ पुष्टि जरूरी",
       "retake_required": "फोटो साफ नहीं है — कृपया दोबारा लें"
     },
-    "simple_mode_on": "अति सरल दृश्य"
+    "simple_mode_on": "अति सरल दृश्य",
+    "model_signal_title": "मॉडल का संकेत",
+    "model_score": "शीर्ष मिलान: {{score}}%",
+    "model_signal_strong": "मॉडल को तस्वीर में स्पष्ट दृश्य मिलान दिखता है। यह प्रारंभिक जाँच है, पक्की बीमारी की पुष्टि नहीं।",
+    "model_signal_cautious": "दृश्य मिलान पक्का नहीं है। उपचार से पहले अन्य पौधों की तुलना करें और विशेषज्ञ से पूछें।",
+    "crop_context": "चुनी गई फसल: {{crop}}"
   },
   "settings": {
     "title": "सेटिंग्स और सुविधा",

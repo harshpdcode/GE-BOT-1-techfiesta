@@ -168,7 +168,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "Recent field activity",
+    "no_activity": "No recent scans or patrols for this selection.",
+    "patrol_event": "Robot patrol",
+    "scan_event": "Leaf scan"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -311,7 +315,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "Model signal",
+    "model_score": "Top match: {{score}}%",
+    "model_signal_strong": "The image model sees a clear visual match. This is a screening result, not a confirmed diagnosis.",
+    "model_signal_cautious": "The visual match is uncertain. Compare more plants and ask an expert before treatment.",
+    "crop_context": "Selected crop: {{crop}}"
   },
   "profile": {
     "title": "Your profile",

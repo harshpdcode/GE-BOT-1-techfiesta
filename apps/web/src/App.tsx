@@ -1,9 +1,10 @@
 import React, { Component, lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AlertTriangle, LoaderCircle, RotateCw } from "lucide-react";
+import { AlertTriangle, RotateCw } from "lucide-react";
 import { AppProvider } from "./AppContext";
 import { Layout } from "./components/Layout";
+import { Skeleton } from "./components/ui/Primitives";
 const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
 const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
@@ -48,12 +49,16 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
 
   return (
     <section className="grid min-h-[48vh] place-items-center" role="status" aria-live="polite">
-      <div className="w-full max-w-md rounded-2xl border border-borderline bg-surface p-6 text-center shadow-sm">
-        <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-          <LoaderCircle className="h-6 w-6 animate-spin" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-lg font-bold text-ink">Connecting to your workspace</h1>
-        <p className="mt-2 text-sm text-muted">Your farm pages will appear as soon as your session is ready.</p>
+      <div className="w-full max-w-3xl rounded-2xl border border-borderline bg-surface p-5 shadow-sm">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-11 w-11 rounded-xl" />
+          <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-64 max-w-full" /></div>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-24 rounded-xl" />)}
+        </div>
+        <Skeleton className="mt-4 h-48 rounded-xl" />
+        <p className="mt-4 text-center text-sm text-muted">Connecting to your workspace…</p>
         {slow && (
           <div className="mt-4 rounded-xl border border-status-amber/30 bg-amber-50 px-3 py-3 text-left text-sm text-amber-950">
             <div className="flex items-start gap-2">
@@ -72,11 +77,10 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
 
 function PageLoading() {
   return (
-    <section className="grid min-h-[40vh] place-items-center" role="status" aria-live="polite">
-      <div className="flex items-center gap-3 rounded-2xl border border-borderline bg-surface px-5 py-4 text-sm font-semibold text-ink shadow-sm">
-        <LoaderCircle className="h-5 w-5 animate-spin text-accent" aria-hidden="true" />
-        Loading this page…
-      </div>
+    <section className="mx-auto w-full max-w-6xl space-y-4" role="status" aria-live="polite" aria-label="Loading page">
+      <div className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-xl" /><div className="space-y-2"><Skeleton className="h-5 w-56" /><Skeleton className="h-3 w-72 max-w-full" /></div></div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
     </section>
   );
 }
@@ -95,8 +99,8 @@ function RequestActivity() {
     return () => { window.clearTimeout(showTimer); window.removeEventListener("gebot:network", onNetwork); };
   }, []);
   if (!pending) return null;
-  return <div className="fixed inset-x-0 top-0 z-[100] h-1 overflow-hidden bg-accent/15" role="status" aria-label="Loading farm data">
-    <div className="h-full w-1/3 animate-[loading-bar_1.2s_ease-in-out_infinite] rounded-full bg-accent" />
+  return <div className="pointer-events-none fixed right-4 top-[4.5rem] z-[100] w-52 rounded-xl border border-borderline bg-surface/95 p-2.5 shadow-lg backdrop-blur" role="status" aria-label="Loading farm data">
+    <div className="flex items-center gap-2.5"><Skeleton className="h-8 w-8 shrink-0 rounded-lg" /><div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-2.5 w-24" /><Skeleton className="h-2 w-36 max-w-full" /></div></div>
   </div>;
 }
 

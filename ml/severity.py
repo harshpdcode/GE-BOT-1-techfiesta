@@ -48,6 +48,24 @@ def check_image_quality(bgr: np.ndarray) -> dict:
     hsv = np.asarray(_rgb_image(bgr).resize((256, 256)).convert("HSV"), dtype=np.uint8)
     leaf_coverage_pct, center_coverage_pct, skin_coverage_pct = _leaf_color_coverage(hsv)
 
+    # Reject likely non-leaf inputs before blur/exposure messaging. A clear
+    # leg, hand, or object should not be described as a leaf photo that merely
+    # needs a better focus. When skin occupies a large share of the frame,
+    # require a stronger plant signal in the center.
+    if leaf_coverage_pct < 12.0 or center_coverage_pct < 10.0 or (
+        skin_coverage_pct > 24.0 and center_coverage_pct < 40.0
+    ):
+        return {
+            "ok": False,
+            "reason": "not_a_leaf",
+            "tip": "We could not confirm a clear leaf in the center of this photo. Frame one crop leaf closely in daylight, then try again.",
+            "blur_score": round(blur_score, 2),
+            "brightness": round(brightness, 2),
+            "leaf_coverage_pct": round(leaf_coverage_pct, 2),
+            "center_leaf_coverage_pct": round(center_coverage_pct, 2),
+            "skin_tone_coverage_pct": round(skin_coverage_pct, 2),
+        }
+
     if blur_score < 35.0:
         return {
             "ok": False,
@@ -75,22 +93,6 @@ def check_image_quality(bgr: np.ndarray) -> dict:
             "brightness": round(brightness, 2),
             "leaf_coverage_pct": round(leaf_coverage_pct, 2),
         }
-    # Reject likely non-leaf inputs before disease inference. A close-up leaf
-    # should occupy the center; green scenery elsewhere is not enough.
-    if leaf_coverage_pct < 12.0 or center_coverage_pct < 10.0 or (
-        skin_coverage_pct > 24.0 and center_coverage_pct < 22.0
-    ):
-        return {
-            "ok": False,
-            "reason": "not_a_leaf",
-            "tip": "We could not confirm a clear leaf in the center of this photo. Frame one crop leaf closely in daylight, then try again.",
-            "blur_score": round(blur_score, 2),
-            "brightness": round(brightness, 2),
-            "leaf_coverage_pct": round(leaf_coverage_pct, 2),
-            "center_leaf_coverage_pct": round(center_coverage_pct, 2),
-            "skin_tone_coverage_pct": round(skin_coverage_pct, 2),
-        }
-
     return {
         "ok": True,
         "reason": "ok",

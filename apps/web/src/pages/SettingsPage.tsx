@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppPrefs } from "../AppContext";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
-import { Button, Card } from "../components/ui/Primitives";
+import { Button, Card, Skeleton } from "../components/ui/Primitives";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { Bot, RefreshCw, Send, Wifi } from "lucide-react";
@@ -74,6 +74,12 @@ export function SettingsPage() {
   };
 
   const sendCommand = async () => {
+    const commandLabel = ROBOT_COMMANDS.find(([value]) => value === commandType)?.[1] || commandType;
+    if (commandType !== "fetch_status" && !robot?.connected) {
+      setRobotError("The robot is offline or its status is stale. Fetch a fresh status before sending a command.");
+      return;
+    }
+    if (["start_patrol", "resume_patrol", "return_to_base", "stop_patrol"].includes(commandType) && !window.confirm(`Confirm “${commandLabel}”? Check that the robot can move safely and its path is clear.`)) return;
     setBusy(true); setRobotError(""); setRobotMessage("");
     try {
       const result = await api.queueRobotCommand(commandType);
@@ -106,7 +112,7 @@ export function SettingsPage() {
           <button type="button" onClick={() => void loadRobot()} disabled={loadingRobot} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-borderline px-3 text-sm font-semibold disabled:opacity-50"><RefreshCw className={`h-4 w-4 ${loadingRobot ? "animate-spin" : ""}`}/>Fetch status</button>
         </div>
 
-        {loadingRobot ? <div className="rounded-xl bg-canvas p-4 text-sm text-muted" role="status">Loading robot details…</div> : !robot ? (
+        {loadingRobot ? <div className="space-y-3 rounded-xl border border-borderline bg-canvas p-4" role="status" aria-label="Loading robot details"><div className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-xl"/><div className="flex-1 space-y-2"><Skeleton className="h-4 w-40"/><Skeleton className="h-3 w-64 max-w-full"/></div></div><Skeleton className="h-16"/><Skeleton className="h-10 w-36"/></div> : !robot ? (
           <form onSubmit={pairRobot} className="space-y-3 rounded-xl border border-borderline bg-canvas p-4">
             <div><h3 className="font-bold text-ink">Connect a robot you received</h3><p className="mt-1 text-sm text-muted">Enter its serial number or the pairing code supplied by your administrator. This is available after setup too, including if you previously requested a robot visit.</p></div>
             <label className="block text-sm font-semibold text-ink">Robot serial number or pairing code<input required value={pairCode} onChange={(e) => setPairCode(e.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="GEBOT-2026-002 or pairing code" className="mt-1 w-full rounded-xl border border-borderline bg-surface px-3 py-2.5"/></label>
@@ -119,6 +125,8 @@ export function SettingsPage() {
               <span className={`rounded-full px-3 py-1 text-xs font-bold ${robot.connected ? "bg-emerald-100 text-emerald-900" : "bg-amber-100 text-amber-950"}`}>{robot.connected ? "Connected" : "Waiting for robot check-in"}</span>
             </div>
 
+            {!robot.connected && <div className="rounded-xl border border-status-amber/35 bg-amber-50 px-3 py-2.5 text-sm text-amber-950" role="status"><strong>Robot status is offline or stale.</strong> Refresh the status and wait for a recent check-in before sending movement commands. Only “Fetch status” can be queued while disconnected.</div>}
+
             <form onSubmit={saveIp} className="space-y-2 rounded-xl border border-borderline p-4">
               <label className="block text-sm font-semibold text-ink">Robot IP address<input value={robotIp} onChange={(e) => setRobotIp(e.target.value)} inputMode="decimal" placeholder="192.168.1.25" className="mt-1 w-full rounded-xl border border-borderline bg-canvas px-3 py-2.5"/></label>
               <p className="text-xs leading-5 text-muted">Save the robot’s IPv4 or IPv6 address for your connection record. Live status and command delivery use the robot’s authenticated check-in to GE-BOT-1; this hosted website cannot reach a private Wi-Fi address directly.</p>
@@ -127,7 +135,7 @@ export function SettingsPage() {
 
             <div className="space-y-3 rounded-xl border border-borderline p-4">
               <div><h3 className="font-bold text-ink">Send a robot command</h3><p className="mt-1 text-xs text-muted">Commands are queued and delivered when the robot agent checks in using its device token.</p></div>
-              <div className="flex flex-wrap gap-2"><select value={commandType} onChange={(e) => setCommandType(e.target.value)} className="min-h-11 flex-1 rounded-xl border border-borderline bg-canvas px-3 text-sm">{ROBOT_COMMANDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><Button onClick={() => void sendCommand()} disabled={busy}><Send className="h-4 w-4"/>{busy ? "Sending…" : "Queue command"}</Button></div>
+              <div className="flex flex-wrap gap-2"><select value={commandType} onChange={(e) => setCommandType(e.target.value)} className="min-h-11 flex-1 rounded-xl border border-borderline bg-canvas px-3 text-sm">{ROBOT_COMMANDS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><Button onClick={() => void sendCommand()} disabled={busy || (!robot.connected && commandType !== "fetch_status")}><Send className="h-4 w-4"/>{busy ? "Sending…" : "Queue command"}</Button></div>
               {commands.length > 0 && <div className="space-y-2"><h4 className="text-xs font-bold uppercase tracking-wide text-muted">Recent command history</h4>{commands.slice(0, 6).map((item) => <div key={item.id} className="flex flex-wrap justify-between gap-2 rounded-lg bg-canvas px-3 py-2 text-xs"><span className="font-semibold text-ink">{ROBOT_COMMANDS.find(([value]) => value === item.command_type)?.[1] || item.command_type}</span><span className="text-muted">{item.status} · {new Date(item.created_at).toLocaleString()}</span></div>)}</div>}
               {telemetry.length > 0 && <div className="text-xs text-muted">Latest reading: {new Date(telemetry[0].ts).toLocaleString()} · {telemetry[0].battery_v ?? robot.battery_v ?? "—"} V · {telemetry[0].mode || robot.mode || "unknown"}</div>}
             </div>

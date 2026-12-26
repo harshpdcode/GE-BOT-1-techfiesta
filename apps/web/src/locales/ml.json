@@ -167,7 +167,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "സമീപകാല കൃഷിയിട പ്രവർത്തനം",
+    "no_activity": "ഈ തിരഞ്ഞെടുപ്പിൽ സമീപകാല സ്കാനോ പട്രോളോ ഇല്ല.",
+    "patrol_event": "റോബോട്ട് പട്രോൾ",
+    "scan_event": "ഇല പരിശോധന"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "മോഡൽ സൂചന",
+    "model_score": "ഏറ്റവും നല്ല പൊരുത്തം: {{score}}%",
+    "model_signal_strong": "ചിത്രത്തിൽ മോഡലിന് വ്യക്തമായ ദൃശ്യ പൊരുത്തം കാണുന്നു. ഇത് പ്രാഥമിക പരിശോധന മാത്രമാണ്, സ്ഥിരീകരിച്ച രോഗനിർണയം അല്ല.",
+    "model_signal_cautious": "ദൃശ്യ പൊരുത്തം ഉറപ്പില്ല. ചികിത്സയ്ക്ക് മുമ്പ് മറ്റ് ചെടികളുമായി താരതമ്യം ചെയ്ത് വിദഗ്ധനോട് ചോദിക്കുക.",
+    "crop_context": "തിരഞ്ഞെടുത്ത വിള: {{crop}}"
   },
   "settings": {
     "title": "Settings & Accessibility",

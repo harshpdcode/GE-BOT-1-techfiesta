@@ -568,6 +568,16 @@ def queue_my_robot_command(payload: FarmerRobotCommandPayload, actor: Actor = De
     robot = db.query(Robot).filter(Robot.owner_user_id == actor.user_id).order_by(Robot.created_at.desc()).first()
     if not robot:
         raise HTTPException(status_code=404, detail="Pair a robot before sending it commands.")
+    # Never leave movement commands queued for a robot whose current state is unknown.
+    # It could reconnect later and execute a stale command after field conditions change.
+    if payload.command_type != "fetch_status":
+        last_seen = robot.last_seen_at
+        if last_seen is None:
+            raise HTTPException(status_code=409, detail="Robot has not checked in yet. Fetch status after its agent connects before sending a movement command.")
+        if last_seen.tzinfo is None:
+            last_seen = last_seen.replace(tzinfo=timezone.utc)
+        if datetime.now(timezone.utc) - last_seen > timedelta(minutes=settings.robot_offline_minutes):
+            raise HTTPException(status_code=409, detail="Robot is offline or its status is stale. Refresh its status before sending a movement command.")
     queued_count = db.query(RobotCommand).filter(RobotCommand.robot_id == robot.id, RobotCommand.status.in_(["queued", "delivered"])).count()
     if queued_count >= 10:
         raise HTTPException(status_code=429, detail="The robot has 10 commands awaiting acknowledgement. Wait for it to check in before sending more.")

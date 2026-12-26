@@ -167,7 +167,11 @@
     "open_full": "Open Full Tool",
     "empty_map": "Draw your farm boundary to unlock field zones and robot patrols.",
     "empty_patrol": "No patrol recorded yet. Tap Start Patrol or Scan Leaf to inspect cells.",
-    "empty_attention": "No active disease or soil stress recorded in the freshness window."
+    "empty_attention": "No active disease or soil stress recorded in the freshness window.",
+    "activity_title": "ఇటీవలి పొలం కార్యకలాపాలు",
+    "no_activity": "ఈ ఎంపికకు ఇటీవలి స్కాన్‌లు లేదా పహారా లేవు.",
+    "patrol_event": "రోబో పహారా",
+    "scan_event": "ఆకు స్కాన్"
   },
   "fields": {
     "subtitle": "Draw your farm boundary corner-by-corner on satellite imagery, split into plots, and assign standing crops.",
@@ -310,7 +314,12 @@
       "advisory_only": "Early guidance only — expert confirmation advised",
       "retake_required": "Photo unclear — please retake"
     },
-    "simple_mode_on": "Very Simple View"
+    "simple_mode_on": "Very Simple View",
+    "model_signal_title": "మోడల్ సూచన",
+    "model_score": "అత్యుత్తమ సరిపోలిక: {{score}}%",
+    "model_signal_strong": "చిత్రంలో మోడల్‌కు స్పష్టమైన దృశ్య సరిపోలిక కనిపించింది. ఇది ప్రాథమిక పరిశీలన మాత్రమే, నిర్ధారిత వ్యాధి నిర్ధారణ కాదు.",
+    "model_signal_cautious": "దృశ్య సరిపోలిక స్పష్టంగా లేదు. చికిత్సకు ముందు ఇతర మొక్కలతో పోల్చి నిపుణుడిని అడగండి.",
+    "crop_context": "ఎంచుకున్న పంట: {{crop}}"
   },
   "settings": {
     "title": "Settings & Accessibility",

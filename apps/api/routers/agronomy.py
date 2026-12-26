@@ -411,6 +411,11 @@ async def get_farmer_dashboard(
         db.query(Scan)
         .filter(Scan.user_id == active_farm.user_id)
     )
+    farm_plot_ids = [plot.id for plot in plots]
+    if farm_plot_ids:
+        own_scans_query = own_scans_query.filter(Scan.plot_id.in_(farm_plot_ids))
+    if active_plot:
+        own_scans_query = own_scans_query.filter(Scan.plot_id == active_plot.id)
     if not mock_mode:
         own_scans_query = own_scans_query.filter(Scan.simulated.is_(False))
     own_scans = own_scans_query.order_by(Scan.created_at.desc()).limit(15).all()
@@ -428,6 +433,19 @@ async def get_farmer_dashboard(
         }
         for s in own_scans
         if s.decision_state not in ("healthy",)
+    ]
+    recent_scans = [
+        {
+            "id": scan.id,
+            "plot_id": scan.plot_id,
+            "crop_id": scan.crop_id,
+            "decision_state": scan.decision_state,
+            "top_threat_id": scan.top_threat_id,
+            "source": scan.source,
+            "simulated": bool(scan.simulated),
+            "created_at": scan.created_at.isoformat() if scan.created_at else None,
+        }
+        for scan in own_scans[:8]
     ]
 
     # Anonymized nearby outbreak counts (~1 km rounded coordinates; NO other farmer names!)
@@ -519,6 +537,20 @@ async def get_farmer_dashboard(
             "last_cells_covered": last_patrol.cells_covered if last_patrol else 0,
             "last_source": last_patrol.source if last_patrol else None,
         },
+        "patrol_history": [
+            {
+                "id": session.id,
+                "status": session.status,
+                "started_at": session.started_at.isoformat() if session.started_at else None,
+                "ended_at": session.ended_at.isoformat() if session.ended_at else None,
+                "distance_m": session.distance_m,
+                "cells_covered": session.cells_covered,
+                "source": session.source,
+                "simulated": session.source == "simulator",
+            }
+            for session in patrols[:8]
+        ],
+        "recent_scans": recent_scans,
         "mock_mode": bool(mock_mode),
         "demo_farm_health": {"healthy": 18, "watch": 4, "unknown": 2} if mock_mode else None,
         "soil_snapshot": {
