@@ -1,3 +1,6 @@
+// Prototype only for an ESP32 + DHT11/analog-soil setup. The current robot
+// diagram uses a Jetson Nano and PLC and does not show an ESP32. Do not flash
+// this sketch on the current robot; see robot/HARDWARE_HANDOFF.md.
 #include <Arduino.h>
 #include <DHT.h>
 #include <esp_system.h>

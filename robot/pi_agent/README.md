@@ -1,5 +1,7 @@
 # Raspberry Pi live data agent
 
+> **Prototype for a different hardware layout. Do not install this for the current Jetson Nano + PLC robot.** See [`../HARDWARE_HANDOFF.md`](../HARDWARE_HANDOFF.md) for the current diagram-based architecture and required next steps.
+
 This agent sends live APM GPS/battery/mode and ESP32 sensor readings to the GE-BOT-1 API. It uses the robot bearer token issued by an administrator and keeps failed uploads in a local SQLite outbox until the live API is reachable again.
 
 For the complete hardware/software handoff, ESP32 starter firmware, commissioning checklist, and outstanding hardware inputs, see [`../HARDWARE_HANDOFF.md`](../HARDWARE_HANDOFF.md).

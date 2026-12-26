@@ -1,97 +1,57 @@
-# GE-BOT-1 robot software and hardware handoff
+# GE-BOT-1 current robot architecture handoff
 
-This folder is the handoff between the website/software team and the robot hardware team. The app is the source of farmer/farm assignment. A device token identifies the robot to the API; farmers must not enter a robot serial or share this token.
+This guide reflects the current whiteboard diagram shared by the hardware team. It supersedes the earlier Raspberry Pi/APM/ESP32 prototype files in `pi_agent/`, `firmware/esp32_sensor/`, and `systemd/`. **Do not flash or install those prototype files on the pictured robot.** They expect hardware this robot does not show.
 
-## What is included
+## Architecture shown in the diagram
 
-- `pi_agent/agent.py`: Raspberry Pi uplink. Reads APM MAVLink GPS, mode, and voltage, reads ESP32 JSON records over USB serial, then posts heartbeat, GPS telemetry, and sensor readings to GE-BOT-1. Failed HTTP uploads are queued in SQLite and retried.
-- `firmware/esp32_sensor/`: starter ESP32-S3 Arduino/PlatformIO firmware for soil analog input and DHT11 temperature/humidity. It prints one JSON line every five seconds at 115200 baud.
-- `systemd/gebot-pi-agent.service`: optional Linux service template for starting the Pi agent on boot and restarting it after a failure.
-- `pi_agent/README.md`: Pi install steps, API contract, and limitations.
+- **Jetson Nano** is the robot computer/master. It runs Ubuntu 18.04 (as written on the board), ROS 2, SLAM, and Nav2. LiDAR X2 and an IMU feed the ROS stack.
+- **Laptop** is also shown as a master/development computer, with Ryzen CPU, Ubuntu labelled “22.2” (please verify whether this means Ubuntu 22.04), and RViz for visualization/programming.
+- **PLC AS228T** is shown as a slave connected to the Jetson by Ethernet. It drives the left/right motor driver system and receives a laser sensor labelled LX-R100.
+- The note from the team says the PLC uses ladder-diagram programming and no ESP32 code is being written.
 
-## Data path
+So, there is no ESP32 in the current data path. The PLC ladder logic and the Jetson ROS 2 software are separate programs. RViz is a visualization/development tool; it is not the robot's live website connection by itself.
+
+## What the software team can build
+
+1. **Jetson ROS 2 to website gateway:** a ROS 2 node on the Jetson reads approved ROS topics (for example robot mode, battery, and position) and posts them to the existing GE-BOT-1 robot API with the per-robot token.
+2. **ROS configuration/launch files:** configure LiDAR and IMU drivers, SLAM/Nav2, transforms, map frame, and the gateway node. Hardware drivers and topic names must match the actual setup.
+3. **PLC adapter only after protocol confirmation:** if the Jetson must read status or send a command over Ethernet, implement the confirmed protocol and register map. Do not assume Modbus TCP or invent register addresses from the PLC model name.
+4. **Website assignment:** an admin registers the robot and assigns it to a farmer's farm. The Jetson gateway uses that robot's one-time device token; the farmer does not pair by serial number.
+
+The previous `pi_agent/agent.py` is only an example for a different Raspberry Pi + APM + ESP32 layout. It reads MAVLink and ESP32 USB serial, so it is not the Jetson/PLC bridge. The previous ESP32 sketch likewise does not belong on this robot.
+
+## Information still needed before writing a working Jetson/PLC integration
+
+Please have the hardware team provide:
+
+1. Exact Jetson Nano module/carrier board and the actual OS image/version; confirm the ROS 2 distro and Nav2/SLAM versions installed.
+2. Exact PLC manufacturer/model, Ethernet protocol (for example, the vendor's protocol or Modbus TCP if the manual confirms it), port/address settings, and the approved register map/data types for robot status and commands.
+3. ROS 2 topic names and message types from the running Jetson. Capture these from the robot with `ros2 topic list -t`; for relevant topics also provide a safe sample from `ros2 topic echo <topic>`.
+4. Source for **global latitude/longitude** and **battery voltage**. The diagram shows LiDAR/IMU and a PLC laser sensor, but no GNSS receiver or battery monitor. Nav2 SLAM map coordinates are local coordinates and cannot be sent as farm latitude/longitude without a GPS source or a carefully surveyed map-to-earth anchor. The current website telemetry endpoint expects geographic coordinates for mapped observations and a valid battery reading for heartbeat.
+5. Whether the website is allowed to issue movement commands. If yes, provide the command list and explain which PLC/ROS component enforces local emergency stop, obstacle stop, loss-of-network behavior, and manual override. The physical safety system must remain effective without the website or internet.
+6. Camera model/interface and how a scan should be triggered, if robot camera images are expected to appear in Leaf Scan.
+
+## Compatibility check to do first
+
+The board says Ubuntu 18.04 for the Jetson. ROS 2 Eloquent documentation lists Ubuntu 18.04 as supported, but marks Eloquent as end-of-life. Foxy-era ROS 2 binaries targeted Ubuntu 20.04, and Nav2 availability depends on the exact ROS 2 distribution. Confirm the installed distribution and verify that its Nav2 packages actually build/run on the Jetson before writing a package against that environment. [ROS 2 Eloquent installation docs](https://docs.ros.org/en/eloquent/Installation/Linux-Install-Binary.html) · [Nav2 install docs](https://docs.nav2.org/lyrical/getting_started/build_and_install/local_installation/)
+
+## Expected live data path after those details are confirmed
 
 ```text
-Soil sensor + DHT11 -> ESP32-S3 --USB serial JSON--> Raspberry Pi
-APM 2.8 --MAVLink GPS/status/voltage---------------> Raspberry Pi
-Raspberry Pi --HTTPS + per-robot bearer token------> GE-BOT-1 API
+LiDAR X2 + IMU -> ROS 2 SLAM/Nav2 on Jetson -> ROS-to-website gateway -> GE-BOT-1 API
+PLC laser input + motor driver <- PLC ladder logic <- confirmed Ethernet interface (if exposed)
+Laptop/RViz -> visualization and development; not the cloud gateway
 ```
 
-The admin registers the physical robot serial and assigns it to a farmer's farm in **Admin → Robots**. The admin copies the one-time token to the Pi's private environment file. The database then attributes that robot's incoming telemetry to its assigned farm/account.
+The gateway should use HTTPS and the admin-issued device token, retry temporary network failures locally, and send only fields supported by the API. Do not put the token in the PLC ladder project, RViz config, browser, or Git. The gateway should report telemetry only after a valid location/battery source is identified.
 
-## Hardware team: confirm before flashing or powering sensors
+## Safe integration order
 
-1. Record the exact ESP32-S3 board revision and check whether GPIO 4 and GPIO 5 are available on that board. These are starter values in `firmware/esp32_sensor/platformio.ini`; change them to the actual wired GPIOs.
-2. Confirm the soil sensor model and whether its output is analog. The firmware currently reports a raw 12-bit ADC value; it does not claim moisture percent. Make sure the sensor output never exceeds the ESP32 input voltage. Add an appropriate divider/conditioning circuit where required.
-3. Confirm the DHT11 is wired to the configured data pin and has the required pull-up (many modules include one). If the actual sensor is not DHT11, change the driver and dependency rather than reusing this code unchanged.
-4. Confirm common ground and power domains. Do not power motors from the ESP32 or Pi 5 V rail. Keep motor power noise away from sensor/logic power.
-5. Confirm the APM MAVLink port, baud rate, and Pi serial-device mapping. Ensure the port is configured for telemetry and is not being used by another process.
-6. Confirm the APM voltage value corresponds to the battery pack and is within the app's accepted range (5–30 V).
-7. Identify a hardware emergency stop that physically disables motor drive. It must work without the website, Pi, Wi-Fi, or ESP32.
+1. Hardware team confirms the wiring and manuals; software team confirms Jetson OS/ROS/Nav2 versions.
+2. Run ROS drivers and inspect topic names/types with the motors disabled.
+3. Confirm which data are local map coordinates and which are real global coordinates; do not label local SLAM coordinates as GPS.
+4. Confirm PLC protocol/registers and test read-only status exchange first.
+5. Build and test the Jetson gateway against a non-moving robot and a test account/farm.
+6. Validate physical E-stop, obstacle stop, manual override, geofence, and link-loss behavior before any website-triggered movement.
 
-## Flash ESP32 starter firmware
-
-Install PlatformIO, open `robot/firmware/esp32_sensor`, edit the two GPIO build flags after wiring review, then build and upload:
-
-```sh
-pio run
-pio run --target upload
-pio device monitor --baud 115200
-```
-
-Expected serial output is one JSON object per line, for example:
-
-```json
-{"idempotency_key":"esp32-123456-abc123-0","soil_moisture_raw":2310,"air_temp_c":26.4,"humidity_pct":48.0}
-```
-
-This ESP32 firmware does not read GPS, control motors, or accept commands. The Pi reads GPS from the APM, joins it to each sensor sample, and sends both to the API. Missing DHT readings are emitted as JSON `null`.
-
-## Install Pi uplink
-
-Use `pi_agent/README.md` to create a Python virtual environment and install its dependencies. Create `/etc/gebot/robot.env` on the Pi with the one-time values from the admin UI and verified serial ports:
-
-```ini
-GEBOT_API_URL=https://ge-bot-1-techfiesta.vercel.app
-GEBOT_ROBOT_TOKEN=PASTE_ONE_TIME_ADMIN_TOKEN_HERE
-GEBOT_MAVLINK_PORT=/dev/serial0
-GEBOT_MAVLINK_BAUD=57600
-GEBOT_SENSOR_SERIAL=/dev/ttyUSB0
-GEBOT_SENSOR_BAUD=115200
-GEBOT_OUTBOX_PATH=/var/lib/gebot/outbox.sqlite3
-```
-
-Keep the token only on the Pi; restrict the file to root/service access (`chmod 600`). If the token is rotated in Admin, update this file because the old token is revoked immediately.
-
-To install the optional service, create a `gebot` Linux user, place the agent and virtual environment at the paths in the unit, create `/var/lib/gebot` writable by that user, then:
-
-```sh
-sudo install -m 644 robot/systemd/gebot-pi-agent.service /etc/systemd/system/
-sudo systemctl daemon-reload
-sudo systemctl enable --now gebot-pi-agent
-sudo systemctl status gebot-pi-agent
-sudo journalctl -u gebot-pi-agent -f
-```
-
-The user must belong to the `dialout` group (the service has it as a supplementary group). Adjust the service paths if the team installs files elsewhere.
-
-## Commissioning order
-
-1. Keep the robot physically restrained or wheels lifted. Verify the emergency stop first.
-2. Test ESP32 sensor records in the serial monitor; verify soil raw values move when the sensor changes and DHT values are plausible.
-3. Test APM MAVLink reception on the Pi and verify GPS fixes, mode, and battery voltage.
-4. Register/assign the robot in the admin panel, start the Pi agent, and confirm the admin robot card receives a recent contact/battery/status.
-5. Put GPS points inside the assigned farm boundary and confirm telemetry/readings are accepted. Outside-boundary points should be rejected by the API.
-6. Check offline recovery by briefly disconnecting network, confirming an outbox is populated, and restoring network.
-7. Only after all sensor and safety checks, plan a separate controlled motion test.
-
-## Still required before a complete autonomous robot
-
-- Exact wiring diagram, sensor part numbers, GPIO/ADC assignments, power requirements, and calibration procedure.
-- Tested APM ArduRover parameters, motor output mapping, steering/throttle direction, RC override, geofence, GPS configuration, and failsafe behavior.
-- YDLIDAR X2 serial/USB mapping and a tested obstacle-stop path that stops the motor controller locally. The current app/Pi uplink does not read LiDAR or provide an independent obstacle stop.
-- Camera model/mount, capture trigger, image framing, storage/network policy, and a tested path to the leaf-scan API. Current Pi agent does not upload camera images.
-- A reviewed command protocol and safety interlocks before implementing website start/pause/return commands. Current Pi agent does not fetch or execute website commands.
-- Bench tests, emergency-stop tests, and clear-area field tests. Do not use the live website as the only safety control.
-
-The presentation lists components but does not provide enough pin/wiring and motor-controller details to safely complete those hardware-specific modules. Hardware team should return the missing items above before the software team adds sensor calibration, LiDAR handling, camera upload, or motion-command code.
+Until the numbered inputs above are known, the code can only be a generic scaffold. A real PLC adapter or safe motion-command implementation cannot be correctly filled in from this diagram alone.
