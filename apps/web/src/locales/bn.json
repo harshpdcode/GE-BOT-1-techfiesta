@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "পাতা শনাক্ত হয়নি",
+    "quality_not_leaf": "এই ছবির মাঝখানে স্পষ্ট পাতা শনাক্ত করা যায়নি। দিনের আলোতে ফসলের একটি পাতা কাছে থেকে ফ্রেমে আনুন, তারপর আবার চেষ্টা করুন।"
   },
   "result": {
     "listen": "Listen",

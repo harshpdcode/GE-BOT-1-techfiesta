@@ -83,7 +83,7 @@ class ClassifierService:
         with Image.open(image_path) as im:
             bgr = np.asarray(im.convert("RGB"), dtype=np.uint8)[:, :, ::-1].copy()
         quality = check_image_quality(bgr)
-        if not quality["ok"] and not bypass_quality_gate:
+        if not quality["ok"] and (not bypass_quality_gate or quality.get("reason") == "not_a_leaf"):
             return {
                 "model_loaded": self.model_loaded,
                 "status_message": self.status_message,
@@ -152,6 +152,28 @@ class ClassifierService:
         margin = round(top1_prob - top2_prob, 4)
         top1_is_healthy = bool(top3[0]["is_healthy"]) if top3 else False
         is_oos = (top3[0]["class_id"] == "not_a_leaf_or_unclear") or (oos_prob >= 0.45)
+
+        # An OOD output must never be rendered as a crop disease candidate.
+        # Treat it as a capture rejection so downstream guidance and severity
+        # are withheld instead of showing the nearest disease class.
+        if is_oos:
+            quality = {
+                **quality,
+                "ok": False,
+                "reason": "not_a_leaf",
+                "tip": "We could not confirm a clear leaf in this photo. Frame one crop leaf closely in daylight, then try again.",
+            }
+            return {
+                "model_loaded": True,
+                "status_message": self.status_message,
+                "quality": quality,
+                "predictions": [],
+                "top1_prob": 0.0,
+                "margin": 0.0,
+                "severity": {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": quality["leaf_coverage_pct"], "note": "estimate from this photo"},
+                "out_of_scope": True,
+                "thresholds": self.thresholds,
+            }
 
         severity = estimate_severity(bgr, is_healthy=top1_is_healthy)
         return {

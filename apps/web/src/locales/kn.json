@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "ಎಲೆ ಪತ್ತೆಯಾಗಿಲ್ಲ",
+    "quality_not_leaf": "ಈ ಚಿತ್ರದ ಮಧ್ಯದಲ್ಲಿ ಸ್ಪಷ್ಟವಾದ ಎಲೆಯನ್ನು ಗುರುತಿಸಲಾಗಲಿಲ್ಲ. ಹಗಲಿನ ಬೆಳಕಿನಲ್ಲಿ ಬೆಳೆ ಎಲೆಯನ್ನು ಹತ್ತಿರದಿಂದ ಫ್ರೇಮ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ."
   },
   "result": {
     "listen": "Listen",

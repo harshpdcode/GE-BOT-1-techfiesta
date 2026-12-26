@@ -282,7 +282,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "Leaf not detected",
+    "quality_not_leaf": "We could not confirm a clear leaf in the center of this photo. Frame one crop leaf closely in daylight, then try again."
   },
   "result": {
     "listen": "Listen",

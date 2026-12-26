@@ -71,7 +71,10 @@ export function ResultPage() {
     </Card>
   );
   const rawDiseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
-  const diseaseTitle = cropMismatch
+  const rejectedNonLeaf = scan.quality?.reason === "not_a_leaf";
+  const diseaseTitle = rejectedNonLeaf
+    ? t("scan.quality_not_leaf_title")
+    : cropMismatch
     ? "Crop mismatch — confirm the selected crop"
     : scan.decision_state === "uncertain" && (scan.top_threat_local_name || scan.top_threat)
       ? `Possible match: ${rawDiseaseTitle}`
@@ -173,8 +176,10 @@ export function ResultPage() {
                   Tentative visual match{scan.predictions?.[0]?.probability != null ? ` · top model score ${Math.round(scan.predictions[0].probability * 100)}%` : ""}. Expert confirmation is recommended.
                 </p>
               )}
-              {scan.quality?.tip && scan.decision_state === "retake_required" && (
-                <p className="text-status-red font-semibold">{scan.quality.tip}</p>
+              {scan.decision_state === "retake_required" && (scan.quality?.tip || rejectedNonLeaf) && (
+                <p className="text-status-red font-semibold">
+                  {rejectedNonLeaf ? t("scan.quality_not_leaf") : scan.quality?.tip}
+                </p>
               )}
               <div className="pt-1 flex flex-wrap gap-2">
                 <Button onClick={handleListen} className="w-full sm:w-auto">

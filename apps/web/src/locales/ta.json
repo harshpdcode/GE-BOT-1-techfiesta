@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "இலை கண்டறியப்படவில்லை",
+    "quality_not_leaf": "இந்தப் படத்தின் நடுவில் தெளிவான இலையைக் கண்டறிய முடியவில்லை. பயிரின் ஒரு இலையை பகலொளியில் அருகில் வைத்து மீண்டும் முயற்சிக்கவும்."
   },
   "result": {
     "listen": "Listen",

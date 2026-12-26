@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "ఆకు గుర్తించబడలేదు",
+    "quality_not_leaf": "ఈ ఫోటో మధ్యలో స్పష్టమైన ఆకును గుర్తించలేకపోయాం. పంటలోని ఒక ఆకును పగటి వెలుతురులో దగ్గరగా ఫ్రేమ్ చేసి మళ్లీ ప్రయత్నించండి."
   },
   "result": {
     "listen": "Listen",

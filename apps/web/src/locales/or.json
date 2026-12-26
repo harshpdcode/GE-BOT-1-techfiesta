@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "ପତ୍ର ଚିହ୍ନଟ ହୋଇନାହିଁ",
+    "quality_not_leaf": "ଏହି ଫଟୋର ମଝିରେ ସ୍ପଷ୍ଟ ପତ୍ର ଚିହ୍ନଟ ହୋଇନାହିଁ। ଦିନ ଆଲୋକରେ ଫସଲର ଗୋଟିଏ ପତ୍ରକୁ ନିକଟରୁ ଫ୍ରେମ୍ କରି ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।"
   },
   "result": {
     "listen": "Listen",

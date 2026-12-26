@@ -281,7 +281,9 @@
     "quality_blur": "Hold steady — focus on the leaf spots",
     "exif_consent": "Keep photo GPS location (off by default for privacy)",
     "analyzing": "Checking leaf, recent weather & field history...",
-    "retake": "Retake Photo"
+    "retake": "Retake Photo",
+    "quality_not_leaf_title": "ഇല കണ്ടെത്തിയില്ല",
+    "quality_not_leaf": "ഈ ചിത്രത്തിന്റെ മധ്യത്തിൽ വ്യക്തമായ ഇല കണ്ടെത്താനായില്ല. പകൽ വെളിച്ചത്തിൽ വിളയുടെ ഒരു ഇല അടുത്തായി ഫ്രെയിം ചെയ്ത് വീണ്ടും ശ്രമിക്കുക."
   },
   "result": {
     "listen": "Listen",
