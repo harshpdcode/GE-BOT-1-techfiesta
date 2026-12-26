@@ -2,6 +2,8 @@
 
 This agent sends live APM GPS/battery/mode and ESP32 sensor readings to the GE-BOT-1 API. It uses the robot bearer token issued by an administrator and keeps failed uploads in a local SQLite outbox until the live API is reachable again.
 
+For the complete hardware/software handoff, ESP32 starter firmware, commissioning checklist, and outstanding hardware inputs, see [`../HARDWARE_HANDOFF.md`](../HARDWARE_HANDOFF.md).
+
 ## Account and device setup
 
 1. An administrator opens **Admin → Robots**, registers the physical serial number, and selects the farmer's farm. This links the robot to that farmer account; the farmer does not claim it by serial number or pairing code.
@@ -28,7 +30,7 @@ Use the actual serial device names and baud rates configured on the robot. Store
 
 ## ESP32 serial record
 
-The ESP32 must emit one UTF-8 JSON object followed by a newline for each sensor sample. GPS is read from APM MAVLink by the Pi.
+The ESP32 must emit one UTF-8 JSON object followed by a newline for each sensor sample. GPS is read from APM MAVLink by the Pi. The starter ESP32 firmware is in `../firmware/esp32_sensor/`; its GPIO values must be checked against the real board wiring before flashing. A timestamp is optional; when omitted, the API records receipt time.
 
 ```json
 {"idempotency_key":"gebot-unit-01-000001","ts":"2027-01-14T10:30:00Z","soil_moisture_raw":2310,"air_temp_c":26.4,"humidity_pct":48.0,"battery_v":12.2}

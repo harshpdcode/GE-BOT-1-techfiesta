@@ -1,0 +1,21 @@
+[Unit]
+Description=GE-BOT-1 Raspberry Pi telemetry uplink
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gebot
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/gebot/pi_agent
+EnvironmentFile=/etc/gebot/robot.env
+ExecStart=/opt/gebot/venv/bin/python /opt/gebot/pi_agent/agent.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gebot
+
+[Install]
+WantedBy=multi-user.target
