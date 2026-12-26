@@ -77,7 +77,7 @@ class Step5MapDraw(BaseModel):
 
 
 class Step6RobotChoice(BaseModel):
-    mode: str = "skip"  # pair|request_visit|skip
+    mode: str = "skip"  # request_visit|skip; device assignment is administrator-managed
     pairing_code: str | None = None
     preferred_date: str | None = None
     notes: str | None = ""
@@ -318,33 +318,18 @@ def save_step6(payload: Step6RobotChoice, actor: Actor = Depends(get_current_act
     farm = _ensure_user_farm(db, user)
 
     msg = "Onboarding completed."
-    if payload.mode == "pair":
-        code = (payload.pairing_code or "").strip().upper()
-        if not code:
-            raise HTTPException(status_code=400, detail="Enter the robot serial number or pairing code.")
-        robot = db.query(Robot).filter(func.upper(func.trim(Robot.pairing_code)) == code).first()
-        if not robot:
-            robot = db.query(Robot).filter(func.upper(func.trim(Robot.serial)) == code).first()
-        if not robot:
-            raise HTTPException(status_code=404, detail="Robot not found. Check the serial number or pairing code shown in the admin robot list.")
-        if robot.owner_user_id and robot.owner_user_id != user.id:
-            raise HTTPException(status_code=409, detail="This robot is already paired with another farmer. Ask an administrator to reassign it.")
-        robot.owner_user_id = user.id
-        robot.farm_id = farm.id
-        robot.pairing_code = None
-        msg = f"Paired robot {robot.name} ({robot.serial}) to {farm.name}."
-    elif payload.mode == "request_visit":
+    if payload.mode in ("pair", "request_visit"):
         req = ServiceRequest(
             id=f"srv_{uuid.uuid4().hex[:10]}",
             user_id=user.id,
             farm_id=farm.id,
             request_type="robot_visit",
             preferred_date=payload.preferred_date,
-            notes=payload.notes or "Requested during farmer onboarding",
+            notes=payload.notes or ("Farmer has a robot and requests secure account assignment." if payload.mode == "pair" else "Requested during farmer onboarding"),
             status="requested",
         )
         db.add(req)
-        msg = "Robot visit request submitted to administrator."
+        msg = "Robot assignment request submitted to administrator. The administrator will link the registered device to this farm."
 
     user.onboarding_status = "completed"
     db.add(AuditLog(actor_role=actor.role, actor_id=actor.user_id, action="complete_onboarding", target_type="user", target_id=user.id))

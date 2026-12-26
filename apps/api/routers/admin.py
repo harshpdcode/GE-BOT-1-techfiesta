@@ -497,6 +497,24 @@ class RobotRegisterPayload(BaseModel):
     calibration_wet_raw: float | None = None
 
 
+class RobotAssignmentPayload(BaseModel):
+    farm_id: str | None = None
+
+
+@router.get("/robot-farms")
+def admin_robot_farms(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+    farms = db.query(Farm).order_by(Farm.created_at.desc()).all()
+    users = {u.id: u for u in db.query(User).filter(User.id.in_({f.user_id for f in farms})).all()} if farms else {}
+    return {"farms": [{
+        "id": farm.id,
+        "user_id": farm.user_id,
+        "owner_name": users[farm.user_id].name if farm.user_id in users else "Unknown farmer",
+        "name": farm.name,
+        "district": farm.district,
+        "state": farm.state,
+    } for farm in farms]}
+
+
 @router.get("/robots")
 def admin_list_robots(actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
     rows = db.query(Robot).order_by(Robot.created_at.desc()).all()
@@ -508,7 +526,8 @@ def admin_list_robots(actor: Actor = Depends(require_roles("admin")), db: Sessio
                 "serial": r.serial,
                 "owner_user_id": r.owner_user_id,
                 "farm_id": r.farm_id,
-                "pairing_code": r.pairing_code,
+                "farm_name": db.query(Farm.name).filter(Farm.id == r.farm_id).scalar() if r.farm_id else None,
+                "owner_name": db.query(User.name).filter(User.id == r.owner_user_id).scalar() if r.owner_user_id else None,
                 "firmware": r.firmware,
                 "battery_v": r.battery_v,
                 "status": r.status,
@@ -526,7 +545,6 @@ def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(r
         raise HTTPException(status_code=409, detail="Robot with this serial already exists.")
     rid = f"rob_{uuid.uuid4().hex[:10]}"
     raw_tok = f"gebot_rob_{secrets.token_urlsafe(24)}"
-    pairing_code = secrets.token_hex(3).upper()
     owner_uid = None
     if payload.farm_id:
         farm = db.query(Farm).filter(Farm.id == payload.farm_id).first()
@@ -545,14 +563,14 @@ def admin_register_robot(payload: RobotRegisterPayload, actor: Actor = Depends(r
         owner_user_id=owner_uid,
         farm_id=payload.farm_id,
         token_hash=hash_token(raw_tok),
-        pairing_code=pairing_code,
+        pairing_code=None,
         firmware=payload.firmware,
         calibration_json=json.dumps(cal),
     )
     db.add(rob)
     _audit(db, actor, "admin_register_robot", "robot", rid, {"serial": serial, "farm_id": payload.farm_id})
     db.commit()
-    return {"id": rid, "serial": rob.serial, "one_time_token": raw_tok, "pairing_code": pairing_code}
+    return {"id": rid, "serial": rob.serial, "one_time_token": raw_tok, "owner_user_id": rob.owner_user_id, "farm_id": rob.farm_id}
 
 
 @router.post("/robots/{robot_id}/rotate-token")
@@ -567,17 +585,20 @@ def admin_rotate_robot_token(robot_id: str, actor: Actor = Depends(require_roles
     return {"id": rob.id, "one_time_token": raw_tok}
 
 
-@router.post("/robots/{robot_id}/assign")
-def admin_assign_robot(robot_id: str, farm_id: str, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
+@router.patch("/robots/{robot_id}/assign")
+def admin_assign_robot(robot_id: str, payload: RobotAssignmentPayload, actor: Actor = Depends(require_roles("admin")), db: Session = Depends(get_db)) -> dict[str, Any]:
     rob = db.query(Robot).filter(Robot.id == robot_id).first()
-    farm = db.query(Farm).filter(Farm.id == farm_id).first()
-    if not rob or not farm:
-        raise HTTPException(status_code=404, detail="Robot or Farm not found.")
-    rob.farm_id = farm.id
-    rob.owner_user_id = farm.user_id
-    _audit(db, actor, "admin_assign_robot", "robot", robot_id, {"farm_id": farm_id})
+    if not rob:
+        raise HTTPException(status_code=404, detail="Robot not found.")
+    farm = db.query(Farm).filter(Farm.id == payload.farm_id).first() if payload.farm_id else None
+    if payload.farm_id and not farm:
+        raise HTTPException(status_code=404, detail="Assigned farm not found.")
+    rob.farm_id = farm.id if farm else None
+    rob.owner_user_id = farm.user_id if farm else None
+    rob.pairing_code = None
+    _audit(db, actor, "admin_assign_robot", "robot", robot_id, {"farm_id": rob.farm_id, "owner_user_id": rob.owner_user_id})
     db.commit()
-    return {"id": rob.id, "farm_id": farm.id, "owner_user_id": farm.user_id}
+    return {"id": rob.id, "farm_id": rob.farm_id, "owner_user_id": rob.owner_user_id}
 
 
 @router.get("/service-requests")

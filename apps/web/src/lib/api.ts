@@ -576,11 +576,12 @@ export const api = {
     }),
   adminDeleteUser: (userId: string) => req<any>(`/api/admin/users/${userId}`, { method: "DELETE" }),
   adminRobots: () => req<{ robots: any[] }>("/api/admin/robots"),
+  adminRobotFarms: () => req<{ farms: { id: string; user_id: string; owner_name: string; name: string; district: string; state: string }[] }>("/api/admin/robot-farms"),
   adminCreateRobot: (body: { name: string; serial: string; owner_user_id?: string; farm_id?: string; firmware?: string }) =>
     req<any>("/api/admin/robots", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
   adminRotateRobotToken: (robotId: string) => req<any>(`/api/admin/robots/${robotId}/rotate-token`, { method: "POST" }),
   adminAssignRobot: (robotId: string, body: { owner_user_id?: string; farm_id?: string }) =>
-    req<any>(`/api/admin/robots/${robotId}/assign`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    req<any>(`/api/admin/robots/${robotId}/assign`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ farm_id: body.farm_id || null }) }),
   adminServiceRequests: () => req<{ service_requests: any[] }>("/api/admin/service-requests"),
   adminUpdateServiceRequest: (id: string, body: { status: string; assigned_robot_id?: string | null; notes?: string }) =>
     req<any>(`/api/admin/service-requests/${id}?status=${encodeURIComponent(body.status)}${body.assigned_robot_id ? `&assigned_robot_id=${encodeURIComponent(body.assigned_robot_id)}` : ""}`, { method: "PATCH" }),

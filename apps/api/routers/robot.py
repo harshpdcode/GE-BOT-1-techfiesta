@@ -521,23 +521,7 @@ def _robot_ip_setting(db: Session, robot_id: str) -> AppSetting | None:
 
 @router.post("/api/my-robot/pair")
 def pair_my_robot(payload: FarmerRobotPairPayload, actor: Actor = Depends(get_current_actor), db: Session = Depends(get_db)) -> dict[str, Any]:
-    code = payload.code.strip().upper()
-    robot = db.query(Robot).filter(func.upper(func.trim(Robot.pairing_code)) == code).first()
-    if not robot:
-        robot = db.query(Robot).filter(func.upper(func.trim(Robot.serial)) == code).first()
-    if not robot:
-        raise HTTPException(status_code=404, detail="Robot not found. Enter the serial number or pairing code shown in the admin panel.")
-    if robot.owner_user_id and robot.owner_user_id != actor.user_id:
-        raise HTTPException(status_code=409, detail="This robot is already paired with another farmer.")
-    farm = db.query(Farm).filter(Farm.user_id == actor.user_id).order_by(Farm.created_at.asc()).first()
-    if not farm:
-        raise HTTPException(status_code=400, detail="Create or finish setting up a farm before pairing a robot.")
-    robot.owner_user_id = actor.user_id
-    robot.farm_id = farm.id
-    robot.pairing_code = None
-    db.add(AuditLog(actor_role=actor.role, actor_id=actor.user_id, action="pair_robot", target_type="robot", target_id=robot.id, details_json=json.dumps({"serial": robot.serial, "farm_id": farm.id})))
-    db.commit()
-    return {"robot": {"id": robot.id, "name": robot.name, "serial": robot.serial, "farm_id": robot.farm_id}, "message": f"Robot {robot.name} paired successfully."}
+    raise HTTPException(status_code=410, detail="Robot assignment is managed by an administrator. Ask your farm administrator to assign the robot to your account and farm.")
 
 
 @router.put("/api/my-robot/connection")

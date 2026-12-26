@@ -20,9 +20,9 @@ export function SettingsPage() {
   const { t } = useTranslation();
   const { simpleMode, setSimpleMode, largeText, setLargeText, darkMode, setDarkMode, includeSimulated, setIncludeSimulated } = useAppPrefs();
   const [robot, setRobot] = useState<any>(null);
+  const [farms, setFarms] = useState<any[]>([]);
   const [telemetry, setTelemetry] = useState<any[]>([]);
   const [commands, setCommands] = useState<any[]>([]);
-  const [pairCode, setPairCode] = useState("");
   const [robotIp, setRobotIp] = useState("");
   const [commandType, setCommandType] = useState<string>("fetch_status");
   const [loadingRobot, setLoadingRobot] = useState(true);
@@ -46,18 +46,18 @@ export function SettingsPage() {
     }
   };
 
-  useEffect(() => { void loadRobot(); }, []);
+  useEffect(() => {
+    void loadRobot();
+    api.farms().then((result) => setFarms(result.farms || [])).catch(() => {});
+  }, []);
 
-  const pairRobot = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const requestRobotAssignment = async () => {
     setBusy(true); setRobotError(""); setRobotMessage("");
     try {
-      const result = await api.pairMyRobot(pairCode);
-      setPairCode("");
-      setRobotMessage(result.message || "Robot paired.");
-      await loadRobot();
+      await api.createServiceRequest({ farm_id: farms[0]?.id || null, request_type: "robot_visit", notes: "Please assign a registered GE-BOT-1 robot to my account and farm." });
+      setRobotMessage("Robot assignment request sent to your administrator. They will link the registered robot to your farm.");
     } catch (error: any) {
-      setRobotError(error?.message || "Could not pair this robot.");
+      setRobotError(error?.message || "Could not request a robot assignment.");
     } finally { setBusy(false); }
   };
 
@@ -113,11 +113,10 @@ export function SettingsPage() {
         </div>
 
         {loadingRobot ? <div className="space-y-3 rounded-xl border border-borderline bg-canvas p-4" role="status" aria-label="Loading robot details"><div className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-xl"/><div className="flex-1 space-y-2"><Skeleton className="h-4 w-40"/><Skeleton className="h-3 w-64 max-w-full"/></div></div><Skeleton className="h-16"/><Skeleton className="h-10 w-36"/></div> : !robot ? (
-          <form onSubmit={pairRobot} className="space-y-3 rounded-xl border border-borderline bg-canvas p-4">
-            <div><h3 className="font-bold text-ink">Connect a robot you received</h3><p className="mt-1 text-sm text-muted">Enter its serial number or the pairing code supplied by your administrator. This is available after setup too, including if you previously requested a robot visit.</p></div>
-            <label className="block text-sm font-semibold text-ink">Robot serial number or pairing code<input required value={pairCode} onChange={(e) => setPairCode(e.target.value)} autoCapitalize="characters" autoComplete="off" placeholder="GEBOT-2026-002 or pairing code" className="mt-1 w-full rounded-xl border border-borderline bg-surface px-3 py-2.5"/></label>
-            <Button type="submit" disabled={busy || !pairCode.trim()}><Wifi className="h-4 w-4"/>{busy ? "Connecting…" : "Pair robot"}</Button>
-          </form>
+          <div className="space-y-3 rounded-xl border border-borderline bg-canvas p-4">
+            <div><h3 className="font-bold text-ink">No robot assigned to this account yet</h3><p className="mt-1 text-sm text-muted">For security, the administrator registers the robot and assigns it directly to your account and farm. You do not need to enter a serial number or pairing code.</p></div>
+            <Button type="button" onClick={() => void requestRobotAssignment()} disabled={busy}><Wifi className="h-4 w-4"/>{busy ? "Sending request…" : "Request robot assignment"}</Button>
+          </div>
         ) : (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-borderline bg-canvas p-4">

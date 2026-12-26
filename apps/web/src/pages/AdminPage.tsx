@@ -54,8 +54,12 @@ export function AdminPage() {
   const [cases, setCases] = useState<EscalationItem[]>([]);
   const [caseReply, setCaseReply] = useState<Record<string, string>>({});
   const [robots, setRobots] = useState<any[]>([]);
+  const [robotFarms, setRobotFarms] = useState<any[]>([]);
+  const [robotFarmDraft, setRobotFarmDraft] = useState<Record<string, string>>({});
   const [newBotName, setNewBotName] = useState("");
   const [newBotSerial, setNewBotSerial] = useState("");
+  const [newBotFarmId, setNewBotFarmId] = useState("");
+  const [robotProvisioning, setRobotProvisioning] = useState<{ serial: string; token: string } | null>(null);
   const [botTokenBanner, setBotTokenBanner] = useState("");
   const [robotCopyNotice, setRobotCopyNotice] = useState("");
 
@@ -81,11 +85,12 @@ export function AdminPage() {
 
   const loadAll = async () => {
     try {
-      const [ov, us, cs, rb, rq, pr, kb, tr, au] = await Promise.all([
+      const [ov, us, cs, rb, rf, rq, pr, kb, tr, au] = await Promise.all([
         api.adminOverview(includeSimulated),
         api.adminUsers(userSearch),
         api.escalations(includeSimulated),
         api.adminRobots(),
+        api.adminRobotFarms(),
         api.adminServiceRequests(),
         api.adminProducts(),
         api.adminKnowledge(),
@@ -96,6 +101,7 @@ export function AdminPage() {
       setUsers(us.users || []);
       setCases(cs.escalations || []);
       setRobots(rb.robots || []);
+      setRobotFarms(rf.farms || []);
       setRequests(rq.service_requests || []);
       setProducts(pr.products || []);
       setKnowledge(kb);
@@ -471,19 +477,39 @@ export function AdminPage() {
               <label className="text-xs font-bold uppercase text-muted">Serial Number</label>
               <input value={newBotSerial} onChange={(e) => setNewBotSerial(e.target.value)} placeholder="GEBOT-2026-002" className="block mt-1 px-3 py-2 rounded-xl border border-borderline bg-canvas text-sm" />
             </div>
+            <div className="min-w-56 flex-1">
+              <label className="text-xs font-bold uppercase text-muted">Assign to farmer farm</label>
+              <select value={newBotFarmId} onChange={(e) => setNewBotFarmId(e.target.value)} className="mt-1 block w-full rounded-xl border border-borderline bg-canvas px-3 py-2 text-sm">
+                <option value="">Leave unassigned</option>
+                {robotFarms.map((farm) => <option key={farm.id} value={farm.id}>{farm.owner_name} · {farm.name} ({farm.district})</option>)}
+              </select>
+            </div>
             <Button
               onClick={async () => {
-                const res = await api.adminCreateRobot({ name: newBotName, serial: newBotSerial });
-                setBotTokenBanner(`Robot registered. Serial: ${res.serial}. Pairing code: ${res.pairing_code}. One-time device token: ${res.one_time_token}`);
+                const res = await api.adminCreateRobot({ name: newBotName, serial: newBotSerial, farm_id: newBotFarmId || undefined });
+                setBotTokenBanner(`Robot ${res.serial} registered. Save its device setup now; the token is shown only once.`);
+                setRobotProvisioning({ serial: res.serial, token: res.one_time_token });
                 setRobotCopyNotice("");
                 setNewBotName("");
                 setNewBotSerial("");
+                setNewBotFarmId("");
                 loadAll();
               }}
             >
               Register Robot
             </Button>
           </Card>
+
+          <Card className="space-y-2 border-accent/20 bg-accent-soft/20">
+            <h3 className="font-bold text-ink">How robot-to-account connection works</h3>
+            <p className="text-sm text-muted">Select the farmer’s farm here. The robot’s Raspberry Pi uses its one-time device token to send readings to this live website. The farmer does not enter a serial number or pairing code.</p>
+          </Card>
+
+          {robotProvisioning && <Card className="space-y-3 border-status-amber/40 bg-amber-50/50">
+            <div><h3 className="font-bold text-ink">One-time Pi setup for {robotProvisioning.serial}</h3><p className="mt-1 text-sm text-muted">Copy these values to the Raspberry Pi’s private environment file. Do not add the device token to Git or the farmer’s browser.</p></div>
+            <pre className="overflow-x-auto rounded-xl border border-borderline bg-surface p-3 text-xs text-ink">{`GEBOT_API_URL=${window.location.origin}\nGEBOT_ROBOT_TOKEN=${robotProvisioning.token}`}</pre>
+            <div className="flex flex-wrap gap-2"><Button variant="secondary" onClick={() => void copyRobotValue("Pi setup values", `GEBOT_API_URL=${window.location.origin}\nGEBOT_ROBOT_TOKEN=${robotProvisioning.token}`)}><Copy className="h-4 w-4"/>Copy Pi setup</Button><Button variant="ghost" onClick={() => setRobotProvisioning(null)}>Hide token</Button></div>
+          </Card>}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {robots.map((r) => (
@@ -498,17 +524,24 @@ export function AdminPage() {
                     <div className="mt-1 flex items-center justify-between gap-2"><code className="break-all text-sm font-bold text-ink">{r.serial}</code><button type="button" onClick={() => void copyRobotValue("Serial number", r.serial)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-borderline bg-surface px-2 font-bold text-ink" aria-label={`Copy serial number ${r.serial}`}><Copy className="h-3.5 w-3.5"/>Copy</button></div>
                   </div>
                   <div>
-                    <div className="font-bold uppercase tracking-wide text-muted">Farmer pairing code</div>
-                    <div className="mt-1 flex items-center justify-between gap-2"><code className="break-all text-sm font-bold text-ink">{r.pairing_code || (r.owner_user_id ? "Already paired" : "Not available")}</code>{r.pairing_code && <button type="button" onClick={() => void copyRobotValue("Pairing code", r.pairing_code)} className="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-lg border border-borderline bg-surface px-2 font-bold text-ink" aria-label={`Copy pairing code for ${r.serial}`}><Copy className="h-3.5 w-3.5"/>Copy</button>}</div>
+                    <div className="font-bold uppercase tracking-wide text-muted">Assigned account / farm</div>
+                    <div className="mt-1 text-sm font-semibold text-ink">{r.owner_name || "Not assigned"} · {r.farm_name || "No farm"}</div>
                   </div>
                 </div>
-                <p className="text-muted">Farmers can pair using either the serial number or the pairing code.</p>
-                <div className="text-muted">Firmware: {r.firmware} • Farm ID: {r.farm_id || "Unassigned"}</div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select value={robotFarmDraft[r.id] ?? r.farm_id ?? ""} onChange={(e) => setRobotFarmDraft((prev) => ({ ...prev, [r.id]: e.target.value }))} className="min-h-10 min-w-56 flex-1 rounded-xl border border-borderline bg-canvas px-3 text-sm">
+                    <option value="">Unassign robot</option>
+                    {robotFarms.map((farm) => <option key={farm.id} value={farm.id}>{farm.owner_name} · {farm.name} ({farm.district})</option>)}
+                  </select>
+                  <Button variant="secondary" onClick={async () => { await api.adminAssignRobot(r.id, { farm_id: robotFarmDraft[r.id] || undefined }); setNotice(`Robot ${r.serial} assignment updated.`); loadAll(); }} className="text-xs py-1.5 min-h-10">Save assignment</Button>
+                </div>
+                <div className="text-muted">Firmware: {r.firmware} • Last contact: {r.last_seen_at ? new Date(r.last_seen_at).toLocaleString() : "Never"}</div>
                 <Button
                   variant="secondary"
                   onClick={async () => {
                     const res = await api.adminRotateRobotToken(r.id);
-                    setBotTokenBanner(`Rotated token for ${r.serial} (copy once): ${res.one_time_token}`);
+                    setBotTokenBanner(`Device token rotated for ${r.serial}. Update the Pi setup now; the old token has been revoked.`);
+                    setRobotProvisioning({ serial: r.serial, token: res.one_time_token });
                   }}
                   className="text-xs py-1.5 min-h-[36px]"
                 >

@@ -57,7 +57,6 @@ export function OnboardingPage() {
 
   // Step 6 (Robot)
   const [robotChoice, setRobotChoice] = useState<"own" | "request" | "skip">("skip");
-  const [pairingCode, setPairingCode] = useState("");
 
   useEffect(() => {
     api.crops(language).then((r) => setCrops(r.crops || [])).catch(() => {});
@@ -175,10 +174,9 @@ export function OnboardingPage() {
         }
         payload = { boundary_geojson: b, default_plot_name: "Plot 1" };
       } else if (step === 6) {
-        const modeMap: Record<string, string> = { own: "pair", request: "request_visit", skip: "skip" };
         payload = {
-          mode: modeMap[robotChoice] || "skip",
-          pairing_code: robotChoice === "own" ? pairingCode : null,
+          mode: robotChoice === "skip" ? "skip" : "request_visit",
+          notes: robotChoice === "own" ? "Farmer already has a robot and requests secure account and farm assignment." : "Farmer requests a robot visit and assignment.",
         };
       }
 
@@ -495,16 +493,14 @@ export function OnboardingPage() {
               <input type="radio" name="robotChoice" checked={robotChoice === "own"} onChange={() => setRobotChoice("own")} className="w-4 h-4 min-h-0 mt-1 accent-accent" />
               <div className="flex-1 space-y-2">
                 <div className="font-bold text-ink">{t("onboarding.robot_own")}</div>
-                {robotChoice === "own" && (
-                  <div className="space-y-1.5"><input value={pairingCode} onChange={(e) => setPairingCode(e.target.value)} placeholder="Robot serial number or pairing code" autoCapitalize="characters" className="w-full px-3 py-2 rounded-xl border border-borderline bg-surface text-sm" /><p className="text-xs text-muted">Enter the serial printed on the robot or its pairing code from the administrator.</p></div>
-                )}
+                {robotChoice === "own" && <p className="text-xs text-muted">The administrator will securely assign the registered robot to your farm. You do not need to enter a serial number or code.</p>}
               </div>
             </label>
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer ${robotChoice === "request" ? "border-accent bg-accent-soft/50" : "border-borderline"}`}>
               <input type="radio" name="robotChoice" checked={robotChoice === "request"} onChange={() => setRobotChoice("request")} className="w-4 h-4 min-h-0 mt-1 accent-accent" />
               <div>
                 <div className="font-bold text-ink">{t("onboarding.robot_request")}</div>
-                <div className="text-xs text-muted">Sends a CHC robot visit request to GE-BOT-1 operators in your district.</div>
+                <div className="text-xs text-muted">Sends a robot visit and assignment request to GE-BOT-1 operators in your district.</div>
               </div>
             </label>
             <label className={`flex items-start gap-3 p-3.5 rounded-2xl border cursor-pointer ${robotChoice === "skip" ? "border-accent bg-accent-soft/50" : "border-borderline"}`}>
