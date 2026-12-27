@@ -130,7 +130,13 @@ class ClassifierService:
             tensor = np.transpose(arr, (2, 0, 1))[None, ...].astype(np.float32)
         return tensor, bgr
 
-    def analyze_image(self, image_path: Path, crop_id: str | None = None, bypass_quality_gate: bool = False) -> dict[str, Any]:
+    def analyze_image(
+        self,
+        image_path: Path,
+        crop_id: str | None = None,
+        bypass_quality_gate: bool = False,
+        scope_verified: bool = False,
+    ) -> dict[str, Any]:
         with Image.open(image_path) as im:
             bgr = np.asarray(im.convert("RGB"), dtype=np.uint8)[:, :, ::-1].copy()
         quality = check_image_quality(bgr)
@@ -159,7 +165,7 @@ class ClassifierService:
                 "out_of_scope": True,
             }
 
-        requires_crop_gate = not crop_id or crop_id in self.classes_meta.get("crop_to_indices", {})
+        requires_crop_gate = not scope_verified and (not crop_id or crop_id in self.classes_meta.get("crop_to_indices", {}))
         gate = self.predict_crop(image_path) if self.crop_gate_loaded else None
         if requires_crop_gate and gate is None:
             quality = {
@@ -179,7 +185,7 @@ class ClassifierService:
                 "out_of_scope": True,
             }
         supported_crops = set(self.crop_gate_meta.get("supported_crop_ids", [])) if gate is not None else set()
-        use_gate = gate is not None and (not crop_id or crop_id in supported_crops)
+        use_gate = not scope_verified and gate is not None and (not crop_id or crop_id in supported_crops)
         if use_gate and not gate["accepted"]:
             quality = {
                 **quality,
@@ -237,7 +243,7 @@ class ClassifierService:
         masked_logits = scaled_logits.copy()
         if disease_crop_id and disease_crop_id in crop_to_indices:
             allowed = set(crop_to_indices[disease_crop_id])
-            if oos_idx >= 0:
+            if oos_idx >= 0 and not scope_verified:
                 allowed.add(oos_idx)
             for idx in range(len(classes)):
                 if idx not in allowed:
@@ -269,6 +275,12 @@ class ClassifierService:
         # the supported-crop false-reject rate bounded.
         oos_threshold = float(self.thresholds.get("out_of_scope_probability", 0.20))
         is_oos = (top3[0]["class_id"] == "not_a_leaf_or_unclear") or (oos_prob >= oos_threshold)
+        # A medium/high independent crop-scope check can rescue real field
+        # photos that the training-domain OOD head mistakes for "unclear".
+        # The disease classifier remains crop-masked and its calibrated class
+        # confidence is retained, so uncertain disease results still abstain.
+        if scope_verified and disease_crop_id in crop_to_indices:
+            is_oos = False
 
         # An OOD output must never be rendered as a crop disease candidate.
         # Treat it as a capture rejection so downstream guidance and severity

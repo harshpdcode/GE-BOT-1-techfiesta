@@ -5,6 +5,7 @@ import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function NextCropPage() {
   const { t } = useTranslation();
@@ -57,6 +58,8 @@ export function NextCropPage() {
 
   const recs = result?.top_3 || result?.all_ranked || [];
   const avoidList = result?.do_not_grow || [];
+
+  if (!farmsLoaded || (selectedPlotId && loading && !result)) return <PageSkeleton kind="rotation" />;
 
   return (
     <div className="space-y-6">

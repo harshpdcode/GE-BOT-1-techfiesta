@@ -31,6 +31,7 @@ import { getLocalCropName } from "../lib/cropNames";
 import { Button, Card, EmptyStateIllustration, ExpandableCard, ProvenanceBadge, Skeleton, StatusPill } from "../components/ui/Primitives";
 import { LanguagePicker } from "../components/ui/LanguagePicker";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function HomePage() {
   const { t } = useTranslation();
@@ -54,7 +55,7 @@ export function HomePage() {
   const [dash, setDash] = useState<any>(null);
   const [asOfDate, setAsOfDate] = useState("");
   const [cells, setCells] = useState<any[]>([]);
-  const [loadingDash, setLoadingDash] = useState(false);
+  const [loadingDash, setLoadingDash] = useState(true);
   const [patrolMsg, setPatrolMsg] = useState("");
   const [expandedGlance, setExpandedGlance] = useState<string | null>(null);
 
@@ -187,12 +188,7 @@ export function HomePage() {
   }
 
   if (loadingDash && !dash) {
-    return <section className="space-y-4" role="status" aria-label="Loading farm dashboard">
-      <Skeleton className="h-20 rounded-2xl" />
-      <div className="grid grid-cols-2 items-start gap-3 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-24 rounded-2xl" />)}</div>
-      <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-80 rounded-2xl" /><Skeleton className="h-80 rounded-2xl" /></div>
-      <div className="grid gap-4 lg:grid-cols-2"><Skeleton className="h-52 rounded-2xl" /><Skeleton className="h-52 rounded-2xl" /></div>
-    </section>;
+    return <PageSkeleton kind="home" />;
   }
 
   const farms = dash?.farms || [];

@@ -8,6 +8,7 @@ import { enqueueOfflineScan } from "../lib/offlineQueue";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, StatusPill } from "../components/ui/Primitives";
 import { CameraGuide } from "../components/ui/CameraGuide";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 const STAGES = ["seedling", "vegetative", "flowering", "fruiting", "harvest"];
 
@@ -40,16 +41,16 @@ export function ScanPage() {
 
   useEffect(() => {
     let current = true;
-    api.crops(lang).then((r) => { if (current) setCrops(r.crops); }).catch(() => {});
-    api.fields(false).then((r) => {
-      if (!current) return;
-      setFields(r.fields);
-      if (r.fields.length > 0 && !fieldId) setFieldId(r.fields[0].id);
-    }).catch(() => {});
     setLoadingPlots(true);
-    api.farms().then((r) => {
+    Promise.allSettled([api.crops(lang), api.fields(false), api.farms()]).then(([cropResult, fieldResult, farmResult]) => {
       if (!current) return;
-      const list = (r.farms || []).flatMap((f) =>
+      if (cropResult.status === "fulfilled") setCrops(cropResult.value.crops || []);
+      if (fieldResult.status === "fulfilled") {
+        setFields(fieldResult.value.fields || []);
+        if (fieldResult.value.fields?.length > 0 && !fieldId) setFieldId(fieldResult.value.fields[0].id);
+      }
+      const farms = farmResult.status === "fulfilled" ? farmResult.value.farms || [] : [];
+      const list = farms.flatMap((f) =>
         (f.plots || []).map((p) => ({ id: p.id, name: p.name, farmName: f.name, crop_id: p.crop_id }))
       );
       setPlots(list);
@@ -58,13 +59,11 @@ export function ScanPage() {
       const active = list.find((p) => p.id === activePlotId) || list[0];
       setPlotId(active?.id || "");
       if (active?.crop_id) setCropId(active.crop_id);
-    }).catch(() => {
-      if (!current) return;
-      setPlots([]);
-      setPlotId("");
     }).finally(() => { if (current) setLoadingPlots(false); });
     return () => { current = false; };
   }, [lang, includeSimulated, activePlotId]);
+
+  if (loadingPlots) return <PageSkeleton kind="scan" />;
 
   const handleSubmit = async () => {
     if (!photoBlob) return;

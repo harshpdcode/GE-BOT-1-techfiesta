@@ -7,6 +7,7 @@ import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
 import { Button, Card, EmptyStateIllustration } from "../components/ui/Primitives";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function FieldsPage() {
   const { t } = useTranslation();
@@ -30,6 +31,7 @@ export function FieldsPage() {
   const [newVillage, setNewVillage] = useState("Narayangaon");
   const [customCoords, setCustomCoords] = useState<[number, number] | null>(null);
   const [msg, setMsg] = useState("");
+  const [loadingFarms, setLoadingFarms] = useState(true);
 
   const loadFarms = async () => {
     try {
@@ -48,6 +50,8 @@ export function FieldsPage() {
       }
     } catch {
       // ignore
+    } finally {
+      setLoadingFarms(false);
     }
   };
 
@@ -72,6 +76,8 @@ export function FieldsPage() {
   const villageObj = villageList.find((v: any) => v.name === newVillage) || villageList[0];
 
   const activeFarm = farms.find((f) => f.id === activeFarmId) || farms[0] || null;
+
+  if (loadingFarms) return <PageSkeleton kind="fields" />;
 
   const createWholeBoundaryPlot = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -8,6 +8,7 @@ import { speakText, stopSpeaking } from "../lib/voice";
 import { getScanGuidance } from "../lib/scanGuidance";
 import { useAppPrefs } from "../AppContext";
 import { ActionCard, Button, Card, Gauge, Skeleton, StatusPill } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function ResultPage() {
   const { id } = useParams();
@@ -39,14 +40,7 @@ export function ResultPage() {
   }, [scan?.id, scan?.image_url]);
 
   if (loading) {
-    return (
-      <div className="max-w-3xl mx-auto space-y-4">
-        <div className="flex justify-between gap-3"><Skeleton className="h-5 w-32" /><Skeleton className="h-7 w-40 rounded-full" /></div>
-        <Card><div className="flex gap-4"><Skeleton className="h-32 w-32 shrink-0 rounded-xl" /><div className="flex-1 space-y-3"><Skeleton className="h-6 w-40 rounded-full" /><Skeleton className="h-7 w-64 max-w-full" /><Skeleton className="h-11 w-28 rounded-xl" /></div></div><Skeleton className="mt-5 h-16" /></Card>
-        <Skeleton className="h-32 rounded-[18px]" />
-        <Skeleton className="h-52 rounded-[18px]" />
-      </div>
-    );
+    return <PageSkeleton kind="result" />;
   }
 
   if (!scan) {

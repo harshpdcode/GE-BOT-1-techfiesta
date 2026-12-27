@@ -5,6 +5,7 @@ import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function FertilizerPage() {
   const { t } = useTranslation();
@@ -19,6 +20,7 @@ export function FertilizerPage() {
   const [plan, setPlan] = useState<any>(null);
   const [history, setHistory] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingFarms, setLoadingFarms] = useState(true);
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -30,7 +32,7 @@ export function FertilizerPage() {
         setSelectedPlotId(farm.plots[0].id);
         setActivePlotId(farm.plots[0].id);
       }
-    }).catch(() => {});
+    }).catch(() => {}).finally(() => setLoadingFarms(false));
   }, []);
 
   useEffect(() => {
@@ -45,6 +47,8 @@ export function FertilizerPage() {
   const allPlots: { farmName: string; plot: PlotItem }[] = farms.flatMap((f) =>
     (f.plots || []).map((p) => ({ farmName: f.name, plot: p }))
   );
+
+  if (loadingFarms) return <PageSkeleton kind="fertilizer" />;
 
   const calculate = async () => {
     if (!selectedPlotId) return;

@@ -6,6 +6,7 @@ import { Button, Card, Skeleton } from "../components/ui/Primitives";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { Bot, RefreshCw, Send, Wifi } from "lucide-react";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 const ROBOT_COMMANDS = [
   ["start_patrol", "Start patrol"],
@@ -89,6 +90,8 @@ export function SettingsPage() {
       setRobotError(error?.message || "Could not queue the command.");
     } finally { setBusy(false); }
   };
+
+  if (loadingRobot) return <PageSkeleton kind="settings" />;
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">

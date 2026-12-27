@@ -1,4 +1,4 @@
-import React, { Component, lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import React, { Component, lazy, Suspense, useEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Activity, AlertTriangle, ArrowRight, RotateCw, Sprout } from "lucide-react";
@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { AppProvider } from "./AppContext";
 import { Layout } from "./components/Layout";
 import { Skeleton } from "./components/ui/Primitives";
+import { PageSkeleton, PageSkeletonKind } from "./components/ui/PageSkeleton";
 const HomePage = lazy(() => import("./pages/HomePage").then((m) => ({ default: m.HomePage })));
 const LoginPage = lazy(() => import("./pages/LoginPage").then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import("./pages/RegisterPage").then((m) => ({ default: m.RegisterPage })));
@@ -108,34 +109,24 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
 
 function PageLoading() {
   const { t } = useTranslation();
-  return (
-    <section className="mx-auto min-h-[calc(100svh-15rem)] w-full max-w-6xl space-y-4 rounded-2xl" role="status" aria-live="polite" aria-label={t("loading.page")}>
-      <div className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-xl" /><div className="space-y-2"><Skeleton className="h-5 w-56" /><Skeleton className="h-3 w-72 max-w-full" /></div></div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
-    </section>
-  );
-}
-
-function RequestActivity() {
-  const { t } = useTranslation();
-  const { loadingUser } = useAppPrefs();
-  const [pending, setPending] = useState(false);
-  useLayoutEffect(() => {
-    let showTimer = 0;
-    const onNetwork = (event: Event) => {
-      const active = Boolean((event as CustomEvent<{ pending: boolean }>).detail?.pending);
-      window.clearTimeout(showTimer);
-      if (active) showTimer = window.setTimeout(() => setPending(true), 250);
-      else setPending(false);
-    };
-    window.addEventListener("gebot:network", onNetwork);
-    return () => { window.clearTimeout(showTimer); window.removeEventListener("gebot:network", onNetwork); };
-  }, []);
-  if (!pending || loadingUser) return null;
-  return <motion.div initial={{ opacity: 0, y: 5, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5 }} className="pointer-events-none fixed bottom-[4.75rem] right-3 z-[25] inline-flex items-center gap-2 rounded-full border border-borderline/80 bg-surface/95 px-3 py-2 text-xs font-semibold text-muted shadow-md backdrop-blur sm:bottom-5 sm:right-5" role="status" aria-label={t("loading.activity")}>
-    <span className="relative grid h-4 w-4 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-accent/25" /><span className="relative h-2 w-2 rounded-full bg-accent" /></span><span>{t("loading.activity")}</span>
-  </motion.div>;
+  const path = useLocation().pathname;
+  const kind: PageSkeletonKind = path.startsWith("/fields") ? "fields"
+    : path.startsWith("/scan") ? "scan"
+    : path.startsWith("/result") ? "result"
+    : path.startsWith("/alerts") ? "alerts"
+    : path.startsWith("/ask") ? "ask"
+    : path.startsWith("/soil") ? "soil"
+    : path.startsWith("/rotation") ? "rotation"
+    : path.startsWith("/fertilizer") ? "fertilizer"
+    : path.startsWith("/settings") ? "settings"
+    : path.startsWith("/profile") ? "profile"
+    : path.startsWith("/admin") ? "admin"
+    : path.startsWith("/dashboard") ? "regional"
+    : path.startsWith("/expert") ? "expert"
+    : path.startsWith("/evidence") ? "evidence"
+    : path.startsWith("/onboarding") ? "onboarding"
+    : "home";
+  return <div aria-live="polite" aria-label={t("loading.page")}><PageSkeleton kind={kind} /></div>;
 }
 
 class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
@@ -169,7 +160,6 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <AppProvider>
         <BrowserRouter>
-          <RequestActivity />
           <Layout>
             <RouteErrorBoundary><Suspense fallback={<PageLoading />}><Routes>
               <Route path="/" element={<HomeRoute />} />

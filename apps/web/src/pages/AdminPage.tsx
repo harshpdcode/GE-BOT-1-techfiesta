@@ -22,6 +22,7 @@ import { api, EscalationItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, MetricTile, ProvenanceBadge, StatusPill } from "../components/ui/Primitives";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 type AdminTab =
   | "overview"
@@ -82,6 +83,7 @@ export function AdminPage() {
   const [translations, setTranslations] = useState<any[]>([]);
   const [auditLogs, setAuditLogs] = useState<any[]>([]);
   const [notice, setNotice] = useState("");
+  const [loadingInitial, setLoadingInitial] = useState(true);
 
   const loadAll = async () => {
     try {
@@ -109,6 +111,8 @@ export function AdminPage() {
       setAuditLogs(au.audit_log || []);
     } catch {
       // ignore if unauthorized
+    } finally {
+      setLoadingInitial(false);
     }
   };
 
@@ -129,6 +133,8 @@ export function AdminPage() {
       </Card>
     );
   }
+
+  if (loadingInitial) return <PageSkeleton kind="admin" />;
 
   const tabs: { id: AdminTab; label: string; icon: JSX.Element }[] = [
     { id: "overview", label: t("admin.overview"), icon: <Activity className="w-4 h-4" /> },

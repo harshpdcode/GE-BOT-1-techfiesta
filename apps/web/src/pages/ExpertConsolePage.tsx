@@ -3,6 +3,7 @@ import { Stethoscope, CheckCircle2 } from "lucide-react";
 import { api, EscalationItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, StatusPill } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function ExpertConsolePage() {
   const { includeSimulated } = useAppPrefs();
@@ -14,6 +15,7 @@ export function ExpertConsolePage() {
   const [replyText, setReplyText] = useState("");
   const [replyLang, setReplyLang] = useState("mr");
   const [saving, setSaving] = useState(false);
+  const [loadingCases, setLoadingCases] = useState(true);
 
   const loadQueue = () => {
     api.escalations(includeSimulated)
@@ -23,12 +25,15 @@ export function ExpertConsolePage() {
           setSelectedId(r.escalations[0].id);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setLoadingCases(false));
   };
 
   useEffect(() => {
     loadQueue();
   }, [includeSimulated]);
+
+  if (loadingCases) return <PageSkeleton kind="expert" />;
 
   useEffect(() => {
     if (!selectedId) return;

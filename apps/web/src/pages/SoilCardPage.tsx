@@ -5,6 +5,7 @@ import { useAppPrefs } from "../AppContext";
 import { getLocalCropName } from "../lib/cropNames";
 import { api, FarmItem, PlotItem } from "../lib/api";
 import { Button, Card, EmptyStateIllustration, ProvenanceBadge } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function SoilCardPage() {
   const { t } = useTranslation();
@@ -17,6 +18,7 @@ export function SoilCardPage() {
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [err, setErr] = useState("");
+  const [loadingPage, setLoadingPage] = useState(true);
 
   const [sampleDate, setSampleDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [source, setSource] = useState<"soil_health_card" | "lab" | "manual">("soil_health_card");
@@ -32,17 +34,22 @@ export function SoilCardPage() {
   const [bVal, setBVal] = useState("0.6");
 
   useEffect(() => {
-    api.soilRatings().then(setRatings).catch(() => {});
-    api.myRobot().then(setRobotData).catch(() => {});
-    api.farms().then((res) => {
-      const fs = res.farms || [];
-      setFarms(fs);
-      const farm = fs.find((f) => f.id === activeFarmId) || fs[0];
-      if (!selectedPlotId && farm?.plots?.[0]) {
-        setSelectedPlotId(farm.plots[0].id);
-        setActivePlotId(farm.plots[0].id);
+    let current = true;
+    Promise.allSettled([api.soilRatings(), api.myRobot(), api.farms()]).then(([ratingsResult, robotResult, farmResult]) => {
+      if (!current) return;
+      if (ratingsResult.status === "fulfilled") setRatings(ratingsResult.value);
+      if (robotResult.status === "fulfilled") setRobotData(robotResult.value);
+      if (farmResult.status === "fulfilled") {
+        const fs = farmResult.value.farms || [];
+        setFarms(fs);
+        const farm = fs.find((f) => f.id === activeFarmId) || fs[0];
+        if (!selectedPlotId && farm?.plots?.[0]) {
+          setSelectedPlotId(farm.plots[0].id);
+          setActivePlotId(farm.plots[0].id);
+        }
       }
-    }).catch(() => {});
+    }).finally(() => { if (current) setLoadingPage(false); });
+    return () => { current = false; };
   }, []);
 
   useEffect(() => {
@@ -53,6 +60,8 @@ export function SoilCardPage() {
   const allPlots: { farmName: string; plot: PlotItem }[] = farms.flatMap((f) =>
     (f.plots || []).map((p) => ({ farmName: f.name, plot: p }))
   );
+
+  if (loadingPage) return <PageSkeleton kind="soil" />;
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();

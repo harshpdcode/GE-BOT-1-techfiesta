@@ -7,6 +7,7 @@ import { api, CropItem } from "../lib/api";
 import { Button, Card } from "../components/ui/Primitives";
 import { FarmMapEditor } from "../components/map/FarmMapEditor";
 import { SUPPORTED_LANGUAGES } from "../i18n";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function OnboardingPage() {
   const { t, i18n } = useTranslation();
@@ -17,6 +18,7 @@ export function OnboardingPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [crops, setCrops] = useState<CropItem[]>([]);
+  const [loadingPage, setLoadingPage] = useState(true);
 
   // Step 1
   const [name, setName] = useState(user?.name || "");
@@ -59,9 +61,13 @@ export function OnboardingPage() {
   const [robotChoice, setRobotChoice] = useState<"own" | "request" | "skip">("skip");
 
   useEffect(() => {
-    api.crops(language).then((r) => setCrops(r.crops || [])).catch(() => {});
-    api.onboardingLgd().then((res) => setLgdTree(res.states || [])).catch(() => {});
-    api.getOnboarding().then((res) => {
+    let current = true;
+    Promise.allSettled([api.crops(language), api.onboardingLgd(), api.getOnboarding()]).then(([cropResult, lgdResult, onboardingResult]) => {
+      if (!current) return;
+      if (cropResult.status === "fulfilled") setCrops(cropResult.value.crops || []);
+      if (lgdResult.status === "fulfilled") setLgdTree(lgdResult.value.states || []);
+      if (onboardingResult.status !== "fulfilled") return;
+      const res = onboardingResult.value;
       if (res.user) {
         setName(res.user.name || "");
         setLanguage(res.user.language || "en");
@@ -84,8 +90,11 @@ export function OnboardingPage() {
           setBoundaryGeojson(res.farm.boundary_geojson);
         }
       }
-    }).catch(() => {});
+    }).finally(() => { if (current) setLoadingPage(false); });
+    return () => { current = false; };
   }, [language]);
+
+  if (loadingPage) return <PageSkeleton kind="onboarding" />;
 
   const stateObj = lgdTree.find((s) => s.name === stateName) || lgdTree[0];
   const distList = stateObj?.districts || [];

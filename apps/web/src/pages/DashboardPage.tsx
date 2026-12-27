@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { api, AlertItem, FieldItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { Button, Card, MetricTile, StatusPill } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 const LEVEL_COLORS: Record<string, string> = {
   low: "#2F7D5B",
@@ -213,6 +214,8 @@ export function DashboardPage() {
 
   const uniqueBlocks = Array.from(new Set(fields.map((f) => f.village_or_block).filter(Boolean))) as string[];
   const uniqueCrops = Array.from(new Set(fields.map((f) => f.crop_id)));
+
+  if (loadingRegional) return <PageSkeleton kind="regional" />;
 
   return (
     <div className="space-y-5">

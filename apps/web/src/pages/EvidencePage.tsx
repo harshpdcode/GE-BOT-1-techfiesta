@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { api } from "../lib/api";
 import { Card, StatusPill } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function EvidencePage() {
   const [data, setData] = useState<any>(null);
@@ -10,7 +11,7 @@ export function EvidencePage() {
     api.evidence().then(setData).catch(() => {});
   }, []);
 
-  if (!data) return <Card>Loading verified evaluation metrics and evidence...</Card>;
+  if (!data) return <PageSkeleton kind="evidence" />;
 
   const m = data.metrics || {};
   const lab = m.lab_test;

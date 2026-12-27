@@ -4,18 +4,26 @@ import { useTranslation } from "react-i18next";
 import { api, AlertItem } from "../lib/api";
 import { useAppPrefs } from "../AppContext";
 import { Card, StatusPill } from "../components/ui/Primitives";
+import { PageSkeleton } from "../components/ui/PageSkeleton";
 
 export function AlertsPage() {
   const { t } = useTranslation();
   const { includeSimulated } = useAppPrefs();
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [level, setLevel] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let current = true;
+    setLoading(true);
     api.alerts({ include_simulated: includeSimulated, level: level || undefined })
-      .then((r) => setAlerts(r.alerts))
-      .catch(() => {});
+      .then((r) => { if (current) setAlerts(r.alerts); })
+      .catch(() => { if (current) setAlerts([]); })
+      .finally(() => { if (current) setLoading(false); });
+    return () => { current = false; };
   }, [includeSimulated, level]);
+
+  if (loading) return <PageSkeleton kind="alerts" />;
 
   return (
     <div className="space-y-5">

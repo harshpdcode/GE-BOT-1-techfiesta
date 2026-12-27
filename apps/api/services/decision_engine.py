@@ -110,6 +110,7 @@ def make_decision(
             image_path, crop_id=crop_id, bypass_quality_gate=bypass_quality_gate
         )
     quality = cv_res["quality"]
+    scope_verified_crop_id: str | None = None
 
     # Even when the pixel heuristic rejects the frame as "not a leaf", ask the
     # scope checker whether it can confidently name an unsupported plant. This
@@ -125,7 +126,32 @@ def make_decision(
             for cid in sorted(clf.classes_meta.get("crop_to_indices", {}).keys())
         ]
         pre_scope = gemini.inspect_crop_scope(image_path, pre_scope_crops, language)
-        if pre_scope.get("status") == "unsupported":
+        if pre_scope.get("verified_supported_crop") and pre_scope.get("crop_id"):
+            verified_crop_id = str(pre_scope["crop_id"])
+            if not crop_id or crop_id == verified_crop_id:
+                # The global gate is conservative and can reject field photos
+                # that still clearly show the selected supported crop. Confirm
+                # crop identity independently, then rerun disease inference
+                # with classes restricted to that crop and without treating its
+                # training-domain OOD score as a crop-identity verdict.
+                cv_res = clf.analyze_image(
+                    image_path,
+                    crop_id=verified_crop_id,
+                    bypass_quality_gate=bypass_quality_gate,
+                    scope_verified=True,
+                )
+                quality = cv_res["quality"]
+                scope_verified_crop_id = verified_crop_id
+            else:
+                quality = {
+                    **quality,
+                    "ok": False,
+                    "reason": "crop_mismatch",
+                    "detected_plant": pre_scope.get("plant_name"),
+                    "scope_confidence": pre_scope.get("confidence", "low"),
+                    "tip": "The photo appears to show a different supported crop than the selected plot. Select the correct plot or retake a close photo of the selected crop.",
+                }
+        elif pre_scope.get("status") == "unsupported":
             quality = {
                 **quality,
                 "reason": "unsupported_crop",
@@ -163,7 +189,7 @@ def make_decision(
     # identity. Independently verify that the frame is one leaf from a crop the
     # deployed classifier actually covers before showing disease labels/advice.
     # Fail closed when vision scope verification is unavailable or uncertain.
-    if classifier_override is None and clf.model_loaded and tier != "advisory":
+    if classifier_override is None and clf.model_loaded and tier != "advisory" and not scope_verified_crop_id:
         supported_crop_ids = set(clf.classes_meta.get("crop_to_indices", {}).keys())
         supported_crops = [
             {"crop_id": cid, "name": kb.crops.get(cid, {}).get("common_name_en", cid)}
@@ -220,7 +246,12 @@ def make_decision(
         # recognized supported crop to constrain disease classes. Otherwise a
         # different crop's disease can win simply because it is the nearest class.
         if not crop_id and scope.get("crop_id"):
-            cv_res = clf.analyze_image(image_path, crop_id=scope["crop_id"], bypass_quality_gate=bypass_quality_gate)
+            cv_res = clf.analyze_image(
+                image_path,
+                crop_id=scope["crop_id"],
+                bypass_quality_gate=bypass_quality_gate,
+                scope_verified=True,
+            )
             quality = cv_res["quality"]
             if not quality.get("ok", True):
                 return {
