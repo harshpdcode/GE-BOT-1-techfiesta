@@ -335,5 +335,15 @@
     "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
     "large_text": "Extra Large Text",
     "dark_mode": "Dark Theme"
+  },
+  "loading": {
+    "workspaceTitle": "আপনার খামারের কর্মক্ষেত্র প্রস্তুত হচ্ছে",
+    "workspaceHint": "সংরক্ষিত খামার, ফসল ও জমির তথ্য লোড হচ্ছে।",
+    "workspaceStatus": "নিরাপদে সংযোগ করা হচ্ছে",
+    "slowTitle": "স্বাভাবিকের চেয়ে বেশি সময় লাগছে",
+    "slowHint": "ডেমো সার্ভার চালু হচ্ছে। আবার চেষ্টা করুন অথবা একটু অপেক্ষা করুন।",
+    "retry": "আবার চেষ্টা করুন",
+    "page": "পৃষ্ঠা লোড হচ্ছে",
+    "activity": "খামারের তথ্য আপডেট হচ্ছে"
   }
 }

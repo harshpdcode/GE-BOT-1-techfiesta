@@ -335,5 +335,15 @@
     "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
     "large_text": "Extra Large Text",
     "dark_mode": "Dark Theme"
+  },
+  "loading": {
+    "workspaceTitle": "നിങ്ങളുടെ കൃഷിസ്ഥലം തയ്യാറാകുന്നു",
+    "workspaceHint": "സേവ് ചെയ്ത കൃഷി, വിള, വയൽ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു.",
+    "workspaceStatus": "സുരക്ഷിതമായി ബന്ധിപ്പിക്കുന്നു",
+    "slowTitle": "സാധാരണയേക്കാൾ കൂടുതൽ സമയം എടുക്കുന്നു",
+    "slowHint": "ഡെമോ സർവർ ഉണരുകയായിരിക്കാം. വീണ്ടും ശ്രമിക്കുക അല്ലെങ്കിൽ കുറച്ച് കാത്തിരിക്കുക.",
+    "retry": "വീണ്ടും ശ്രമിക്കുക",
+    "page": "പേജ് ലോഡ് ചെയ്യുന്നു",
+    "activity": "കൃഷി വിവരങ്ങൾ പുതുക്കുന്നു"
   }
 }

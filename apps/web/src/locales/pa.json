@@ -335,5 +335,15 @@
     "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
     "large_text": "Extra Large Text",
     "dark_mode": "Dark Theme"
+  },
+  "loading": {
+    "workspaceTitle": "ਤੁਹਾਡਾ ਖੇਤ ਵਰਕਸਪੇਸ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ",
+    "workspaceHint": "ਤੁਹਾਡੇ ਸੁਰੱਖਿਅਤ ਖੇਤ, ਫਸਲ ਅਤੇ ਮੈਦਾਨ ਦੀ ਜਾਣਕਾਰੀ ਲੋਡ ਹੋ ਰਹੀ ਹੈ।",
+    "workspaceStatus": "ਸੁਰੱਖਿਅਤ ਤਰੀਕੇ ਨਾਲ ਜੁੜ ਰਿਹਾ ਹੈ",
+    "slowTitle": "ਇਸ ਵਿੱਚ ਆਮ ਨਾਲੋਂ ਵੱਧ ਸਮਾਂ ਲੱਗ ਰਿਹਾ ਹੈ",
+    "slowHint": "ਡੈਮੋ ਸਰਵਰ ਚਾਲੂ ਹੋ ਰਿਹਾ ਹੋ ਸਕਦਾ ਹੈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਥੋੜ੍ਹਾ ਉਡੀਕੋ।",
+    "retry": "ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+    "page": "ਪੰਨਾ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ",
+    "activity": "ਖੇਤ ਦਾ ਡਾਟਾ ਅੱਪਡੇਟ ਹੋ ਰਿਹਾ ਹੈ"
   }
 }

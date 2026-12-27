@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
+import numpy as np
+from PIL import Image
 from sqlalchemy.orm import Session
 
 from apps.api.services.classifier_service import get_classifier_service
@@ -12,6 +14,7 @@ from apps.api.services.community_service import compute_neighbour_signal
 from apps.api.services.gemini_service import get_gemini_service
 from apps.api.services.knowledge_service import get_knowledge_store
 from apps.api.services.weather_service import evaluate_weather_risk
+from ml.severity import check_image_quality, estimate_severity
 
 
 def current_indian_season(month: int | None = None) -> str:
@@ -80,9 +83,32 @@ def make_decision(
     crop_record = kb.crops.get(crop_id) if crop_id else None
     tier = crop_record["tier"] if crop_record else "trained"
 
-    cv_res = classifier_override if classifier_override is not None else clf.analyze_image(
-        image_path, crop_id=crop_id if tier == "trained" else None, bypass_quality_gate=bypass_quality_gate
-    )
+    if classifier_override is not None:
+        cv_res = classifier_override
+    elif tier == "advisory":
+        # Advisory-tier crops (for example wheat) are present in the crop
+        # catalogue but do not have disease classes in the trained CNN. Do not
+        # send them through the trained-crop gate: that gate can only return
+        # "unsupported plant" and used to prevent the safer expert-advisory
+        # path below from ever running. Apply only generic capture-quality
+        # checks here; never use the CNN's nearest disease class as evidence.
+        with Image.open(image_path) as image:
+            bgr = np.asarray(image.convert("RGB"), dtype=np.uint8)[:, :, ::-1].copy()
+        quality = check_image_quality(bgr)
+        cv_res = {
+            "model_loaded": clf.model_loaded,
+            "status_message": "advisory crop; disease classifier not trained for this crop",
+            "quality": quality,
+            "predictions": [],
+            "top1_prob": 0.0,
+            "margin": 0.0,
+            "severity": estimate_severity(bgr),
+            "out_of_scope": False,
+        }
+    else:
+        cv_res = clf.analyze_image(
+            image_path, crop_id=crop_id, bypass_quality_gate=bypass_quality_gate
+        )
     quality = cv_res["quality"]
 
     # Even when the pixel heuristic rejects the frame as "not a leaf", ask the
@@ -137,7 +163,7 @@ def make_decision(
     # identity. Independently verify that the frame is one leaf from a crop the
     # deployed classifier actually covers before showing disease labels/advice.
     # Fail closed when vision scope verification is unavailable or uncertain.
-    if classifier_override is None and clf.model_loaded:
+    if classifier_override is None and clf.model_loaded and tier != "advisory":
         supported_crop_ids = set(clf.classes_meta.get("crop_to_indices", {}).keys())
         supported_crops = [
             {"crop_id": cid, "name": kb.crops.get(cid, {}).get("common_name_en", cid)}

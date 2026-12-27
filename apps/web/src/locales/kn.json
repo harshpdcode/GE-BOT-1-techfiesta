@@ -335,5 +335,15 @@
     "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
     "large_text": "Extra Large Text",
     "dark_mode": "Dark Theme"
+  },
+  "loading": {
+    "workspaceTitle": "ನಿಮ್ಮ ಕೃಷಿ ಕಾರ್ಯಸ್ಥಳ ಸಿದ್ಧವಾಗುತ್ತಿದೆ",
+    "workspaceHint": "ನೀವು ಉಳಿಸಿದ ಕೃಷಿ, ಬೆಳೆ ಮತ್ತು ಹೊಲದ ಮಾಹಿತಿ ಲೋಡ್ ಆಗುತ್ತಿದೆ.",
+    "workspaceStatus": "ಸುರಕ್ಷಿತವಾಗಿ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ",
+    "slowTitle": "ಇದಕ್ಕೆ ಸಾಮಾನ್ಯಕ್ಕಿಂತ ಹೆಚ್ಚು ಸಮಯವಾಗುತ್ತಿದೆ",
+    "slowHint": "ಡೆಮೋ ಸರ್ವರ್ ಆರಂಭವಾಗುತ್ತಿರಬಹುದು. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ ಸ್ವಲ್ಪ ಕಾಯಿರಿ.",
+    "retry": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+    "page": "ಪುಟ ಲೋಡ್ ಆಗುತ್ತಿದೆ",
+    "activity": "ಕೃಷಿ ಮಾಹಿತಿ ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ"
   }
 }

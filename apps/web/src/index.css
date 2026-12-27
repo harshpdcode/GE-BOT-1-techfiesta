@@ -41,6 +41,8 @@
   --border-subtle: #E7E4DC;
   --text-ink: #1F2A24;
   --text-muted: #66706A;
+  --skeleton-base: #e9e8e2;
+  --skeleton-glint: #f8f8f5;
 }
 
 .dark {
@@ -49,6 +51,8 @@
   --border-subtle: #2B3931;
   --text-ink: #F2F5F3;
   --text-muted: #A9B5AE;
+  --skeleton-base: #2a352e;
+  --skeleton-glint: #3a493f;
 }
 
 html {
@@ -114,6 +118,27 @@ button, a, select, input, textarea {
   100% { transform: translateX(360%); }
 }
 
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.app-skeleton {
+  background-color: var(--skeleton-base);
+  background-image: linear-gradient(100deg, var(--skeleton-base) 20%, var(--skeleton-glint) 42%, var(--skeleton-base) 64%);
+  background-size: 220% 100%;
+  animation: skeleton-shimmer 1.65s ease-in-out infinite;
+}
+
+.workspace-boot {
+  animation: workspace-boot-in 260ms ease-out both;
+}
+
+@keyframes workspace-boot-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .marker-pulse {
   animation: pulse-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
@@ -134,6 +159,10 @@ button, a, select, input, textarea {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .app-skeleton {
+    animation: none;
+    background-image: none;
   }
 }
 

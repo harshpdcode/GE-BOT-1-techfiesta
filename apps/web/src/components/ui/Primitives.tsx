@@ -46,7 +46,7 @@ export function ExpandableCard({ title, value, icon, open, onToggle, className =
 }
 
 export function Skeleton({ className = "" }: { className?: string }) {
-  return <div aria-hidden="true" className={`animate-pulse rounded-xl bg-borderline/70 ${className}`} />;
+  return <div aria-hidden="true" className={`app-skeleton rounded-xl ${className}`} />;
 }
 
 export function MetricTile({

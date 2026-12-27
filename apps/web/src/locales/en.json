@@ -352,5 +352,15 @@
     "simple_mode": "Very Simple Mode (big verdict + voice + 1 step)",
     "large_text": "Extra Large Text",
     "dark_mode": "Dark Theme"
+  },
+  "loading": {
+    "workspaceTitle": "Getting your farm workspace ready",
+    "workspaceHint": "Loading your saved farm, crop and field information.",
+    "workspaceStatus": "Connecting securely",
+    "slowTitle": "This is taking longer than usual",
+    "slowHint": "The demo server may be waking up. Retry the connection or give it a moment.",
+    "retry": "Try again",
+    "page": "Loading page",
+    "activity": "Updating farm data"
   }
 }

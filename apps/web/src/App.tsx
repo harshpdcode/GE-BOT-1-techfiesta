@@ -1,7 +1,9 @@
 import React, { Component, lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { MotionConfig } from "framer-motion";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AlertTriangle, RotateCw } from "lucide-react";
+import { Activity, AlertTriangle, ArrowRight, RotateCw, Sprout } from "lucide-react";
+import { motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import { AppProvider } from "./AppContext";
 import { Layout } from "./components/Layout";
 import { Skeleton } from "./components/ui/Primitives";
@@ -41,6 +43,7 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 }
 
 function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
+  const { t } = useTranslation();
   const [slow, setSlow] = useState(false);
   useEffect(() => {
     const timer = window.setTimeout(() => setSlow(true), 8000);
@@ -48,27 +51,55 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
   }, []);
 
   return (
-    <section className="grid min-h-[48vh] place-items-center" role="status" aria-live="polite">
-      <div className="w-full max-w-3xl rounded-2xl border border-borderline bg-surface p-5 shadow-sm">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-11 w-11 rounded-xl" />
-          <div className="flex-1 space-y-2"><Skeleton className="h-4 w-48" /><Skeleton className="h-3 w-64 max-w-full" /></div>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-24 rounded-xl" />)}
-        </div>
-        <Skeleton className="mt-4 h-48 rounded-xl" />
-        <p className="mt-4 text-center text-sm text-muted">Connecting to your workspace…</p>
-        {slow && (
-          <div className="mt-4 rounded-xl border border-status-amber/30 bg-amber-50 px-3 py-3 text-left text-sm text-amber-950">
-            <div className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <p>The free demo server may be waking up. You can keep waiting or retry the connection.</p>
-            </div>
-            <button type="button" onClick={() => void retry()} className="mt-3 inline-flex items-center gap-2 font-bold text-accent-deep underline">
-              <RotateCw className="h-4 w-4" aria-hidden="true" /> Retry connection
-            </button>
+    <section className="workspace-boot relative isolate min-h-[calc(100svh-1rem)] overflow-hidden bg-canvas px-4 py-5 sm:px-7 sm:py-7" role="status" aria-live="polite" aria-label={t("loading.workspaceTitle")}>
+      <div className="pointer-events-none absolute -left-24 -top-28 -z-10 h-80 w-80 rounded-full bg-accent/10 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-44 -right-24 -z-10 h-96 w-96 rounded-full bg-amber-100/60 blur-3xl" />
+      <div className="mx-auto w-full max-w-6xl">
+        <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} className="flex items-center justify-between gap-4 rounded-2xl border border-borderline/80 bg-surface/90 px-4 py-3 shadow-sm backdrop-blur sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-accent text-white shadow-[0_6px_18px_rgba(47,125,91,0.2)]"><Sprout className="h-6 w-6" aria-hidden="true" /></span>
+            <div className="min-w-0"><div className="font-bold leading-tight text-ink">GE-BOT-1</div><div className="truncate text-[10px] font-bold uppercase tracking-[0.14em] text-accent">Go Earth Farm Monitor</div></div>
           </div>
+          <div className="hidden items-center gap-2 rounded-full border border-borderline bg-canvas/80 px-3 py-2 sm:flex"><Skeleton className="h-3 w-3 rounded-full" /><Skeleton className="h-3 w-20" /></div>
+          <Skeleton className="h-9 w-24 rounded-xl sm:hidden" />
+        </motion.header>
+
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.34, delay: 0.04 }} className="mt-4 grid gap-4 lg:grid-cols-[0.92fr_1.08fr]">
+          <section className="flex min-h-[260px] flex-col justify-between rounded-[26px] border border-borderline/80 bg-surface p-5 shadow-[0_16px_42px_rgba(31,42,36,0.055)] sm:p-7 lg:min-h-[310px]">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full border border-accent/20 bg-accent-soft/55 px-3 py-1.5"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /><span className="text-xs font-semibold text-accent-deep">{t("loading.workspaceStatus")}</span></div>
+              <h1 className="mt-5 max-w-md text-2xl font-bold leading-tight text-ink sm:text-3xl">{t("loading.workspaceTitle")}</h1>
+              <p className="mt-2 max-w-md text-sm leading-6 text-muted">{t("loading.workspaceHint")}</p>
+              <div className="mt-6 space-y-2.5" aria-hidden="true"><Skeleton className="h-3 w-[86%] max-w-sm" /><Skeleton className="h-3 w-[68%] max-w-xs" /></div>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3"><Skeleton className="h-11 w-36 rounded-xl" /><Skeleton className="h-11 w-28 rounded-xl" /></div>
+          </section>
+
+          <section className="rounded-[26px] border border-borderline/80 bg-surface p-4 shadow-[0_16px_42px_rgba(31,42,36,0.055)] sm:p-5" aria-hidden="true">
+            <div className="flex items-center justify-between gap-4"><div className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-xl" /><div className="space-y-2"><Skeleton className="h-4 w-40" /><Skeleton className="h-3 w-56 max-w-[55vw]" /></div></div><Skeleton className="h-8 w-20 rounded-full" /></div>
+            <div className="relative mt-4 h-[190px] overflow-hidden rounded-2xl border border-[#d9e5d8] bg-[#edf4eb] sm:h-[218px]">
+              <div className="absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(rgba(95,137,103,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(95,137,103,.12) 1px, transparent 1px)", backgroundSize: "38px 38px" }} />
+              <div className="absolute left-[7%] top-[15%] h-[68%] w-[72%] -rotate-3 rounded-[28px] border-[5px] border-white/90 bg-[#a9cba7]/70 shadow-sm" />
+              <div className="absolute left-[16%] top-[26%] h-[42%] w-[27%] rotate-2 rounded-2xl border-2 border-white/90 bg-[#d1e3bc]/75" />
+              <div className="absolute left-[47%] top-[24%] h-[44%] w-[25%] -rotate-2 rounded-2xl border-2 border-white/90 bg-[#9dc5a4]/70" />
+              <Skeleton className="absolute bottom-3 left-3 h-8 w-28 rounded-xl bg-white/80" />
+              <Skeleton className="absolute right-3 top-3 h-8 w-24 rounded-full bg-white/80" />
+              <div className="absolute bottom-[19%] right-[16%] grid h-9 w-9 place-items-center rounded-full border-4 border-white bg-accent/75 text-white shadow-md"><Activity className="h-4 w-4" /></div>
+            </div>
+            <div className="mt-3 grid grid-cols-3 gap-2"><Skeleton className="h-9 rounded-xl" /><Skeleton className="h-9 rounded-xl" /><Skeleton className="h-9 rounded-xl" /></div>
+          </section>
+        </motion.div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4" aria-hidden="true">
+          {[0, 1, 2, 3].map((item) => <motion.div key={item} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, delay: 0.08 + item * 0.04 }} className="rounded-2xl border border-borderline/80 bg-surface p-3.5 shadow-sm sm:p-4"><div className="flex items-center justify-between"><Skeleton className="h-3 w-20" /><Skeleton className="h-8 w-8 rounded-xl" /></div><Skeleton className="mt-4 h-6 w-24" /><Skeleton className="mt-3 h-2.5 w-full" /></motion.div>)}
+        </div>
+
+        <div className="mt-4 flex min-h-10 items-center justify-center gap-2 text-xs font-medium text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /><span>{t("loading.workspaceStatus")}</span><span className="mx-1 h-1 w-1 rounded-full bg-borderline" /><span>{t("loading.activity")}</span></div>
+        {slow && (
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mx-auto mt-2 flex max-w-2xl flex-col gap-3 rounded-2xl border border-status-amber/30 bg-amber-50/95 p-4 text-left text-sm text-amber-950 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-2.5"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" /><div><p className="font-bold">{t("loading.slowTitle")}</p><p className="mt-0.5 text-amber-900/80">{t("loading.slowHint")}</p></div></div>
+            <button type="button" onClick={() => void retry()} className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 self-start rounded-xl bg-accent px-4 py-2 font-bold text-white shadow-sm transition hover:bg-accent-deep active:scale-[0.98] sm:self-auto"><RotateCw className="h-4 w-4" aria-hidden="true" />{t("loading.retry")}<ArrowRight className="h-4 w-4" aria-hidden="true" /></button>
+          </motion.div>
         )}
       </div>
     </section>
@@ -76,8 +107,9 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
 }
 
 function PageLoading() {
+  const { t } = useTranslation();
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-4" role="status" aria-live="polite" aria-label="Loading page">
+    <section className="mx-auto w-full max-w-6xl space-y-4" role="status" aria-live="polite" aria-label={t("loading.page")}>
       <div className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-xl" /><div className="space-y-2"><Skeleton className="h-5 w-56" /><Skeleton className="h-3 w-72 max-w-full" /></div></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
@@ -86,6 +118,8 @@ function PageLoading() {
 }
 
 function RequestActivity() {
+  const { t } = useTranslation();
+  const { loadingUser } = useAppPrefs();
   const [pending, setPending] = useState(false);
   useLayoutEffect(() => {
     let showTimer = 0;
@@ -98,11 +132,10 @@ function RequestActivity() {
     window.addEventListener("gebot:network", onNetwork);
     return () => { window.clearTimeout(showTimer); window.removeEventListener("gebot:network", onNetwork); };
   }, []);
-  if (!pending) return null;
-  return <div className="pointer-events-none fixed bottom-24 right-4 z-[25] w-56 rounded-xl border border-borderline bg-surface/95 p-3 shadow-lg backdrop-blur" role="status" aria-label="Loading farm data">
-    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> Loading latest data</div>
-    <div className="flex items-center gap-2.5"><Skeleton className="h-7 w-7 shrink-0 rounded-lg" /><div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-2.5 w-24" /><Skeleton className="h-2 w-36 max-w-full" /></div></div>
-  </div>;
+  if (!pending || loadingUser) return null;
+  return <motion.div initial={{ opacity: 0, y: 5, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 5 }} className="pointer-events-none fixed bottom-[4.75rem] right-3 z-[25] inline-flex items-center gap-2 rounded-full border border-borderline/80 bg-surface/95 px-3 py-2 text-xs font-semibold text-muted shadow-md backdrop-blur sm:bottom-5 sm:right-5" role="status" aria-label={t("loading.activity")}>
+    <span className="relative grid h-4 w-4 place-items-center"><span className="absolute inset-0 animate-ping rounded-full bg-accent/25" /><span className="relative h-2 w-2 rounded-full bg-accent" /></span><span>{t("loading.activity")}</span>
+  </motion.div>;
 }
 
 class RouteErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
