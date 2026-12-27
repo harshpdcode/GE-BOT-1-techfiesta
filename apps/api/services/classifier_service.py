@@ -151,7 +151,12 @@ class ClassifierService:
         top2_prob = float(probs[order[1]]) if len(order) > 1 else 0.0
         margin = round(top1_prob - top2_prob, 4)
         top1_is_healthy = bool(top3[0]["is_healthy"]) if top3 else False
-        is_oos = (top3[0]["class_id"] == "not_a_leaf_or_unclear") or (oos_prob >= 0.45)
+        # This threshold is calibrated on the held-out validation split and is
+        # stored beside the model. A softer OOD probability gate catches more
+        # unsupported plant leaves than argmax alone, while validation keeps
+        # the supported-crop false-reject rate bounded.
+        oos_threshold = float(self.thresholds.get("out_of_scope_probability", 0.20))
+        is_oos = (top3[0]["class_id"] == "not_a_leaf_or_unclear") or (oos_prob >= oos_threshold)
 
         # An OOD output must never be rendered as a crop disease candidate.
         # Treat it as a capture rejection so downstream guidance and severity

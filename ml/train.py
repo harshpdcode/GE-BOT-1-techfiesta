@@ -168,6 +168,26 @@ def choose_uncertainty_thresholds(probs: np.ndarray, labels: np.ndarray, class_n
     return best_cfg
 
 
+def choose_ood_probability_threshold(probs: np.ndarray, labels: np.ndarray, class_names: list[str]) -> float:
+    """Choose OOD threshold that maximizes OOD recall with <=2% val false rejects."""
+    if "not_a_leaf_or_unclear" not in class_names:
+        return 0.45
+    oos_idx = class_names.index("not_a_leaf_or_unclear")
+    scores = probs[:, oos_idx]
+    is_ood = labels == oos_idx
+    candidates = np.unique(np.concatenate(([0.0], scores, [1.0])))
+    best_threshold = 0.45
+    best_recall = -1.0
+    for threshold in candidates:
+        rejected = scores >= threshold
+        false_reject_rate = float(rejected[~is_ood].mean()) if (~is_ood).any() else 0.0
+        recall = float(rejected[is_ood].mean()) if is_ood.any() else 0.0
+        if false_reject_rate <= 0.02 and recall > best_recall:
+            best_threshold = float(threshold)
+            best_recall = recall
+    return round(best_threshold, 4)
+
+
 def run_epoch(model, loader, optimizer, criterion, device, train: bool = True) -> tuple[float, float]:
     model.train(train)
     total_loss = 0.0
@@ -324,6 +344,9 @@ def main() -> int:
     cal_val_probs = F.softmax(torch.tensor(val_logits) / temperature, dim=1).numpy()
     thresholds = choose_uncertainty_thresholds(cal_val_probs, val_labels, class_names)
     thresholds["temperature"] = round(temperature, 4)
+    thresholds["out_of_scope_probability"] = choose_ood_probability_threshold(
+        cal_val_probs, val_labels, class_names
+    )
     thresholds["ece_before"] = round(ece_before, 4)
     thresholds["ece_after"] = round(ece_after, 4)
     print(f"[calibration] T={temperature:.3f}, ECE: {ece_before:.4f} -> {ece_after:.4f}")
