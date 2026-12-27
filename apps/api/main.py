@@ -22,7 +22,7 @@ from starlette.concurrency import run_in_threadpool
 
 from apps.api.config import get_settings
 from apps.api.database import Base, SessionLocal, get_db, get_engine
-from apps.api.models import Alert, AuditLog, Escalation, Field as FieldModel, Plot, PlotCell, Robot, Scan, User
+from apps.api.models import Alert, AuditLog, Escalation, Farm, Field as FieldModel, Plot, PlotCell, Robot, Scan, User
 from apps.api.routers import admin, agronomy, auth as auth_router, farms, onboarding, robot, soil
 from apps.api.schemas import ChatRequest, EscalationCreate, EscalationPatch, FieldCreate, TtsRequest
 from apps.api.services.community_service import compute_neighbour_signal, maybe_raise_outbreak_alerts
@@ -511,7 +511,15 @@ async def create_scan(
 
     matched_plot: Plot | None = None
     if plot_id:
-        matched_plot = require_owned(db.query(Plot).filter(Plot.id == plot_id).first(), actor, label="Plot")
+        matched_plot = db.query(Plot).filter(Plot.id == plot_id).first()
+        if not matched_plot:
+            raise HTTPException(status_code=404, detail="Plot not found.")
+        # Farms are the canonical owners. Older imported or migrated plots can
+        # retain a stale denormalized plots.user_id, even though the farm API
+        # correctly lists them under their current owner.
+        farm = db.query(Farm).filter(Farm.id == matched_plot.farm_id).first()
+        if actor.role != "admin" and (not farm or farm.user_id != actor.user_id):
+            raise HTTPException(status_code=403, detail="You do not have access to this plot.")
         crop_id = crop_id or matched_plot.crop_id
         stage = stage or matched_plot.stage
         lat = lat or matched_plot.centroid_lat

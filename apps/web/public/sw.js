@@ -1,4 +1,6 @@
-const CACHE_NAME = "ge-bot-1-shell-v3";
+// Bump this when changing shell behavior so installed workers drop stale app
+// shell entries and clients activate the current deployment immediately.
+const CACHE_NAME = "ge-bot-1-shell-v4";
 const SHELL_ASSETS = ["/index.html", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

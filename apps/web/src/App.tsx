@@ -99,8 +99,9 @@ function RequestActivity() {
     return () => { window.clearTimeout(showTimer); window.removeEventListener("gebot:network", onNetwork); };
   }, []);
   if (!pending) return null;
-  return <div className="pointer-events-none fixed right-4 top-[4.5rem] z-[100] w-52 rounded-xl border border-borderline bg-surface/95 p-2.5 shadow-lg backdrop-blur" role="status" aria-label="Loading farm data">
-    <div className="flex items-center gap-2.5"><Skeleton className="h-8 w-8 shrink-0 rounded-lg" /><div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-2.5 w-24" /><Skeleton className="h-2 w-36 max-w-full" /></div></div>
+  return <div className="pointer-events-none fixed bottom-24 right-4 z-[25] w-56 rounded-xl border border-borderline bg-surface/95 p-3 shadow-lg backdrop-blur" role="status" aria-label="Loading farm data">
+    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted"><span className="h-2 w-2 animate-pulse rounded-full bg-accent" /> Loading latest data</div>
+    <div className="flex items-center gap-2.5"><Skeleton className="h-7 w-7 shrink-0 rounded-lg" /><div className="min-w-0 flex-1 space-y-1.5"><Skeleton className="h-2.5 w-24" /><Skeleton className="h-2 w-36 max-w-full" /></div></div>
   </div>;
 }
 

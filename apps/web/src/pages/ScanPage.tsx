@@ -19,6 +19,7 @@ export function ScanPage() {
   const [crops, setCrops] = useState<CropItem[]>([]);
   const [fields, setFields] = useState<FieldItem[]>([]);
   const [plots, setPlots] = useState<{ id: string; name: string; farmName: string; crop_id: string }[]>([]);
+  const [loadingPlots, setLoadingPlots] = useState(true);
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
   const [mode, setMode] = useState<"quick" | "detailed">(() => sessionStorage.getItem("gebot_scan_mode") === "quick" ? "quick" : "detailed");
 
@@ -38,21 +39,32 @@ export function ScanPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    api.crops(lang).then((r) => setCrops(r.crops)).catch(() => {});
+    let current = true;
+    api.crops(lang).then((r) => { if (current) setCrops(r.crops); }).catch(() => {});
     api.fields(false).then((r) => {
+      if (!current) return;
       setFields(r.fields);
       if (r.fields.length > 0 && !fieldId) setFieldId(r.fields[0].id);
     }).catch(() => {});
+    setLoadingPlots(true);
     api.farms().then((r) => {
+      if (!current) return;
       const list = (r.farms || []).flatMap((f) =>
         (f.plots || []).map((p) => ({ id: p.id, name: p.name, farmName: f.name, crop_id: p.crop_id }))
       );
       setPlots(list);
-      if (!plotId && list[0]) setPlotId(list[0].id);
+      // localStorage can contain a plot from another account or a plot that
+      // was deleted. Never submit that stale ID; choose an owned plot instead.
       const active = list.find((p) => p.id === activePlotId) || list[0];
-      if (active) setCropId(active.crop_id);
-    }).catch(() => {});
-  }, [lang, includeSimulated]);
+      setPlotId(active?.id || "");
+      if (active?.crop_id) setCropId(active.crop_id);
+    }).catch(() => {
+      if (!current) return;
+      setPlots([]);
+      setPlotId("");
+    }).finally(() => { if (current) setLoadingPlots(false); });
+    return () => { current = false; };
+  }, [lang, includeSimulated, activePlotId]);
 
   const handleSubmit = async () => {
     if (!photoBlob) return;
@@ -226,10 +238,15 @@ export function ScanPage() {
               <label className="font-semibold text-sm text-muted block">{t("dashboard.plot_switcher")}</label>
               <select
                 value={plotId}
-                onChange={(e) => setPlotId(e.target.value)}
-                className="w-full rounded-[14px] border border-borderline bg-surface px-3 py-2.5 text-ink"
+                onChange={(e) => {
+                  const selected = plots.find((p) => p.id === e.target.value);
+                  setPlotId(selected?.id || "");
+                  if (selected?.crop_id) setCropId(selected.crop_id);
+                }}
+                disabled={loadingPlots || plots.length === 0}
+                className="w-full rounded-[14px] border border-borderline bg-surface px-3 py-2.5 text-ink disabled:opacity-60"
               >
-                <option value="">No specific plot</option>
+                <option value="">{loadingPlots ? "Loading your plots…" : plots.length ? "No specific plot" : "No farm plots available"}</option>
                 {plots.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.farmName} — {p.name} ({p.crop_id})
