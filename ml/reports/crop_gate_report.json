@@ -1,0 +1,243 @@
+{
+  "val": {
+    "samples": 1716,
+    "accuracy_all": 0.9079,
+    "supported_crop_accuracy": 0.931,
+    "unsupported_recall": 0.7637,
+    "unsupported_rejection_rate": 0.9325,
+    "accepted_supported_accuracy": 0.9894,
+    "accepted_supported_coverage": 0.8932,
+    "threshold_rejection_rate": 0.2209,
+    "source_counts": {
+      "plantdoc": 196,
+      "plantvillage": 720,
+      "cotton_original": 177,
+      "cotton_cosev": 15,
+      "groundnut_agml": 150,
+      "sugarcane_mendeley": 221,
+      "plantdoc_non_target_leaf": 202,
+      "synthetic_quality_negative": 35
+    },
+    "source_metrics": {
+      "cotton_cosev": {
+        "samples": 15,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 1.0,
+        "threshold_rejection_rate": 0.0
+      },
+      "cotton_original": {
+        "samples": 177,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 1.0,
+        "threshold_rejection_rate": 0.0
+      },
+      "groundnut_agml": {
+        "samples": 150,
+        "accuracy_all": 0.98,
+        "supported_crop_accuracy": 0.98,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 0.92,
+        "threshold_rejection_rate": 0.08
+      },
+      "plantdoc": {
+        "samples": 196,
+        "accuracy_all": 0.5663,
+        "supported_crop_accuracy": 0.5663,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 0.8608,
+        "accepted_supported_coverage": 0.4031,
+        "threshold_rejection_rate": 0.5969
+      },
+      "plantdoc_non_target_leaf": {
+        "samples": 202,
+        "accuracy_all": 0.7624,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.7624,
+        "unsupported_rejection_rate": 0.9604,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 0.9604
+      },
+      "plantvillage": {
+        "samples": 720,
+        "accuracy_all": 0.9806,
+        "supported_crop_accuracy": 0.9806,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 0.9957,
+        "accepted_supported_coverage": 0.9597,
+        "threshold_rejection_rate": 0.0403
+      },
+      "sugarcane_mendeley": {
+        "samples": 221,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 1.0,
+        "threshold_rejection_rate": 0.0
+      },
+      "synthetic_quality_negative": {
+        "samples": 35,
+        "accuracy_all": 0.7714,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.7714,
+        "unsupported_rejection_rate": 0.7714,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 0.7714
+      }
+    }
+  },
+  "lab_test": {
+    "samples": 746,
+    "accuracy_all": 0.9799,
+    "supported_crop_accuracy": 0.9889,
+    "unsupported_recall": 0.72,
+    "unsupported_rejection_rate": 0.76,
+    "accepted_supported_accuracy": 0.9971,
+    "accepted_supported_coverage": 0.9626,
+    "threshold_rejection_rate": 0.0617,
+    "source_counts": {
+      "plantvillage": 721,
+      "synthetic_quality_negative": 25
+    },
+    "source_metrics": {
+      "plantvillage": {
+        "samples": 721,
+        "accuracy_all": 0.9889,
+        "supported_crop_accuracy": 0.9889,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 0.9971,
+        "accepted_supported_coverage": 0.9626,
+        "threshold_rejection_rate": 0.0374
+      },
+      "synthetic_quality_negative": {
+        "samples": 25,
+        "accuracy_all": 0.72,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.72,
+        "unsupported_rejection_rate": 0.76,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 0.76
+      }
+    }
+  },
+  "field_test": {
+    "samples": 1036,
+    "accuracy_all": 0.8224,
+    "supported_crop_accuracy": 0.8373,
+    "unsupported_recall": 0.731,
+    "unsupported_rejection_rate": 0.9517,
+    "accepted_supported_accuracy": 0.9625,
+    "accepted_supported_coverage": 0.7789,
+    "threshold_rejection_rate": 0.3234,
+    "source_counts": {
+      "plantdoc": 327,
+      "cotton_original": 167,
+      "cotton_cosev": 23,
+      "groundnut_agml": 149,
+      "sugarcane_mendeley": 225,
+      "plantdoc_non_target_leaf": 104,
+      "user_provided_real_field_negative": 6,
+      "synthetic_quality_negative": 35
+    },
+    "source_metrics": {
+      "cotton_cosev": {
+        "samples": 23,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 1.0,
+        "threshold_rejection_rate": 0.0
+      },
+      "cotton_original": {
+        "samples": 167,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 1.0,
+        "threshold_rejection_rate": 0.0
+      },
+      "groundnut_agml": {
+        "samples": 149,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 0.9396,
+        "threshold_rejection_rate": 0.0604
+      },
+      "plantdoc": {
+        "samples": 327,
+        "accuracy_all": 0.5566,
+        "supported_crop_accuracy": 0.5566,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 0.8143,
+        "accepted_supported_coverage": 0.4281,
+        "threshold_rejection_rate": 0.5719
+      },
+      "plantdoc_non_target_leaf": {
+        "samples": 104,
+        "accuracy_all": 0.75,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.75,
+        "unsupported_rejection_rate": 0.9712,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 0.9712
+      },
+      "sugarcane_mendeley": {
+        "samples": 225,
+        "accuracy_all": 1.0,
+        "supported_crop_accuracy": 1.0,
+        "unsupported_recall": null,
+        "unsupported_rejection_rate": null,
+        "accepted_supported_accuracy": 1.0,
+        "accepted_supported_coverage": 0.9956,
+        "threshold_rejection_rate": 0.0044
+      },
+      "synthetic_quality_negative": {
+        "samples": 35,
+        "accuracy_all": 0.8,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.8,
+        "unsupported_rejection_rate": 0.8857,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 0.8857
+      },
+      "user_provided_real_field_negative": {
+        "samples": 6,
+        "accuracy_all": 0.0,
+        "supported_crop_accuracy": null,
+        "unsupported_recall": 0.0,
+        "unsupported_rejection_rate": 1.0,
+        "accepted_supported_accuracy": null,
+        "accepted_supported_coverage": 0.0,
+        "threshold_rejection_rate": 1.0
+      }
+    }
+  },
+  "threshold": 0.68
+}

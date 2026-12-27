@@ -27,6 +27,9 @@ class ClassifierService:
         self.model_loaded = False
         self.status_message = "model not trained yet"
         self.session: ort.InferenceSession | None = None
+        self.crop_gate_session: ort.InferenceSession | None = None
+        self.crop_gate_meta: dict[str, Any] = {}
+        self.crop_gate_loaded = False
         self.classes_meta: dict[str, Any] = {}
         self.thresholds: dict[str, Any] = {
             "likely_conf": 0.80,
@@ -60,6 +63,54 @@ class ClassifierService:
         self.session = ort.InferenceSession(str(onnx_path), providers=["CPUExecutionProvider"])
         self.model_loaded = True
         self.status_message = f"ready ({self.classes_meta.get('arch', 'onnx')}, {len(self.classes_meta.get('classes', []))} classes)"
+
+        gate_path = self.ml_dir / "models" / "crop_gate.onnx"
+        gate_meta_path = self.ml_dir / "models" / "crop_gate.json"
+        if gate_path.exists() and gate_meta_path.exists():
+            try:
+                self.crop_gate_meta = json.loads(gate_meta_path.read_text(encoding="utf-8"))
+                self.crop_gate_session = ort.InferenceSession(str(gate_path), providers=["CPUExecutionProvider"])
+                self.crop_gate_loaded = True
+                self.status_message += "; crop gate ready"
+            except Exception as exc:
+                self.crop_gate_session = None
+                self.crop_gate_loaded = False
+                self.status_message += f"; crop gate unavailable ({type(exc).__name__})"
+
+    def predict_crop(self, image_path: Path) -> dict[str, Any] | None:
+        """Run the independent crop-identity gate before disease classification."""
+        if not self.crop_gate_loaded or self.crop_gate_session is None:
+            return None
+        with Image.open(image_path) as im:
+            size = int(self.crop_gate_meta.get("input_size", 224))
+            rgb = im.convert("RGB").resize((size, size), Image.BILINEAR)
+            arr = np.asarray(rgb, dtype=np.float32) / 255.0
+        mean = np.asarray(self.crop_gate_meta.get("mean", [0.485, 0.456, 0.406]), dtype=np.float32)
+        std = np.asarray(self.crop_gate_meta.get("std", [0.229, 0.224, 0.225]), dtype=np.float32)
+        tensor = np.transpose((arr - mean) / std, (2, 0, 1))[None, ...].astype(np.float32)
+        logits = self.crop_gate_session.run(["logits"], {"input": tensor})[0][0]
+        probs = _softmax(logits)
+        classes = self.crop_gate_meta.get("classes", [])
+        if not classes or len(classes) != len(probs):
+            return None
+        idx = int(np.argmax(probs))
+        confidence = float(probs[idx])
+        unsupported_label = self.crop_gate_meta.get("unsupported_label", "unsupported_plant")
+        threshold = float(self.crop_gate_meta.get("confidence_threshold", 0.5))
+        crop_id = str(classes[idx])
+        accepted = crop_id != unsupported_label and confidence >= threshold
+        top = np.argsort(probs)[::-1][:3]
+        return {
+            "crop_id": crop_id if accepted else None,
+            "predicted_label": crop_id,
+            "confidence": round(confidence, 4),
+            "accepted": accepted,
+            "threshold": threshold,
+            "top_predictions": [
+                {"crop_id": str(classes[int(i)]), "probability": round(float(probs[int(i)]), 4)}
+                for i in top
+            ],
+        }
 
     def _preprocess(self, image_path: Path) -> tuple[np.ndarray, np.ndarray]:
         with Image.open(image_path) as im:
@@ -108,6 +159,67 @@ class ClassifierService:
                 "out_of_scope": True,
             }
 
+        requires_crop_gate = not crop_id or crop_id in self.classes_meta.get("crop_to_indices", {})
+        gate = self.predict_crop(image_path) if self.crop_gate_loaded else None
+        if requires_crop_gate and gate is None:
+            quality = {
+                **quality,
+                "ok": False,
+                "reason": "scope_unverified",
+                "tip": "The crop identity check is unavailable. No disease result was given. Please try again later.",
+            }
+            return {
+                "model_loaded": True,
+                "status_message": self.status_message,
+                "quality": quality,
+                "predictions": [],
+                "top1_prob": 0.0,
+                "margin": 0.0,
+                "severity": {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": quality["leaf_coverage_pct"], "note": "estimate from this photo"},
+                "out_of_scope": True,
+            }
+        supported_crops = set(self.crop_gate_meta.get("supported_crop_ids", [])) if gate is not None else set()
+        use_gate = gate is not None and (not crop_id or crop_id in supported_crops)
+        if use_gate and not gate["accepted"]:
+            quality = {
+                **quality,
+                "ok": False,
+                "reason": "unsupported_crop",
+                "tip": "This photo appears to show a plant outside the crops currently supported by GE-BOT-1. Try a close photo of one leaf from a supported crop.",
+            }
+            return {
+                "model_loaded": True,
+                "status_message": self.status_message,
+                "quality": quality,
+                "predictions": [],
+                "top1_prob": 0.0,
+                "margin": 0.0,
+                "severity": {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": quality["leaf_coverage_pct"], "note": "estimate from this photo"},
+                "out_of_scope": True,
+                "crop_gate": gate,
+            }
+        if use_gate and crop_id and gate["crop_id"] != crop_id:
+            quality = {
+                **quality,
+                "ok": False,
+                "reason": "crop_mismatch",
+                "tip": "The crop visible in this photo does not match the selected crop. Select the correct plot or take a close photo of the selected crop's leaf.",
+            }
+            return {
+                "model_loaded": True,
+                "status_message": self.status_message,
+                "quality": quality,
+                "predictions": [],
+                "top1_prob": 0.0,
+                "margin": 0.0,
+                "severity": {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": quality["leaf_coverage_pct"], "note": "estimate from this photo"},
+                "out_of_scope": True,
+                "crop_gate": gate,
+            }
+
+        # Stage 1 supplies the crop identity; Stage 2 then masks disease labels
+        # to that crop (or to the farmer's matching selected plot crop).
+        disease_crop_id = crop_id or (gate["crop_id"] if use_gate else None)
         tensor, bgr = self._preprocess(image_path)
         logits = self.session.run(["logits"], {"input": tensor})[0][0]
         temp = float(self.classes_meta.get("temperature", self.thresholds.get("temperature", 1.0)))
@@ -123,8 +235,8 @@ class ClassifierService:
 
         # Crop-aware masking when farmer selects a trained crop
         masked_logits = scaled_logits.copy()
-        if crop_id and crop_id in crop_to_indices:
-            allowed = set(crop_to_indices[crop_id])
+        if disease_crop_id and disease_crop_id in crop_to_indices:
+            allowed = set(crop_to_indices[disease_crop_id])
             if oos_idx >= 0:
                 allowed.add(oos_idx)
             for idx in range(len(classes)):
@@ -191,6 +303,8 @@ class ClassifierService:
             "severity": severity,
             "out_of_scope": is_oos,
             "thresholds": self.thresholds,
+            "detected_crop_id": gate.get("crop_id") if use_gate else None,
+            "crop_gate": gate if use_gate else None,
         }
 
 

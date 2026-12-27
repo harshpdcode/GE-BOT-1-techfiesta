@@ -4207,7 +4207,7 @@ ml\data\raw\plantdoc\train\Corn rust leaf\3119_827.jpg,maize__common_rust,maize,
 ml\data\raw\plantdoc\train\Corn rust leaf\6817_1889.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_cf8f3e78,cf8f3e786b230650,val
 ml\data\raw\plantdoc\train\Corn rust leaf\4558_1253.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_afd0e0c0,afd0e0c0f30780ff,val
 ml\data\raw\plantdoc\train\Corn rust leaf\3847_1066.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_cbf4a902,cbf4a9025569d565,val
-ml\data\raw\plantdoc\train\Corn rust leaf\3056_813.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_c7d5e94b,c7d5e94ba02b55a8,val
+ml\data\raw\plantdoc\train\Corn rust leaf\3056_813.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_c7d5e94b,c7d5e94ba02b5da0,val
 ml\data\raw\plantdoc\train\Corn rust leaf\1293_327.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_e7479f3f,e7479f3f80689f00,val
 ml\data\raw\plantdoc\train\Corn rust leaf\134_39.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_8f44f6e9,8f44f6e927f0d0a1,val
 ml\data\raw\plantdoc\train\Corn rust leaf\3812_1051.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_9197737d,9197737da5012d8b,val
@@ -4238,7 +4238,7 @@ ml\data\raw\plantdoc\train\Corn rust leaf\1137_280.jpg,maize__common_rust,maize,
 ml\data\raw\plantdoc\train\Corn rust leaf\5162_1408.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_c4681b87,c4681b877f362cd2,train
 ml\data\raw\plantdoc\train\Corn rust leaf\276_78.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_9cad696b,9cad696b0b12aaf2,train
 ml\data\raw\plantdoc\train\Corn rust leaf\6927_1920.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_f139d178,f139d1784323a4e7,train
-ml\data\raw\plantdoc\train\Corn rust leaf\4588_1267.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_c9e53a05,c9e53a0584a7f07d,train
+ml\data\raw\plantdoc\train\Corn rust leaf\4588_1267.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_c9e53e05,c9e53e0584a6f07d,train
 ml\data\raw\plantdoc\train\Corn rust leaf\4926_1354.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_96d82357,96d82357bc0177e4,train
 ml\data\raw\plantdoc\train\Corn rust leaf\5915_1647.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_d5fa755c,d5fa755cd0c0d0c5,train
 ml\data\raw\plantdoc\train\Corn rust leaf\37_11.jpg,maize__common_rust,maize,plantdoc,field,plantdoc_8c99b64e,8c99b64e8bab5781,train
@@ -7984,7 +7984,7 @@ ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\8005_2201.jpg,tomato__bact
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\4833_1337.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_c25d3761,c25d37619076b353,train
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\1001_249.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_813e2e32,813e2e325f6b50da,train
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\3186_855.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_cce42ca3,cce42ca3332cbd69,train
-ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\6877_1911.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_c78335e6,c78335e69794e285,train
+ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\6877_1911.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_c78335e6,c78335e69794c2a5,train
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\1366_347.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_8b077f7e,8b077f7e68107cb0,train
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\8463_2339.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_ceb1c4e6,ceb1c4e69d443db0,train
 ml\data\raw\plantdoc\train\Tomato leaf bacterial spot\490_117.jpg,tomato__bacterial_spot,tomato,plantdoc,field,plantdoc_a395075b,a395075ba0af685b,train
@@ -9983,6 +9983,1127 @@ ml\data\raw\plantvillage\Tomato___Tomato_Yellow_Leaf_Curl_Virus\037716.jpg,tomat
 ml\data\raw\plantvillage\Tomato___Tomato_Yellow_Leaf_Curl_Virus\037822.jpg,tomato__yellow_leaf_curl_virus,tomato,plantvillage,lab,plantvillage_f6e68a98,f6e68a9899932cc3,train
 ml\data\raw\plantvillage\Tomato___Tomato_Yellow_Leaf_Curl_Virus\037774.jpg,tomato__yellow_leaf_curl_virus,tomato,plantvillage,lab,plantvillage_f9428e29,f9428e29d82ff116,train
 ml\data\raw\plantvillage\Tomato___Tomato_Yellow_Leaf_Curl_Virus\037838.jpg,tomato__yellow_leaf_curl_virus,tomato,plantvillage,lab,plantvillage_a092cf8d,a092cf8de4cdccd8,train
+ml\data\raw\plantdoc\test\Apple leaf\202_92.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f10ef905,f10ef9050dfd16e0,field_test
+ml\data\raw\plantdoc\test\Apple leaf\221_102.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e798d308,e798d30825377aaa,field_test
+ml\data\raw\plantdoc\test\Apple leaf\239_115.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf609097,bf609097cb1acc39,field_test
+ml\data\raw\plantdoc\test\Apple leaf\279_134.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_daa21fe9,daa21fe9c808cceb,field_test
+ml\data\raw\plantdoc\test\Apple leaf\282_136.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd61c296,bd61c296cf9a8c89,field_test
+ml\data\raw\plantdoc\test\Apple leaf\310_147.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd3dc2f0,bd3dc2f08b830ccd,field_test
+ml\data\raw\plantdoc\test\Apple leaf\406_204.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4c19a9c,b4c19a9c68cf65cc,field_test
+ml\data\raw\plantdoc\test\Apple leaf\449_233.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bcc1d236,bcc1d236cb3a8c78,field_test
+ml\data\raw\plantdoc\test\Apple leaf\9_9.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be36c0d0,be36c0d00fcf3436,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\240_116.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aab5e842,aab5e842f40dab8b,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\25_19.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c82763bb,c82763bb22b3e1b1,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\26_20.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_de9339c9,de9339c9919ec1c4,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\338_161.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_88044e6f,88044e6f768e27b7,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\33_24.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96407b05,96407b0565be77b0,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\358_173.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af9f1a09,af9f1a0905a6e2d3,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\398_200.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a30fa272,a30fa272a8faf225,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\421_215.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96e358be,96e358be81f8d550,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\64_36.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af66d099,af66d0998a0a3dcd,field_test
+ml\data\raw\plantdoc\test\Apple rust leaf\72_42.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_db2e35b4,db2e35b48cd36825,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\101_48.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc3892c2,bc3892c26787c76c,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\213_98.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_973c4ab6,973c4ab6ea94ec82,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\236_112.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8b49a4be,8b49a4be83d19c97,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\247_120.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e33ef382,e33ef382081f20fb,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\324_157.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f878e003,f878e0030f7e0e37,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\368_176.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84c27b1f,84c27b1f3a786569,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\418_212.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc73ccf1,fc73ccf1c4e100ec,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\437_227.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a1cc9eb0,a1cc9eb065e36ccc,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\46_29.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fd4aa14d,fd4aa14d352dd226,field_test
+ml\data\raw\plantdoc\test\Apple Scab Leaf\56_34.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed74961a,ed74961ad8c939b0,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\124_61.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a9cfc2b0,a9cfc2b072943c8f,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\20_15.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f0e14e1c,f0e14e1c701b37d6,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\234_110.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5859e5a,e5859e5ab08663ad,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\241_117.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9fb13d4c,9fb13d4c81c7b036,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\255_125.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e93296cd,e93296cd9ac9cb84,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\304_145.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bee3c112,bee3c112f13e902e,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\383_189.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_938d6ada,938d6ada650af4b1,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\415_209.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8821f58f,8821f58fa71ff409,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\41_27.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f9a193a6,f9a193a64e916c93,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\420_214.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea3495d8,ea3495d89ec3c8c5,field_test
+ml\data\raw\plantdoc\test\Blueberry leaf\422_216.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efe9c097,efe9c0974b9234c1,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\114_55.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b064c799,b064c7993e9b7161,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\203_93.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e4717a52,e4717a522bb5f083,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\212_97.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a49bce39,a49bce39986631ce,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\222_103.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb0ec6f1,bb0ec6f1784e1239,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\29_22.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_935d6d43,935d6d43d6cc8b88,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\350_167.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b39bcf64,b39bcf649cc6218c,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\364_175.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc9fd063,bc9fd063cf244d18,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\378_186.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d45e7a7c,d45e7a7c210037b7,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\441_230.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b399cc33,b399cc33392626ce,field_test
+ml\data\raw\plantdoc\test\Cherry leaf\8_8.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b43cc3d3,b43cc3d30dcdca34,field_test
+ml\data\raw\plantdoc\test\Peach leaf\11_11.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b219cce6,b219cce6c1e6a339,field_test
+ml\data\raw\plantdoc\test\Peach leaf\145_67.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c149ed34,c149ed349e4e17b2,field_test
+ml\data\raw\plantdoc\test\Peach leaf\169_78.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ece14b9e,ece14b9e30b143ce,field_test
+ml\data\raw\plantdoc\test\Peach leaf\423_217.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e693cc66,e693cc669866998e,field_test
+ml\data\raw\plantdoc\test\Peach leaf\426_219.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3a65993,f3a659934c99708d,field_test
+ml\data\raw\plantdoc\test\Peach leaf\427_220.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be3f80c0,be3f80c0683d974b,field_test
+ml\data\raw\plantdoc\test\Peach leaf\430_223.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a19f8f8d,a19f8f8d8786d1e0,field_test
+ml\data\raw\plantdoc\test\Peach leaf\448_232.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e65bcc22,e65bcc2299cc9966,field_test
+ml\data\raw\plantdoc\test\Peach leaf\54_33.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a8349a6b,a8349a6b9fc36934,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\217_100.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b71dd4e0,b71dd4e0c92f3c12,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\2_2.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be97d06a,be97d06a85698c66,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\301_144.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba9e85a5,ba9e85a560ca36e3,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\414_208.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb65d40e,eb65d40e8f9c5e80,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\43_28.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1b2c30b,b1b2c30b93e82d9d,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\51_32.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ebe5963a,ebe5963ac998c984,field_test
+ml\data\raw\plantdoc\test\Raspberry leaf\97_46.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eba4863b,eba4863bd8998dc4,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\120_59.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b9cd84f2,b9cd84f2c21d371a,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\152_69.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4f2c32d,b4f2c32dd02c1fd2,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\162_73.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d515e8ea,d515e8ea6a6a91a5,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\166_77.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b7f2c00f,b7f2c00f96e44b1c,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\273_132.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a01f9079,a01f9079cf254e76,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\314_151.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b3b3cd8c,b3b3cd8c2cce3330,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\47_30.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f86f8794,f86f8794586ae185,field_test
+ml\data\raw\plantdoc\test\Soyabean leaf\66_38.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6e61199,e6e6119948971bd9,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\10_10.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_942f39f3,942f39f3211b5738,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\118_57.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ca152d23,ca152d23f65a9d4c,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\123_60.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_87d72e42,87d72e42756c152d,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\323_156.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d18b5f68,d18b5f6822ec3cb4,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\384_190.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9c8ad5b,d9c8ad5bfe0c8264,field_test
+ml\data\raw\plantdoc\test\Squash Powdery mildew leaf\385_191.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_938e4334,938e43341f4b68ee,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\109_52.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e9679758,e967975894915696,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\141_65.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a761c6b6,a761c6b61ce2998d,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\146_68.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bdf0c62b,bdf0c62bd08bcc38,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\179_81.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b3a6c49a,b3a6c49a1dc4798d,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\205_95.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee1a9487,ee1a94878765e1ac,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\229_107.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eca6c798,eca6c79839931ae1,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\380_188.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f9b69a19,f9b69a19c3c136c2,field_test
+ml\data\raw\plantdoc\test\Strawberry leaf\386_192.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8b49e59,f8b49e59c7c981c2,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\182_82.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c37e638e,c37e638e9648d8a5,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\191_86.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dfb84a90,dfb84a902f552d8a,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\23_17.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aaab2caa,aaab2caae1b7b150,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\291_140.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a09e7eed,a09e7eed0c32271d,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\325_158.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dc2001c9,dc2001c91fdecd6b,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\351_168.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9954a5a3,9954a5a3d4676726,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\376_184.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d08e6f24,d08e6f243f3b9431,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\399_201.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c96736da,c96736da2e5aa438,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\424_218.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dda2fcfc,dda2fcfc33281c60,field_test
+ml\data\raw\plantdoc\test\Tomato leaf mosaic virus\73_43.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d2dc6ca9,d2dc6ca9ab0c1ed2,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\104_50.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86e77ba6,86e77ba689d29056,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\194_89.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc41c18f,fc41c18fca1e1f68,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\340_163.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb27a4c8,eb27a4c8a1b5d98c,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\357_172.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efd4d0fa,efd4d0fa0b0b0cb1,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\38_26.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edcd9d10,edcd9d10121636f5,field_test
+ml\data\raw\plantdoc\test\Tomato mold leaf\3_3.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c6cb2732,c6cb27323f65f009,field_test
+ml\data\raw\plantdoc\train\Apple leaf\1219_300.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc4fc3b0,bc4fc3b0c2f13cc4,train
+ml\data\raw\plantdoc\train\Apple leaf\127_38.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5364ef5,d5364ef5321a9562,val
+ml\data\raw\plantdoc\train\Apple leaf\1291_325.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be62e039,be62e039919c36e3,train
+ml\data\raw\plantdoc\train\Apple leaf\1374_351.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a9f47937,a9f47937b8c20a69,train
+ml\data\raw\plantdoc\train\Apple leaf\146_45.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc9f8668,bc9f8668cae16923,train
+ml\data\raw\plantdoc\train\Apple leaf\1766_458.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd9e9668,bd9e9668cae0c827,train
+ml\data\raw\plantdoc\train\Apple leaf\2042_534.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea919562,ea919562c3cf9169,val
+ml\data\raw\plantdoc\train\Apple leaf\2124_565.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d113362e,d113362ee6de2932,train
+ml\data\raw\plantdoc\train\Apple leaf\2257_598.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f5c6c42d,f5c6c42dc838cb9a,train
+ml\data\raw\plantdoc\train\Apple leaf\2283_608.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb2bc44f,bb2bc44fc4b07992,train
+ml\data\raw\plantdoc\train\Apple leaf\2480_644.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd69c39e,bd69c39e4e613c90,train
+ml\data\raw\plantdoc\train\Apple leaf\2504_650.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c05e1837,c05e183719a7d63b,train
+ml\data\raw\plantdoc\train\Apple leaf\2586_678.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b2cbc936,b2cbc936a4b1b193,val
+ml\data\raw\plantdoc\train\Apple leaf\2605_687.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f831a75a,f831a75af04f8592,train
+ml\data\raw\plantdoc\train\Apple leaf\2624_690.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eafca9e8,eafca9e888046e57,train
+ml\data\raw\plantdoc\train\Apple leaf\2657_700.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ace6b02c,ace6b02c91998ecf,train
+ml\data\raw\plantdoc\train\Apple leaf\3043_808.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be1f99f0,be1f99f0c4e0c8c9,val
+ml\data\raw\plantdoc\train\Apple leaf\3098_818.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e39b94e4,e39b94e44e2d98e2,val
+ml\data\raw\plantdoc\train\Apple leaf\3148_841.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed66c291,ed66c291859c9a73,train
+ml\data\raw\plantdoc\train\Apple leaf\3155_845.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd1bc0c0,bd1bc0c00f377c9c,train
+ml\data\raw\plantdoc\train\Apple leaf\3190_856.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_81524ea7,81524ea73e8f6596,train
+ml\data\raw\plantdoc\train\Apple leaf\3212_868.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea3594c2,ea3594c2939a4b9d,train
+ml\data\raw\plantdoc\train\Apple leaf\3247_882.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1ed3f88,c1ed3f8801e73987,train
+ml\data\raw\plantdoc\train\Apple leaf\3277_888.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e81f977c,e81f977c9c61d8c0,train
+ml\data\raw\plantdoc\train\Apple leaf\3319_898.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e3ba9c63,e3ba9c6381cc936c,train
+ml\data\raw\plantdoc\train\Apple leaf\3462_944.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d131696d,d131696d588476cf,train
+ml\data\raw\plantdoc\train\Apple leaf\3468_945.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edf61048,edf61048417ef8e1,train
+ml\data\raw\plantdoc\train\Apple leaf\3508_962.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed49d0b4,ed49d0b487d2ce1a,train
+ml\data\raw\plantdoc\train\Apple leaf\3625_989.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bccdc234,bccdc2348f349ab2,train
+ml\data\raw\plantdoc\train\Apple leaf\3635_993.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1ccc73c,b1ccc73ccc3330e3,val
+ml\data\raw\plantdoc\train\Apple leaf\3811_1050.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eaca95a5,eaca95a5589363ca,train
+ml\data\raw\plantdoc\train\Apple leaf\3977_1110.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5929271,e59292718bc7c99c,train
+ml\data\raw\plantdoc\train\Apple leaf\4008_1120.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd98c636,bd98c6368a6df482,val
+ml\data\raw\plantdoc\train\Apple leaf\4042_1128.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5c3966a,e5c3966a9b319934,val
+ml\data\raw\plantdoc\train\Apple leaf\4107_1149.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fb0e9f39,fb0e9f39e454b030,val
+ml\data\raw\plantdoc\train\Apple leaf\4121_1155.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad3e96c1,ad3e96c1d8cc65d0,train
+ml\data\raw\plantdoc\train\Apple leaf\4384_1214.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e84a85ad,e84a85ad9fb49a92,train
+ml\data\raw\plantdoc\train\Apple leaf\4556_1252.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4f8e016,b4f8e0169be5c319,train
+ml\data\raw\plantdoc\train\Apple leaf\4727_1305.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfe0c33f,bfe0c33fe40c30c3,train
+ml\data\raw\plantdoc\train\Apple leaf\480_113.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea4a87ad,ea4a87ad9e25d892,val
+ml\data\raw\plantdoc\train\Apple leaf\4812_1331.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e84a97a5,e84a97a59472cd99,train
+ml\data\raw\plantdoc\train\Apple leaf\491_118.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc9a2bec,cc9a2becd156c9c8,train
+ml\data\raw\plantdoc\train\Apple leaf\4947_1363.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c8e67065,c8e670655e374ce4,val
+ml\data\raw\plantdoc\train\Apple leaf\4965_1368.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be1f81c0,be1f81c0cac31b8f,train
+ml\data\raw\plantdoc\train\Apple leaf\4966_1369.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc75e298,cc75e29887793592,train
+ml\data\raw\plantdoc\train\Apple leaf\4995_1376.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed4dc224,ed4dc224cb9b9c92,val
+ml\data\raw\plantdoc\train\Apple leaf\5042_1386.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa0fac70,fa0fac70a1a2c71e,val
+ml\data\raw\plantdoc\train\Apple leaf\5502_1503.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad3c9ac3,ad3c9ac361d82c37,train
+ml\data\raw\plantdoc\train\Apple leaf\5516_1511.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb1d9433,bb1d94339478c8ce,val
+ml\data\raw\plantdoc\train\Apple leaf\5565_1530.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3e75fa8,f3e75fa82a4444e4,train
+ml\data\raw\plantdoc\train\Apple leaf\5643_1566.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee68c4a5,ee68c4a58f961c9a,train
+ml\data\raw\plantdoc\train\Apple leaf\566_135.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba628f9d,ba628f9de8b470c2,train
+ml\data\raw\plantdoc\train\Apple leaf\56_16.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee4a64e0,ee4a64e0990db5b6,val
+ml\data\raw\plantdoc\train\Apple leaf\5797_1617.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb4a90b5,eb4a90b587569e32,train
+ml\data\raw\plantdoc\train\Apple leaf\5798_1618.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_adcdc6a4,adcdc6a44d9b1893,train
+ml\data\raw\plantdoc\train\Apple leaf\591_141.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0c7c63c,e0c7c63c98906fd3,train
+ml\data\raw\plantdoc\train\Apple leaf\5932_1653.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4cbc33c,b4cbc33c4d3234d3,train
+ml\data\raw\plantdoc\train\Apple leaf\6158_1711.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bdcdc234,bdcdc2349b332c32,train
+ml\data\raw\plantdoc\train\Apple leaf\6265_1732.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95b26987,95b26987643dfe20,val
+ml\data\raw\plantdoc\train\Apple leaf\6410_1773.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e2ef3686,e2ef36869166496a,train
+ml\data\raw\plantdoc\train\Apple leaf\645_150.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a7279a96,a7279a964a9959ac,train
+ml\data\raw\plantdoc\train\Apple leaf\6461_1781.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e9c79638,e9c79638c79cca30,val
+ml\data\raw\plantdoc\train\Apple leaf\6635_1835.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dc7b2804,dc7b28041b34adeb,train
+ml\data\raw\plantdoc\train\Apple leaf\6647_1839.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c6584b0d,c6584b0d9dfaf091,train
+ml\data\raw\plantdoc\train\Apple leaf\6749_1874.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0a40768,c0a40768653e7e6f,train
+ml\data\raw\plantdoc\train\Apple leaf\6777_1877.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edcdc024,edcdc024cb9a9e32,val
+ml\data\raw\plantdoc\train\Apple leaf\6784_1881.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b51e9c7c,b51e9c7ccbe0e0c2,train
+ml\data\raw\plantdoc\train\Apple leaf\690_165.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1c1c936,b1c1c936cecc2e93,train
+ml\data\raw\plantdoc\train\Apple leaf\6932_1923.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae0ec1cf,ae0ec1cff43199c4,val
+ml\data\raw\plantdoc\train\Apple leaf\7019_1953.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af0ddde5,af0ddde541696191,train
+ml\data\raw\plantdoc\train\Apple leaf\7088_1967.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e86a9785,e86a97859ad249da,train
+ml\data\raw\plantdoc\train\Apple leaf\7097_1971.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8c2c73d,b8c2c73dd89039cb,val
+ml\data\raw\plantdoc\train\Apple leaf\7210_2005.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc3e80e1,bc3e80e1c3c3693d,train
+ml\data\raw\plantdoc\train\Apple leaf\7458_2061.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93b3a76c,93b3a76c481ae63c,train
+ml\data\raw\plantdoc\train\Apple leaf\7553_2081.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd1fd2c0,bd1fd2c0cbe06471,train
+ml\data\raw\plantdoc\train\Apple leaf\7557_2083.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed64c691,ed64c69195b4985b,train
+ml\data\raw\plantdoc\train\Apple leaf\7995_2197.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_adcbc2e0,adcbc2e04da51cb5,train
+ml\data\raw\plantdoc\train\Apple leaf\7996_2198.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac8c6535,ac8c6535fa8bd0cc,train
+ml\data\raw\plantdoc\train\Apple leaf\8104_2233.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0d99733,e0d99733d80b5572,val
+ml\data\raw\plantdoc\train\Apple leaf\8195_2262.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf3ec0f0,bf3ec0f0c24791cc,train
+ml\data\raw\plantdoc\train\Apple leaf\937_236.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea3595c2,ea3595c2c19acac7,val
+ml\data\raw\plantdoc\train\Apple leaf\943_239.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8cb34aa2,8cb34aa23d58fca5,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1077_267.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f58dc2e1,f58dc2e10e1ae2ba,val
+ml\data\raw\plantdoc\train\Apple rust leaf\1132_279.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f6a4c63f,f6a4c63fc158984b,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1218_299.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c39b3d49,c39b3d49b027e332,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1224_302.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1636748,b16367489231f1f3,train
+ml\data\raw\plantdoc\train\Apple rust leaf\12_3.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa38fec6,fa38fec68a416949,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1371_350.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c9c4b78,8c9c4b789696b21f,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1449_370.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_986c6792,986c679259b9cca3,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1467_376.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b74296b7,b74296b7a4246ccd,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1494_384.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95437b3c,95437b3c93d0c06f,val
+ml\data\raw\plantdoc\train\Apple rust leaf\1535_395.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f7593524,f759352442e22db5,train
+ml\data\raw\plantdoc\train\Apple rust leaf\159_52.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8806fe9,f8806fe9e1e79441,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1675_434.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8de970c8,8de970c8e2fa6613,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1926_505.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a0f9cec7,a0f9cec70ce63319,train
+ml\data\raw\plantdoc\train\Apple rust leaf\1993_522.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b53cf4f0,b53cf4f07261a0ba,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2038_532.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8b45b644,8b45b644955a77a6,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2105_559.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a78f9624,a78f9624bdb1e043,val
+ml\data\raw\plantdoc\train\Apple rust leaf\2136_567.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d245653e,d245653e365b896c,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2216_588.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc3a6c1d,cc3a6c1da07e1be1,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2249_592.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a90385ab,a90385ab36fd0b78,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5434_1485.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a90385ab,a90385ab36fd0be8,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2264_602.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95854f1d,95854f1d0c373e2b,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2377_630.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9574c22d,9574c22dcb1638af,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2446_638.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce9636cb,ce9636cb89ae1833,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2603_686.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9b394a66,9b394a66466eec15,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2684_708.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c5a1d67,8c5a1d677b340967,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2703_716.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1db4827,b1db4827b339b8c4,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2742_731.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f936c5c9,f936c5c91eb01467,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2909_764.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_964e681c,964e681ce572b663,train
+ml\data\raw\plantdoc\train\Apple rust leaf\2934_771.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b5b3aa97,b5b3aa9762ace062,val
+ml\data\raw\plantdoc\train\Apple rust leaf\3101_819.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e87c383,9e87c383d3d4c46a,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3121_829.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_faa18156,faa18156872ed768,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3140_838.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0c13c0f,b0c13c0fb22fe936,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3333_905.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_843913bf,843913bfb03ff0c2,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3498_955.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fcc5d26e,fcc5d26e880d9476,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3536_968.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be25674e,be25674e6b236291,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3677_1007.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_894f0a4b,894f0a4b7ef2266c,train
+ml\data\raw\plantdoc\train\Apple rust leaf\3871_1075.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9b1f36c8,9b1f36c87d1744d0,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4058_1136.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c194cf6a,c194cf6a5b44e5b2,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4508_1244.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ada722d6,ada722d6d61031f5,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4542_1250.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_999553ed,999553ed9cca62c4,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4559_1254.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a0d32e6e,a0d32e6e49e173ac,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4566_1259.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d4e170d9,d4e170d9e160b78e,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4613_1279.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cd0c5c43,cd0c5c430f7c217f,train
+ml\data\raw\plantdoc\train\Apple rust leaf\481_114.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb51c545,bb51c545fb20c633,val
+ml\data\raw\plantdoc\train\Apple rust leaf\483_115.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_966538cc,966538cc61796763,train
+ml\data\raw\plantdoc\train\Apple rust leaf\4912_1348.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9a563ab7,9a563ab7c2192bcc,val
+ml\data\raw\plantdoc\train\Apple rust leaf\4981_1372.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cd1972cc,cd1972cc7ac20b6e,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5185_1417.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0cb6d0d,c0cb6d0d3f78b0b4,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5223_1427.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d82068b0,d82068b0976bffa8,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5244_1437.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_924a18e3,924a18e35a8d3fe6,val
+ml\data\raw\plantdoc\train\Apple rust leaf\5295_1448.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c69f3229,c69f322964936cdc,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5505_1506.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a82ec157,a82ec1578f9ab0f1,val
+ml\data\raw\plantdoc\train\Apple rust leaf\5543_1520.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_df6c8b5a,df6c8b5ae842e20b,train
+ml\data\raw\plantdoc\train\Apple rust leaf\5606_1554.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cfc74a09,cfc74a0925271f17,train
+ml\data\raw\plantdoc\train\Apple rust leaf\592_142.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d912d66f,d912d66f6ce54186,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6039_1678.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d0b1ec78,d0b1ec78e34ed152,val
+ml\data\raw\plantdoc\train\Apple rust leaf\6159_1712.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fad1ee73,fad1ee73d1289148,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6173_1714.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea5280ba,ea5280ba95e596cd,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6349_1758.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83973d9c,83973d9c56e249aa,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6633_1833.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce15782b,ce15782b276d0ea5,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6634_1834.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aef1c40b,aef1c40bc23f0fe0,train
+ml\data\raw\plantdoc\train\Apple rust leaf\6981_1941.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be0bd4e0,be0bd4e0cb1a63a6,val
+ml\data\raw\plantdoc\train\Apple rust leaf\7126_1979.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8b4ed0b1,8b4ed0b114f64f9c,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7223_2012.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c24d2b6c,c24d2b6cd21faa93,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7311_2024.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1f07351,d1f073510e8fe0c7,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7325_2026.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f003ea60,f003ea60955ebe72,val
+ml\data\raw\plantdoc\train\Apple rust leaf\7357_2031.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ceb12591,ceb12591a469567d,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7396_2044.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ffa0aca4,ffa0aca4a0f0f417,train
+ml\data\raw\plantdoc\train\Apple rust leaf\746_183.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7dd0322,c7dd032299061fd7,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7480_2066.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4869ea5,b4869ea51a7b13c6,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7572_2089.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b678c904,b678c904b517f847,val
+ml\data\raw\plantdoc\train\Apple rust leaf\7644_2107.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eae10d10,eae10d105c3b27b7,train
+ml\data\raw\plantdoc\train\Apple rust leaf\7669_2113.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d694391a,d694391a6cd9e649,train
+ml\data\raw\plantdoc\train\Apple rust leaf\8036_2212.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fd43c73e,fd43c73ee0870447,train
+ml\data\raw\plantdoc\train\Apple rust leaf\8099_2228.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_855e4a95,855e4a951eea6c35,train
+ml\data\raw\plantdoc\train\Apple rust leaf\8264_2279.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1c1f930,c1c1f93008debf1d,train
+ml\data\raw\plantdoc\train\Apple rust leaf\841_203.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a2ed1e83,a2ed1e83319f49d4,train
+ml\data\raw\plantdoc\train\Apple rust leaf\842_204.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d4d85a68,d4d85a686b9a4a6b,train
+ml\data\raw\plantdoc\train\Apple rust leaf\850_209.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8c868ec,b8c868ec887e7ed0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\1125_276.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac035a2f,ac035a2f955ba2ad,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\1300_331.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c18959d9,c18959d924a597cf,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\138_41.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee11d27a,ee11d27a89bd8453,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\1393_355.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4659092,c465909215333bff,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\1418_361.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d81978d2,d81978d225ee652d,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\1465_375.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef34b0c3,ef34b0c3b64ba01e,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\158_51.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83cc153f,83cc153f7f0e7308,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\208_56.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b5867e74,b5867e749176e828,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2203_583.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93c5b4d9,93c5b4d9499d1c69,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2261_600.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b3730c85,b3730c85e1c27e2e,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2270_603.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5956f1a,d5956f1a247970cc,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2332_612.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_847b9b1b,847b9b1bcb82f0d8,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2361_621.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd697008,bd69700852a5e6bd,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2493_648.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99e027b2,99e027b2718d9cd3,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2503_649.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a4c1d6ce,a4c1d6ce9a85d9f0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2640_696.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fbca9076,fbca9076b0798730,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\2806_743.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e070cf0f,e070cf0f25a7f1e0,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\299_84.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa3316da,fa3316da5d838195,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3044_809.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_daf126ad,daf126add64449aa,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3185_854.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee425804,ee425804da9797a7,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3321_900.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bcc3d3b8,bcc3d3b8608e0f9c,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3415_930.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a53dc830,a53dc830c678d49f,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3719_1021.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a53dc830,a53dc830c678d49f,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3483_951.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_804daf28,804daf28e176fa1b,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3504_959.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e3439f0,9e3439f0a739d461,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3507_961.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_933d3365,933d3365ad8a8e1a,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\350_90.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_857f7ec4,857f7ec424deaa80,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\362_93.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9db97245,9db9724535465974,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3648_996.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bda49f4c,bda49f4ccb10c7c4,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3733_1027.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d29439c3,d29439c36b9cbca2,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\3859_1071.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e094ccf3,e094ccf31b6eb530,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4006_1118.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d27b641c,d27b641cd176c525,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4052_1134.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8ec8ba73,8ec8ba73b8ac3623,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4177_1167.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_808b64c9,808b64c933d7ed71,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4190_1172.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b35ac90d,b35ac90d9a42ef31,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4193_1173.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c6736b6,8c6736b69b9d6023,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4268_1184.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a0349dcf,a0349dcf4b994eb2,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4299_1193.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f6608f34,f6608f3463c39c5c,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4395_1217.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1c660fc,c1c660fc16331b5f,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4486_1239.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af92c4e9,af92c4e99b2d1ce0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4506_1242.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9b8cb631,9b8cb63155555556,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4748_1312.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95436a3f,95436a3fb5789846,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4874_1342.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85d76ea4,85d76ea4e971c2d0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4910_1347.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f0dc81f8,f0dc81f88fd097c8,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\4938_1359.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ff211ada,ff211ada0bd8c81d,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5119_1399.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6194227,e61942279bca0fec,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\518_124.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d39c2de3,d39c2de32cc9d170,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5448_1491.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_94639a62,94639a62fd8ec686,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5569_1534.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1f62f95,c1f62f955b185855,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5573_1536.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8ce9339,d8ce93399f05298e,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5605_1553.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e46f3b35,e46f3b35720fd00c,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5636_1563.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bcc0c94f,bcc0c94f0ff815f0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5862_1628.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8edc0da,b8edc0da8734cba4,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5877_1638.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e2e6451a,e2e6451a2e29bb65,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5892_1640.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f806268d,f806268d0449fdf7,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5927_1651.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c20a3975,c20a3975e105cf9f,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\5998_1666.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa95815e,fa95815e4f6834b1,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6195_1716.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c9a469a9,c9a469a9ad7c1596,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6266_1733.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f4cc446a,f4cc446aa7f71492,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\643_149.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_da4e6539,da4e65399169b934,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6493_1790.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93047335,930473355e3b38f8,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\649_154.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d7306cf8,d7306cf8704557c6,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6505_1795.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_de6076c2,de6076c22aa26bbc,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6520_1800.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_994a760c,994a760c97ad7495,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6551_1811.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d0963f6a,d0963f6ae025cdc3,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6677_1847.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8ebc30f7,8ebc30f75133295a,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\6841_1900.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_871ec069,871ec0699b15f45b,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\685_161.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ecf7d4b1,ecf7d4b1e438c209,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\693_167.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e8f0c2aa,e8f0c2aa290f2e6f,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7255_2017.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac09bdfd,ac09bdfdd3068463,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\730_178.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d964b6ba,d964b6ba18fdd048,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7618_2099.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_afe2d0f0,afe2d0f0811ffe08,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7643_2106.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_faf0c5c3,faf0c5c3aa8294ae,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7899_2169.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83f029a3,83f029a37d874cdc,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7923_2175.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9f0a9cef,9f0a9cefe781032c,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\7982_2194.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae349442,ae349442b4eb4eb6,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\8064_2220.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_998d04c3,998d04c34d5e4be7,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\810_194.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eee7cec3,eee7cec38301e0f0,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\812_195.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9216b976,9216b9762a7dce09,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\8393_2318.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b89cd567,b89cd56707d861e4,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\8409_2326.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_879a3e4a,879a3e4ad83e3607,train
+ml\data\raw\plantdoc\train\Apple Scab Leaf\848_207.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_98a76f99,98a76f9943fc29c0,val
+ml\data\raw\plantdoc\train\Apple Scab Leaf\871_214.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd07cbb4,bd07cbb4d06b0794,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1025_257.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c96c9cb9,c96c9cb9d2192ce5,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1153_284.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dca795d5,dca795d59880c8e7,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1168_286.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_80e73dae,80e73daec2e8cb07,train
+ml\data\raw\plantdoc\train\Blueberry leaf\116_35.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb9f44e4,bb9f44e468c8709e,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1227_305.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee349162,ee349162959f4ec2,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1272_319.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a7c95296,a7c952963c2734f8,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1333_337.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5b1d0d2,d5b1d0d2d3e0e60d,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1356_346.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aea6c1ec,aea6c1ecd8b059ac,val
+ml\data\raw\plantdoc\train\Blueberry leaf\1412_360.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e4cec1e1,e4cec1e19a949a6b,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1421_363.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b507d756,b507d756e203cb68,val
+ml\data\raw\plantdoc\train\Blueberry leaf\1515_393.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a7d2c0bc,a7d2c0bc1ec94aec,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1547_401.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be6781f8,be6781f8e01c59c5,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1676_435.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc8cc8b0,bc8cc8b027cb3b8e,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1767_459.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e565949f,e565949fc2989cc6,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1769_460.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fad27ac9,fad27ac928a98e89,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1800_469.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0abc3ae,b0abc3aecc32cc63,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1830_483.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fd1b1db3,fd1b1db32425ea28,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1838_484.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83879fea,83879fea141e0f2b,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1923_504.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85814a7f,85814a7f69339d9c,train
+ml\data\raw\plantdoc\train\Blueberry leaf\1933_510.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c6ed2f94,c6ed2f9424a6d70a,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2129_566.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b54428f7,b54428f707599d6a,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2206_585.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dd817028,dd8170282f67a9c7,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2286_609.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f48b19b4,f48b19b4cd433635,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2484_646.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_80683dc7,80683dc7e6d31e1d,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2780_742.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0bfd6f8,c0bfd6f882ed2d20,train
+ml\data\raw\plantdoc\train\Blueberry leaf\284_80.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd0dad31,bd0dad31f03914ea,val
+ml\data\raw\plantdoc\train\Blueberry leaf\288_81.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dac4ac59,dac4ac595324ed9a,train
+ml\data\raw\plantdoc\train\Blueberry leaf\2989_789.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d3485edd,d3485edd28f52721,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3110_823.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9d12d8c3,9d12d8c3fc683978,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3150_843.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edd84aed,edd84aed5ec12590,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3170_853.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a2d71262,a2d712623d7259ad,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3221_877.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b7c3c478,b7c3c478489f91ca,val
+ml\data\raw\plantdoc\train\Blueberry leaf\3224_878.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af9a172e,af9a172e8848fd62,val
+ml\data\raw\plantdoc\train\Blueberry leaf\3429_936.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8d9c364,b8d9c364ce9e24c3,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3453_941.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d14be6c1,d14be6c1f33d0332,val
+ml\data\raw\plantdoc\train\Blueberry leaf\3526_966.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb1993f2,eb1993f24e5958c2,val
+ml\data\raw\plantdoc\train\Blueberry leaf\3626_990.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3b127fa,c3b127fa340722cf,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3727_1023.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3c3e70c,c3c3e70c38a2e778,val
+ml\data\raw\plantdoc\train\Blueberry leaf\3776_1038.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea68c797,ea68c7979c9812d6,train
+ml\data\raw\plantdoc\train\Blueberry leaf\3839_1064.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad9ccb6b,ad9ccb6b92e09427,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4129_1157.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7263600,c726360072ddcf65,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4131_1159.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0476f4f,c0476f4f2a51781f,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4199_1174.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af90c26a,af90c26acc8ed8b6,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4361_1212.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c11e34c6,c11e34c61aa7f173,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4411_1221.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d2c22d0d,d2c22d0d7c86e769,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4659_1293.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be9bf99a,be9bf99a1682a434,val
+ml\data\raw\plantdoc\train\Blueberry leaf\4697_1298.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a8bbc799,a8bbc799538c60a7,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4753_1314.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2c27cdf,c2c27cdfc324ca1d,val
+ml\data\raw\plantdoc\train\Blueberry leaf\4818_1334.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d2c3e0b2,d2c3e0b2d46629bd,train
+ml\data\raw\plantdoc\train\Blueberry leaf\4992_1374.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a9cfc631,a9cfc631923c0f0f,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5016_1383.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c69369c9,c69369c934bcd865,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5077_1393.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_abaa2aaa,abaa2aaaa214b6f5,val
+ml\data\raw\plantdoc\train\Blueberry leaf\5094_1394.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_89c73699,89c73699c6327566,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5114_1398.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_918316b3,918316b35ecdd89c,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5121_1400.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4fd29f8,b4fd29f861938a92,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5177_1413.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5f30e1a,d5f30e1a784b4e29,val
+ml\data\raw\plantdoc\train\Blueberry leaf\5205_1422.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84c023ac,84c023ace7f3d2d3,val
+ml\data\raw\plantdoc\train\Blueberry leaf\5252_1441.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea4a92b4,ea4a92b48d9932e7,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5253_1442.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cd6d2313,cd6d2313b9256571,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5260_1443.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e25a4ee8,e25a4ee8aba76232,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5365_1464.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5e8a594,e5e8a59494cd92ad,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5473_1498.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9c314b2,d9c314b235df3113,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5482_1500.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c19e6b99,c19e6b997c782c85,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5568_1533.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f4a9b953,f4a9b9538b90d68c,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5578_1541.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae9ac033,ae9ac0331b6c9e2d,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5699_1589.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be3ac1c5,be3ac1c51e924b2b,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5781_1615.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ccf1e6c5,ccf1e6c5ef468103,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5831_1625.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d6201eec,d6201eec4e5d50ee,val
+ml\data\raw\plantdoc\train\Blueberry leaf\5928_1652.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99b62d28,99b62d2807bd6327,train
+ml\data\raw\plantdoc\train\Blueberry leaf\5954_1660.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aaf514ef,aaf514ef28a3a8b8,val
+ml\data\raw\plantdoc\train\Blueberry leaf\6009_1672.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e1ea362,9e1ea3628e0dcf32,train
+ml\data\raw\plantdoc\train\Blueberry leaf\623_148.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea4d3694,ea4d3694174b8b33,val
+ml\data\raw\plantdoc\train\Blueberry leaf\6240_1728.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a7dc2292,a7dc2292dc7219e3,train
+ml\data\raw\plantdoc\train\Blueberry leaf\6350_1759.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9a3969a6,9a3969a666cc9659,val
+ml\data\raw\plantdoc\train\Blueberry leaf\6390_1764.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc8e6170,cc8e6170d1dee92a,train
+ml\data\raw\plantdoc\train\Blueberry leaf\651_156.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84dc4c45,84dc4c459cc9babb,train
+ml\data\raw\plantdoc\train\Blueberry leaf\6739_1871.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85c30ca6,85c30ca663781ff9,train
+ml\data\raw\plantdoc\train\Blueberry leaf\6821_1891.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ede02770,ede0277062da524f,train
+ml\data\raw\plantdoc\train\Blueberry leaf\6863_1907.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90e1374c,90e1374c6abbd896,train
+ml\data\raw\plantdoc\train\Blueberry leaf\6928_1921.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b6c24bb4,b6c24bb4e44a95cd,train
+ml\data\raw\plantdoc\train\Blueberry leaf\69_19.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba989467,ba9894672f986a95,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7013_1952.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac3c90e3,ac3c90e38b4f63e4,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7048_1961.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9a224cd,d9a224cd7be04eb4,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7169_1994.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_856c3968,856c39687033b5be,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7203_2004.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ff9710e4,ff9710e405d819f1,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7363_2036.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c169f446,c169f4465f572625,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7417_2054.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c03ec4e9,c03ec4e9996f9b84,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7432_2055.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_df903cf9,df903cf96010bfc2,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7518_2076.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1ec6f69,c1ec6f6921166f61,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7615_2098.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d2151e19,d2151e194bf9c9c9,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7833_2155.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e8cb9534,e8cb95349bc47662,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7852_2160.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4e4827b,c4e4827bca6f8cc6,train
+ml\data\raw\plantdoc\train\Blueberry leaf\7884_2168.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd033b29,bd033b293d5836a5,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8188_2259.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e10b9dbe,e10b9dbe09cac0f3,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8259_2278.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d382a731,d382a731ee4dca1c,val
+ml\data\raw\plantdoc\train\Blueberry leaf\8274_2282.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1193e7f,d1193e7f03b7c01c,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8294_2290.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd5ee330,bd5ee3308315d643,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8313_2297.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ebcc8dbf,ebcc8dbf01a3f480,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8417_2328.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9eb4348f,9eb4348f618b3cb4,train
+ml\data\raw\plantdoc\train\Blueberry leaf\8425_2330.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c5cf3163,c5cf31639c000fbf,train
+ml\data\raw\plantdoc\train\Blueberry leaf\85_22.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e9cac2b5,e9cac2b59e2c3c94,train
+ml\data\raw\plantdoc\train\Blueberry leaf\898_226.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c90585b4,c90585b41e7d4be5,train
+ml\data\raw\plantdoc\train\Blueberry leaf\910_228.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e939a54e,e939a54e93b116d2,train
+ml\data\raw\plantdoc\train\Blueberry leaf\924_230.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c7f733c,8c7f733c6c8c9381,train
+ml\data\raw\plantdoc\train\Blueberry leaf\978_243.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c98d9a1,8c98d9a172e76b89,train
+ml\data\raw\plantdoc\train\Cherry leaf\0_0.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b61925be,b61925bea147da51,train
+ml\data\raw\plantdoc\train\Cherry leaf\1116_272.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a1d1ce1e,a1d1ce1edad889e1,train
+ml\data\raw\plantdoc\train\Cherry leaf\1147_283.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_899b1b03,899b1b03b5e225f6,val
+ml\data\raw\plantdoc\train\Cherry leaf\1407_359.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90c71f3d,90c71f3d6cf18187,train
+ml\data\raw\plantdoc\train\Cherry leaf\1636_425.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e64fc1e8,e64fc1e873319c38,train
+ml\data\raw\plantdoc\train\Cherry leaf\1660_428.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_81db3a74,81db3a744968bd27,val
+ml\data\raw\plantdoc\train\Cherry leaf\1684_436.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_88d5b25c,88d5b25c55624d7d,train
+ml\data\raw\plantdoc\train\Cherry leaf\1700_439.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_921b6b2a,921b6b2a156cfe54,val
+ml\data\raw\plantdoc\train\Cherry leaf\1853_485.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f6f9d029,f6f9d029879f009a,val
+ml\data\raw\plantdoc\train\Cherry leaf\2077_549.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1b43e3b,c1b43e3be8a1874e,train
+ml\data\raw\plantdoc\train\Cherry leaf\2153_571.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad92833f,ad92833fbbd0260b,train
+ml\data\raw\plantdoc\train\Cherry leaf\248_73.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ee6bc714,ee6bc714603f3941,val
+ml\data\raw\plantdoc\train\Cherry leaf\2588_680.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b81893e7,b81893e7cd98366c,train
+ml\data\raw\plantdoc\train\Cherry leaf\2637_695.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fda96792,fda96792b81461a3,train
+ml\data\raw\plantdoc\train\Cherry leaf\26_8.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f59ea90d,f59ea90d8d78c834,train
+ml\data\raw\plantdoc\train\Cherry leaf\2743_732.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b5806edd,b5806eddd004da77,train
+ml\data\raw\plantdoc\train\Cherry leaf\2979_786.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a1d09619,a1d09619cfef8827,train
+ml\data\raw\plantdoc\train\Cherry leaf\3003_793.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a0f34135,a0f341352decde91,train
+ml\data\raw\plantdoc\train\Cherry leaf\3613_984.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d59566ea,d59566ea62e58748,train
+ml\data\raw\plantdoc\train\Cherry leaf\3894_1082.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b2b78e5a,b2b78e5aa545e05c,train
+ml\data\raw\plantdoc\train\Cherry leaf\394_104.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a3a515f3,a3a515f3dc8b11d8,train
+ml\data\raw\plantdoc\train\Cherry leaf\4253_1181.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad0de2ca,ad0de2ca37e48e23,train
+ml\data\raw\plantdoc\train\Cherry leaf\4337_1203.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c242dd95,c242dd95b06df507,train
+ml\data\raw\plantdoc\train\Cherry leaf\4478_1234.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b039cdc6,b039cdc6364cb365,train
+ml\data\raw\plantdoc\train\Cherry leaf\4935_1358.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_df683ad2,df683ad266b8cc21,train
+ml\data\raw\plantdoc\train\Cherry leaf\5372_1467.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef8da260,ef8da260e451a9b9,val
+ml\data\raw\plantdoc\train\Cherry leaf\5680_1581.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f0a6cd99,f0a6cd99ce1c3166,train
+ml\data\raw\plantdoc\train\Cherry leaf\5727_1598.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b45bd6b4,b45bd6b42a16c5a3,val
+ml\data\raw\plantdoc\train\Cherry leaf\603_146.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f7d0c5c8,f7d0c5c801b7ea52,train
+ml\data\raw\plantdoc\train\Cherry leaf\6196_1717.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd39d070,bd39d070c931cdca,val
+ml\data\raw\plantdoc\train\Cherry leaf\6267_1734.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_97266a2c,97266a2cf21b8b65,train
+ml\data\raw\plantdoc\train\Cherry leaf\6276_1737.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b2bbc076,b2bbc076c6286bd1,train
+ml\data\raw\plantdoc\train\Cherry leaf\6284_1739.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d833228f,d833228f3eab3c34,train
+ml\data\raw\plantdoc\train\Cherry leaf\6454_1780.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8e02374,f8e0237493d15e9a,train
+ml\data\raw\plantdoc\train\Cherry leaf\6514_1799.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_923f8926,923f89265b4b372c,train
+ml\data\raw\plantdoc\train\Cherry leaf\6524_1803.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d6796f42,d6796f42b094ca39,train
+ml\data\raw\plantdoc\train\Cherry leaf\6710_1856.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9c5abb91,9c5abb9162b4d22e,train
+ml\data\raw\plantdoc\train\Cherry leaf\6830_1893.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8925e76d,8925e76d2af64712,val
+ml\data\raw\plantdoc\train\Cherry leaf\6894_1914.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96cc7296,96cc7296ccd8694b,train
+ml\data\raw\plantdoc\train\Cherry leaf\6931_1922.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b239cdc6,b239cdc64ccc3393,train
+ml\data\raw\plantdoc\train\Cherry leaf\7006_1950.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9c2f4787,9c2f478728f724d8,train
+ml\data\raw\plantdoc\train\Cherry leaf\7142_1983.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc2c9854,fc2c9854b6b34b16,val
+ml\data\raw\plantdoc\train\Cherry leaf\7513_2075.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_834534d3,834534d3f63d9c98,train
+ml\data\raw\plantdoc\train\Cherry leaf\7900_2170.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5005b5b,e5005b5b2f2ce1f1,train
+ml\data\raw\plantdoc\train\Cherry leaf\8164_2254.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e54a0d1e,e54a0d1eb9b4e4e2,train
+ml\data\raw\plantdoc\train\Cherry leaf\827_199.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f0a99645,f0a996451f1c2f2e,train
+ml\data\raw\plantdoc\train\Cherry leaf\859_211.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e70e3927,e70e39278c4d5b52,val
+ml\data\raw\plantdoc\train\Peach leaf\1040_260.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b227a8a4,b227a8a4f8edf281,train
+ml\data\raw\plantdoc\train\Peach leaf\1083_269.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad959f75,ad959f7504ca4e83,val
+ml\data\raw\plantdoc\train\Peach leaf\1182_290.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dce1231e,dce1231e34f0fb18,train
+ml\data\raw\plantdoc\train\Peach leaf\1213_296.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf91c36f,bf91c36f846cc894,train
+ml\data\raw\plantdoc\train\Peach leaf\1282_320.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bc33c1c8,bc33c1c84fc79c86,train
+ml\data\raw\plantdoc\train\Peach leaf\1325_334.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9de924b4,9de924b413171b5b,train
+ml\data\raw\plantdoc\train\Peach leaf\139_42.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fe6ea7b5,fe6ea7b5d0c0c484,train
+ml\data\raw\plantdoc\train\Peach leaf\143_44.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edc3923c,edc3923c8e399961,train
+ml\data\raw\plantdoc\train\Peach leaf\1490_383.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb95d1ab,eb95d1ab14ac6e84,train
+ml\data\raw\plantdoc\train\Peach leaf\1513_391.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb6fc190,bb6fc1909ac88d8d,train
+ml\data\raw\plantdoc\train\Peach leaf\1707_442.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ecd80727,ecd80727772e08cb,train
+ml\data\raw\plantdoc\train\Peach leaf\1739_449.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb9994ac,eb9994ac4abc39c2,train
+ml\data\raw\plantdoc\train\Peach leaf\1788_468.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fbaf44cb,fbaf44cb068430bb,train
+ml\data\raw\plantdoc\train\Peach leaf\1879_493.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fef290c6,fef290c693ad9091,train
+ml\data\raw\plantdoc\train\Peach leaf\18_5.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6ac48c3,e6ac48c3349d5be4,train
+ml\data\raw\plantdoc\train\Peach leaf\1902_496.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ca61974f,ca61974ff513c22c,train
+ml\data\raw\plantdoc\train\Peach leaf\1942_512.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b9e31d8c,b9e31d8c70b243cb,train
+ml\data\raw\plantdoc\train\Peach leaf\2003_526.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bab4804e,bab4804ec7b91a79,val
+ml\data\raw\plantdoc\train\Peach leaf\2027_530.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_febe8011,febe8011a9731d86,train
+ml\data\raw\plantdoc\train\Peach leaf\2072_545.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed4bc025,ed4bc0259f969c92,train
+ml\data\raw\plantdoc\train\Peach leaf\2109_562.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dc4faf27,dc4faf2792a12711,train
+ml\data\raw\plantdoc\train\Peach leaf\2214_586.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bde6c26d,bde6c26d0d9299c1,train
+ml\data\raw\plantdoc\train\Peach leaf\2222_590.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fead499d,fead499d6780618a,train
+ml\data\raw\plantdoc\train\Peach leaf\2382_634.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d54a12ed,d54a12edf21837a5,val
+ml\data\raw\plantdoc\train\Peach leaf\2395_636.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9c502e7b,9c502e7b603b67b8,val
+ml\data\raw\plantdoc\train\Peach leaf\2476_643.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ace1c31c,ace1c31cc593966e,train
+ml\data\raw\plantdoc\train\Peach leaf\2517_656.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef4b90b4,ef4b90b48bc23497,train
+ml\data\raw\plantdoc\train\Peach leaf\2535_662.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bff0c00f,bff0c00f1bb03ce1,train
+ml\data\raw\plantdoc\train\Peach leaf\2549_669.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ead3958c,ead3958c966b2934,train
+ml\data\raw\plantdoc\train\Peach leaf\2584_677.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e998d4c3,e998d4c31bbe6889,train
+ml\data\raw\plantdoc\train\Peach leaf\2620_689.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a6bcc8e3,a6bcc8e3341d4be4,train
+ml\data\raw\plantdoc\train\Peach leaf\2685_709.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f94cd3b0,f94cd3b08d335272,train
+ml\data\raw\plantdoc\train\Peach leaf\2870_758.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96b07b4a,96b07b4ac48dcf13,train
+ml\data\raw\plantdoc\train\Peach leaf\3166_851.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bdd84b33,bdd84b337d113035,train
+ml\data\raw\plantdoc\train\Peach leaf\3439_940.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a2a587a7,a2a587a7f694b492,train
+ml\data\raw\plantdoc\train\Peach leaf\351_91.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d4b107ee,d4b107eea0c9dc4e,train
+ml\data\raw\plantdoc\train\Peach leaf\3545_970.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bde292bc,bde292bcc28724f8,val
+ml\data\raw\plantdoc\train\Peach leaf\358_92.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eab5c1ca,eab5c1ca918e3a96,train
+ml\data\raw\plantdoc\train\Peach leaf\3658_1001.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9a1af3d3,9a1af3d3c5bc0ca4,val
+ml\data\raw\plantdoc\train\Peach leaf\369_95.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e31b96c8,e31b96c8c8e5c666,train
+ml\data\raw\plantdoc\train\Peach leaf\3707_1018.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf9f94e4,bf9f94e4c06391a1,train
+ml\data\raw\plantdoc\train\Peach leaf\3813_1052.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8c70798,b8c7079843a5569f,val
+ml\data\raw\plantdoc\train\Peach leaf\3815_1053.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fca4c57b,fca4c57b30f00ed4,train
+ml\data\raw\plantdoc\train\Peach leaf\3991_1114.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_89ebe092,89ebe0925a51dba5,train
+ml\data\raw\plantdoc\train\Peach leaf\4236_1176.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_adede427,adede427915ac390,val
+ml\data\raw\plantdoc\train\Peach leaf\4356_1211.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_901733d3,901733d3cc637752,train
+ml\data\raw\plantdoc\train\Peach leaf\4407_1220.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae85fa05,ae85fa05e407f50e,train
+ml\data\raw\plantdoc\train\Peach leaf\4670_1294.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0b81b1f,e0b81b1fdefc600a,train
+ml\data\raw\plantdoc\train\Peach leaf\4728_1306.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84cf7770,84cf777089b741c9,train
+ml\data\raw\plantdoc\train\Peach leaf\4771_1318.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95ea1de0,95ea1de00bbcf0c3,train
+ml\data\raw\plantdoc\train\Peach leaf\484_116.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_88d2993d,88d2993dd30937bc,train
+ml\data\raw\plantdoc\train\Peach leaf\4877_1345.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_82d0f5d6,82d0f5d6f48ed2a2,train
+ml\data\raw\plantdoc\train\Peach leaf\4_1.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc94919b,fc94919b43875c9c,val
+ml\data\raw\plantdoc\train\Peach leaf\5005_1381.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be788d07,be788d07d08e836d,train
+ml\data\raw\plantdoc\train\Peach leaf\5052_1388.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4c4e663,c4c4e663eb49e985,train
+ml\data\raw\plantdoc\train\Peach leaf\5192_1419.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b5dc58ef,b5dc58ef6a01056b,val
+ml\data\raw\plantdoc\train\Peach leaf\5270_1444.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce652a9a,ce652a9ab16c4fc1,val
+ml\data\raw\plantdoc\train\Peach leaf\5371_1466.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba9e8569,ba9e8569dac14e26,train
+ml\data\raw\plantdoc\train\Peach leaf\5422_1480.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba68c597,ba68c59731694e72,train
+ml\data\raw\plantdoc\train\Peach leaf\5666_1576.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f74896a0,f74896a05ca57da1,train
+ml\data\raw\plantdoc\train\Peach leaf\5758_1605.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a66ccd93,a66ccd939136664d,train
+ml\data\raw\plantdoc\train\Peach leaf\578_140.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf88a852,bf88a8522a52bfd1,train
+ml\data\raw\plantdoc\train\Peach leaf\5811_1622.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ccdd6946,ccdd694664627794,val
+ml\data\raw\plantdoc\train\Peach leaf\5878_1639.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_beab619c,beab619c589d19e0,train
+ml\data\raw\plantdoc\train\Peach leaf\5893_1641.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eece9159,eece915992349d25,train
+ml\data\raw\plantdoc\train\Peach leaf\5936_1655.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cfb86e3b,cfb86e3b4559828c,train
+ml\data\raw\plantdoc\train\Peach leaf\5966_1662.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8d458bd7,8d458bd746ad8c6c,train
+ml\data\raw\plantdoc\train\Peach leaf\6125_1701.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_afebc468,afebc468f0c89961,train
+ml\data\raw\plantdoc\train\Peach leaf\6145_1708.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b9ccc631,b9ccc631c0ce33cb,train
+ml\data\raw\plantdoc\train\Peach leaf\6197_1718.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e646eb7b,e646eb7b920a9a1c,train
+ml\data\raw\plantdoc\train\Peach leaf\6311_1748.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aee46597,aee46597538931e2,train
+ml\data\raw\plantdoc\train\Peach leaf\6463_1783.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e89395e8,e89395e85e874a87,train
+ml\data\raw\plantdoc\train\Peach leaf\6523_1802.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb9e9569,eb9e9569869c9c30,train
+ml\data\raw\plantdoc\train\Peach leaf\6704_1855.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aa4ac1e2,aa4ac1e26d87827f,train
+ml\data\raw\plantdoc\train\Peach leaf\6753_1875.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efd001fa,efd001fa46de3509,val
+ml\data\raw\plantdoc\train\Peach leaf\6778_1878.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0c6c738,e0c6c7388a6d9973,train
+ml\data\raw\plantdoc\train\Peach leaf\6866_1908.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8370b49e,8370b49ec7c3cc2d,train
+ml\data\raw\plantdoc\train\Peach leaf\6948_1927.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aa9c1b38,aa9c1b3868b47f13,train
+ml\data\raw\plantdoc\train\Peach leaf\6965_1935.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b96cc6b1,b96cc6b1c0ce37c1,val
+ml\data\raw\plantdoc\train\Peach leaf\6972_1939.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1ddbe7a,d1ddbe7a2c611194,train
+ml\data\raw\plantdoc\train\Peach leaf\6984_1943.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfc0c0bf,bfc0c0bf48ba3dc0,train
+ml\data\raw\plantdoc\train\Peach leaf\7025_1955.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8b1cbcc,b8b1cbcc34c32db2,train
+ml\data\raw\plantdoc\train\Peach leaf\7031_1957.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f6cac1b4,f6cac1b418da7899,train
+ml\data\raw\plantdoc\train\Peach leaf\7035_1958.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b16caa93,b16caa93f2e8e858,train
+ml\data\raw\plantdoc\train\Peach leaf\7215_2009.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b63dc561,b63dc5618ce7a126,train
+ml\data\raw\plantdoc\train\Peach leaf\726_176.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a66cc9c3,a66cc9c39e98999a,train
+ml\data\raw\plantdoc\train\Peach leaf\7358_2032.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a66cc993,a66cc9939e98989b,val
+ml\data\raw\plantdoc\train\Peach leaf\7362_2035.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e79c4f92,e79c4f92c6436391,train
+ml\data\raw\plantdoc\train\Peach leaf\7404_2050.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a83a6c8e,a83a6c8e36af219b,train
+ml\data\raw\plantdoc\train\Peach leaf\7453_2058.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bed2e13d,bed2e13dc33892c1,train
+ml\data\raw\plantdoc\train\Peach leaf\7542_2080.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc65850e,fc65850e939a4ec3,train
+ml\data\raw\plantdoc\train\Peach leaf\7683_2116.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f86ac39d,f86ac39d8d921cd2,train
+ml\data\raw\plantdoc\train\Peach leaf\7770_2143.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0cc8e32,b0cc8e326339c79d,train
+ml\data\raw\plantdoc\train\Peach leaf\7871_2163.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ebe39438,ebe3943861c53a3a,train
+ml\data\raw\plantdoc\train\Peach leaf\7909_2171.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8968568,f8968568d361ce27,val
+ml\data\raw\plantdoc\train\Peach leaf\7941_2182.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85ebbd32,85ebbd3253bec018,train
+ml\data\raw\plantdoc\train\Peach leaf\8025_2206.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e962969c,e962969cc2d2cd39,train
+ml\data\raw\plantdoc\train\Peach leaf\8074_2224.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ecb19286,ecb1928644ef4e99,train
+ml\data\raw\plantdoc\train\Peach leaf\8307_2294.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b6ec4993,b6ec499311b6668d,train
+ml\data\raw\plantdoc\train\Peach leaf\8310_2295.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d456eb09,d456eb09e12cce65,val
+ml\data\raw\plantdoc\train\Peach leaf\8370_2314.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be0ec4e0,be0ec4e09b990dce,train
+ml\data\raw\plantdoc\train\Peach leaf\8454_2337.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fd7ce0db,fd7ce0db388e1809,val
+ml\data\raw\plantdoc\train\Peach leaf\8_2.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c53939a4,c53939a4db96ed40,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1066_265.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e919d4f7,e919d4f79785424c,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1107_271.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b49b3b86,b49b3b86c686459b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1169_287.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb36c0e9,bb36c0e91e99213e,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1342_341.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c30f0d58,c30f0d583c9afa72,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1384_352.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce739ce3,ce739ce3384ce330,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1394_356.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_80cd65b1,80cd65b1cacb3d47,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1427_365.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae3c84c1,ae3c84c1c8f3b3b8,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1546_400.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dd03f41f,dd03f41fc0cdd03a,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1656_427.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93c1693a,93c1693aacbcdaa8,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1672_433.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8cf2261b,8cf2261b94ec1afa,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1776_461.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b19996e4,b19996e4ca36071f,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1827_482.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bcf3a5f0,bcf3a5f050831f1c,train
+ml\data\raw\plantdoc\train\Raspberry leaf\183_54.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e2f46233,e2f46233a58c1f93,train
+ml\data\raw\plantdoc\train\Raspberry leaf\1955_517.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_89243cee,89243ceef4b1d10f,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2049_537.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d16d1cf6,d16d1cf626e94919,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2095_555.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d7253887,d7253887f0bc1e0b,val
+ml\data\raw\plantdoc\train\Raspberry leaf\2388_635.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d3a4ed1c,d3a4ed1c4fa07b03,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2513_655.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8653d5d,d8653d5d62226973,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2541_665.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af66949e,af66949e439b83e0,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2552_671.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8f040d9,f8f040d9f891959e,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2596_684.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_816b392b,816b392bcc3d7817,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2698_715.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1966989,b1966989576e11e5,val
+ml\data\raw\plantdoc\train\Raspberry leaf\2707_719.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a53c43c3,a53c43c32b3e9ca3,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2728_725.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d605463e,d605463e18a3337f,val
+ml\data\raw\plantdoc\train\Raspberry leaf\2756_735.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c5482bad,c5482bad76926aad,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2867_757.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90e73bdc,90e73bdc70ba60a9,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2898_761.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af30c06f,af30c06f9ed89398,train
+ml\data\raw\plantdoc\train\Raspberry leaf\289_82.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f53329ec,f53329ec68e849d2,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2920_769.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_baed84d6,baed84d6f28e7102,val
+ml\data\raw\plantdoc\train\Raspberry leaf\2941_773.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6c69639,e6c69639c9b12ec2,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2952_776.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_98843d94,98843d94a39fb333,train
+ml\data\raw\plantdoc\train\Raspberry leaf\2974_783.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c8322f4c,c8322f4c38b93bb5,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3211_867.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8cbc7c51,8cbc7c51f0cb3645,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3263_884.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0bab2c2,e0bab2c288f5e347,val
+ml\data\raw\plantdoc\train\Raspberry leaf\3355_912.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8af98a55,8af98a55720faaaa,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3412_929.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bae3c59c,bae3c59c72c249a5,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3575_975.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa21875a,fa21875acba4cd26,val
+ml\data\raw\plantdoc\train\Raspberry leaf\3604_983.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3b468db,f3b468db92660636,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3780_1040.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ca67e511,ca67e5118e9658f8,train
+ml\data\raw\plantdoc\train\Raspberry leaf\3806_1047.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d2763d6a,d2763d6a7c804ce9,val
+ml\data\raw\plantdoc\train\Raspberry leaf\3917_1091.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ff816868,ff8168680ce5e3aa,val
+ml\data\raw\plantdoc\train\Raspberry leaf\3926_1094.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fac3cb3c,fac3cb3c0c4cc393,val
+ml\data\raw\plantdoc\train\Raspberry leaf\3950_1102.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9be55b72,9be55b72cc404c67,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4043_1129.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e2c69c69,e2c69c69c39239c7,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4277_1187.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fb7f3cfa,fb7f3cfa05310409,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4285_1191.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b4b4a03c,b4b4a03c73b24dce,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4311_1195.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9c37386d,9c37386df1588a56,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4323_1197.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9d4472f,d9d4472f5080776b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4341_1204.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e1efc7c3,e1efc7c311b18724,val
+ml\data\raw\plantdoc\train\Raspberry leaf\4425_1227.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5d03cfc,d5d03cfc42967983,val
+ml\data\raw\plantdoc\train\Raspberry leaf\4446_1229.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8535bf0a,8535bf0ae057964e,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4483_1238.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c9df8338,c9df8338261fc0da,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4580_1266.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3674d03,c3674d03afe1129d,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5607_1555.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3674d03,c3674d03afe1129d,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4627_1283.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d07d2d7e,d07d2d7e28f59848,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4650_1292.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eeb59369,eeb5936991920cf8,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4832_1336.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_959435d5,959435d5e4f8f818,train
+ml\data\raw\plantdoc\train\Raspberry leaf\4971_1370.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cb8b3d3f,cb8b3d3f26f43081,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5068_1390.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efdba096,efdba096932e7005,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5071_1391.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa2d9173,fa2d917384847c9b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5150_1405.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b13a2a73,b13a2a73b249e1cb,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5167_1412.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfc45089,bfc4508967b34cb4,train
+ml\data\raw\plantdoc\train\Raspberry leaf\520_125.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ff85f250,ff85f25039392916,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5211_1423.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e4cd2bd4,e4cd2bd4db589518,val
+ml\data\raw\plantdoc\train\Raspberry leaf\5213_1424.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84d72742,84d72742f18d2b6e,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5444_1487.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d00f000f,d00f000f073e3f7f,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5496_1501.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a6083b3e,a6083b3e70631beb,val
+ml\data\raw\plantdoc\train\Raspberry leaf\5507_1508.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f637155c,f637155c1b682d52,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5547_1524.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4db686d,c4db686d350334f5,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5625_1560.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93a86db5,93a86db539d17642,train
+ml\data\raw\plantdoc\train\Raspberry leaf\570_137.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95d8ded8,95d8ded8aaa51598,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5736_1603.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_82860746,82860746f3477c77,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5766_1609.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fee1a0df,fee1a0dfaa007c64,train
+ml\data\raw\plantdoc\train\Raspberry leaf\5772_1610.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bde1865a,bde1865a61a61c6b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\577_139.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_951d65a4,951d65a406f35dd4,val
+ml\data\raw\plantdoc\train\Raspberry leaf\5817_1623.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84f65ef1,84f65ef130139bd2,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6029_1675.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fcb192ca,fcb192ca21cc6e95,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6103_1695.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2ff7546,c2ff75462b515982,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6141_1706.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96d22227,96d22227170f6a6f,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6328_1752.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b47149cf,b47149cf22c68cbb,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6336_1755.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae7c91a1,ae7c91a14bd3642d,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6402_1769.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efb4c04b,efb4c04b9c763161,val
+ml\data\raw\plantdoc\train\Raspberry leaf\6462_1782.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c1577132,c1577132fae476c0,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6713_1858.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_91ee5fd4,91ee5fd4c195c119,val
+ml\data\raw\plantdoc\train\Raspberry leaf\6722_1863.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b99c856d,b99c856dc2326d1b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\682_160.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8da3357d,8da3357d4b41d9c2,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6882_1913.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aea5b4ca,aea5b4ca9334a599,train
+ml\data\raw\plantdoc\train\Raspberry leaf\6940_1924.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86e16e39,86e16e398d66d439,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7022_1954.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f393cd0c,f393cd0c46946e93,val
+ml\data\raw\plantdoc\train\Raspberry leaf\7129_1980.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e3669691,e36696914cca8dec,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7199_2001.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_960623db,960623db4cd9745b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\721_171.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4924b43,c4924b43ed33c736,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7263_2018.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af0fc0b0,af0fc0b0b86d3e0e,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7304_2022.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c34a6ec2,c34a6ec293776654,val
+ml\data\raw\plantdoc\train\Raspberry leaf\7414_2053.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9b467e0c,9b467e0ce06d474b,train
+ml\data\raw\plantdoc\train\Raspberry leaf\741_182.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c42368a3,c42368a35a5b3f9a,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7510_2074.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1b3c66c,b1b3c66c4fd2340d,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7534_2077.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99b0532f,99b0532fc7eca825,val
+ml\data\raw\plantdoc\train\Raspberry leaf\7558_2084.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b6ebd136,b6ebd13676c80718,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7562_2086.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5e6c69e,e5e6c69e43d11b81,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7633_2103.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ebe2d09a,ebe2d09a9725a45c,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7745_2134.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4bc8d4b,c4bc8d4bba4f7501,train
+ml\data\raw\plantdoc\train\Raspberry leaf\7761_2139.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b883c113,b883c1134f5bae3c,val
+ml\data\raw\plantdoc\train\Raspberry leaf\7988_2196.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9ece7030,9ece7030ea187eb4,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8019_2204.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d83a8c2c,d83a8c2c6bec23b6,val
+ml\data\raw\plantdoc\train\Raspberry leaf\8039_2214.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bdaa6631,bdaa663139077ce0,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8207_2267.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95e46a19,95e46a195e99ab43,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8240_2274.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b96cccb1,b96cccb187975252,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8338_2305.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9c4c643e,9c4c643e75e43572,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8357_2310.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd90cc7c,bd90cc7ca733f104,train
+ml\data\raw\plantdoc\train\Raspberry leaf\83_21.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a4c6c139,a4c6c1399e73c9b2,train
+ml\data\raw\plantdoc\train\Raspberry leaf\8422_2329.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8e4071ab,8e4071abc5b5dcc3,train
+ml\data\raw\plantdoc\train\Soyabean leaf\1246_308.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6069b79,e6069b798746615e,train
+ml\data\raw\plantdoc\train\Soyabean leaf\1368_349.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8d33760d,8d33760da5d2a45d,train
+ml\data\raw\plantdoc\train\Soyabean leaf\1542_398.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a9e36aaa,a9e36aaa1459fb0a,train
+ml\data\raw\plantdoc\train\Soyabean leaf\1669_432.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c73b718c,c73b718cf8210db3,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2199_581.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ece68798,ece687985861994f,train
+ml\data\raw\plantdoc\train\Soyabean leaf\226_63.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a4c6d21a,a4c6d21a9d79c987,val
+ml\data\raw\plantdoc\train\Soyabean leaf\231_65.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be4ec1b3,be4ec1b3e0cb1c70,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2358_620.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_910dbe33,910dbe33e678a354,train
+ml\data\raw\plantdoc\train\Soyabean leaf\237_66.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bec7d170,bec7d1709e1cc312,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2483_645.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c9b26d59,c9b26d593b744926,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2528_660.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4c9b4ae,c4c9b4ae3a3b1ed0,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2610_688.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1cd9c82,d1cd9c82b46e2e9c,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2633_693.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ecc03215,ecc032150f7eaf2c,train
+ml\data\raw\plantdoc\train\Soyabean leaf\2954_777.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fb8e3493,fb8e3493b2a065c3,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3132_833.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3b39d48,f3b39d48c7941c4c,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3266_886.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aad5126a,aad5126ae5161e5b,val
+ml\data\raw\plantdoc\train\Soyabean leaf\3339_908.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7cc7ea6,c7cc7ea6255030d7,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3347_911.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a3e9911f,a3e9911f52c28f6c,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3363_915.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8ed2651e,8ed2651e3b89714d,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3400_927.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9b8e6472,9b8e6472798c64b3,val
+ml\data\raw\plantdoc\train\Soyabean leaf\3477_948.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b2f3851f,b2f3851f48d0352f,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3574_974.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7f7cbc4,c7f7cbc4486a30aa,val
+ml\data\raw\plantdoc\train\Soyabean leaf\3714_1019.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cd8d36d1,cd8d36d1c577184a,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3752_1033.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_818f6d7c,818f6d7c34a1a9f8,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3913_1090.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e2fc19d2,e2fc19d2ef23841a,train
+ml\data\raw\plantdoc\train\Soyabean leaf\3969_1109.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_feef9829,feef98290d63c442,train
+ml\data\raw\plantdoc\train\Soyabean leaf\4073_1140.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ebebd094,ebebd0941ca5618d,train
+ml\data\raw\plantdoc\train\Soyabean leaf\4082_1141.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84d254da,84d254da6aaa6ad7,train
+ml\data\raw\plantdoc\train\Soyabean leaf\4140_1161.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8c68d3c,d8c68d3cf10387f8,train
+ml\data\raw\plantdoc\train\Soyabean leaf\4633_1285.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c859fc66,c859fc668c6cb30e,val
+ml\data\raw\plantdoc\train\Soyabean leaf\5032_1385.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e1598c6e,e1598c6e77571823,train
+ml\data\raw\plantdoc\train\Soyabean leaf\5362_1463.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3f3950f,f3f3950fcbc88114,val
+ml\data\raw\plantdoc\train\Soyabean leaf\538_128.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_91cce190,91cce190eb95bec2,train
+ml\data\raw\plantdoc\train\Soyabean leaf\5445_1488.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c70eea71,c70eea71c56d9924,val
+ml\data\raw\plantdoc\train\Soyabean leaf\5451_1492.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c5074efa,c5074efa70d83399,train
+ml\data\raw\plantdoc\train\Soyabean leaf\5675_1578.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_997c6992,997c69925b64a555,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6003_1669.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eee4911a,eee4911a91d21bb9,val
+ml\data\raw\plantdoc\train\Soyabean leaf\6100_1694.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eee69518,eee69518c8971969,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6212_1719.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea66851e,ea66851e78c92dc3,val
+ml\data\raw\plantdoc\train\Soyabean leaf\6224_1723.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea093fe0,ea093fe01e38c79c,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6423_1775.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef36c0e7,ef36c0e795c8131a,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6546_1810.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb3bcac9,bb3bcac9d0941e07,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6556_1814.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_98a8e117,98a8e117a53bf11d,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6660_1845.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef34c0e5,ef34c0e595d8531a,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6797_1885.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3b1814f,f3b1814fcbcca10d,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6834_1895.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fe89956a,fe89956a8536d02e,train
+ml\data\raw\plantdoc\train\Soyabean leaf\688_164.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f4c5878b,f4c5878b1a9a878b,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6903_1917.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f1944cdc,f1944cdc57464e93,train
+ml\data\raw\plantdoc\train\Soyabean leaf\6967_1936.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_de4e6d68,de4e6d68833bc033,train
+ml\data\raw\plantdoc\train\Soyabean leaf\696_168.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e4a42179,e4a421795c3f194f,val
+ml\data\raw\plantdoc\train\Soyabean leaf\7399_2047.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8fd435db,8fd435db70116372,train
+ml\data\raw\plantdoc\train\Soyabean leaf\7592_2094.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f11894a6,f11894a6cc4b33b7,train
+ml\data\raw\plantdoc\train\Soyabean leaf\7764_2140.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8966635d,8966635d76f0c4c3,train
+ml\data\raw\plantdoc\train\Soyabean leaf\8043_2217.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4a16348,c4a163487d1f9b4b,train
+ml\data\raw\plantdoc\train\Soyabean leaf\8216_2269.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7d966aa,c7d966aaf8a01b26,train
+ml\data\raw\plantdoc\train\Soyabean leaf\8449_2336.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1987847,d19878471fb6a6c1,val
+ml\data\raw\plantdoc\train\Soyabean leaf\876_219.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99c0c70e,99c0c70e7caab44f,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1024_256.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c5f44ed2,c5f44ed27ccf2049,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1225_303.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_884f1636,884f16363eb7b868,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1288_322.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_afafdd2c,afafdd2c64a05684,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1332_336.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_89d36f29,89d36f29782df01c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1497_387.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9683c425,9683c4257ecc9ed2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\150_48.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_818ef494,818ef4945027fbf2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1582_413.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85e93c53,85e93c535f4bc342,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1593_417.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2982dc8,c2982dc8f529fab8,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4925_1353.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2982dc8,c2982dc8f529fab8,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1702_440.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ceb6710a,ceb6710aa5d036cd,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1826_481.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90a92fcd,90a92fcd65d1e2c3,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\1858_486.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_daca2e85,daca2e85613f41f4,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2102_557.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_982f4b56,982f4b5663cc4ce9,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2171_575.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_968e16d5,968e16d5f6f1c228,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2202_582.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cf39679f,cf39679fd2081326,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2217_589.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cf106c3f,cf106c3f8087fcc3,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2337_616.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7d6610e,c7d6610e8b793664,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2475_642.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8ea14b92,8ea14b92399e474f,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2636_694.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2673ff1,c2673ff110383d3c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2688_710.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95e66ec8,95e66ec87b3121aa,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2718_722.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9948666e,9948666e59b44b73,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2844_749.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95a058bd,95a058bdfcdb0389,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\2851_751.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95ca3687,95ca3687c2d926a7,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3023_799.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_812c2ede,812c2ede7d15d835,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3025_801.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_91953e98,91953e98adf85833,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3129_832.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ffda966a,ffda966a1837a120,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3160_847.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cb8c38de,cb8c38deac3554b8,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3209_865.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d3cd13a3,d3cd13a3906c66f2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3213_869.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_903f2385,903f2385bf382aea,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3312_896.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_907d45d8,907d45d85fb117d0,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3372_919.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90d25a0b,90d25a0b79e9f952,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3487_952.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8c632f81,8c632f8187b7d2d4,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3491_954.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86f8b08d,86f8b08d3bd4e82e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3580_976.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f0072ea8,f0072ea899ff310d,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3600_981.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d171e41c,d171e41c792736a9,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\365_94.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cbb396c0,cbb396c0b13c534e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3669_1004.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d6e81ee0,d6e81ee09e21b1bc,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3672_1005.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aa9575a2,aa9575a255984e6d,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3673_1006.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d01c6678,d01c667858778fe1,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3688_1012.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e3664c8,9e3664c8dd954ae2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3696_1014.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7b6780f,c7b6780f7730123a,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3701_1016.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d02a0173,d02a0173ee936ee6,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3732_1026.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9bd3116,d9bd31162e4d6a92,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3748_1031.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9ebfeff2,9ebfeff22c1104c0,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3788_1041.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c09b4ad5,c09b4ad56ee8364b,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3805_1046.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc077af6,cc077af61ab6b01c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\391_102.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3030f77,c3030f77f4f8189a,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3925_1093.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83322f12,83322f12255db67d,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3934_1096.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8ab79e4,d8ab79e42f0543e8,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\3958_1104.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9cd05fd2,9cd05fd2d14c7278,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4037_1126.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_faba7aaa,faba7aaaa222426b,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4046_1130.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93d6172b,93d6172b271e5a4a,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4151_1162.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d6c50a50,d6c50a506f78f90e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4167_1164.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_97f43dc3,97f43dc32c43b258,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4258_1182.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_87083d2b,87083d2b35b525d7,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4284_1190.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c9bf3216,c9bf3216f11b9a41,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4481_1236.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a3a765c8,a3a765c8c8dc7836,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4561_1256.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c6fd429f,c6fd429fc88b3590,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4645_1289.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dcc21dad,dcc21dade3835465,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\471_111.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d51afcc9,d51afcc98f7620c2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4769_1316.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dce42335,dce423355cb1c1ad,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4788_1321.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dc36761b,dc36761bb1e0cec0,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4799_1329.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d3b86131,d3b86131263a3e97,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4838_1340.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_82850fd7,82850fd71d1730fe,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\4934_1357.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9fcf305b,9fcf305b2e305c26,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\495_120.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85b758c3,85b758c3ac423b3e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5031_1384.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0c33272,e0c33272b678a79c,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5113_1397.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d48738fc,d48738fcfd003b07,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5163_1409.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86ec7e9a,86ec7e9a6856e262,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5248_1438.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_82587ca1,82587ca12f631cbf,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5472_1497.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5c26c0a,d5c26c0a3c8ff48e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5506_1507.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83626fa6,83626fa6741e3e68,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5530_1515.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_939b1b31,939b1b312b81f7c4,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5537_1518.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0a860d7,b0a860d7a91f4fa3,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5551_1525.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d502026f,d502026f3a3d3f3a,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5574_1537.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0c0c6cd,c0c0c6cdbdb95ab1,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5577_1540.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8a9d2f3b,8a9d2f3b602272f6,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5615_1556.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9f13c0a,d9f13c0ada0f1572,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5644_1567.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0e13f69,c0e13f69722f3835,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5654_1573.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4673b3b,c4673b3b7838cc1c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5916_1648.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d16168bf,d16168bf5a1f42cc,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\5943_1658.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_818f3ef4,818f3ef474804f3b,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6097_1692.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d23b691f,d23b691f72272703,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6136_1703.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_97207dd6,97207dd6a91ee50a,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6561_1815.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c04e2d0b,c04e2d0b7bb5364e,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6615_1824.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f11e6728,f11e672809fd9392,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6631_1831.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83493ff8,83493ff86037f306,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8408_2325.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83493ff8,83493ff86037f306,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6651_1841.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac78c9a6,ac78c9a653d8247b,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6685_1849.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dbec3093,dbec3093333ee01a,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6694_1852.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9fe03f9b,9fe03f9b7802127c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6732_1868.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f3903c6d,f3903c6db21f892c,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6832_1894.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cb952a0e,cb952a0ea99eeb0c,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6846_1903.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce6a1d89,ce6a1d89c1a525f5,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6851_1904.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_81073486,810734867ce4dfbc,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\687_163.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c8e31f51,c8e31f51382d2d2f,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\6947_1926.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_955d8db8,955d8db84d6bab20,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7132_1981.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d9bc02eb,d9bc02ebc5a63d14,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7147_1984.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8e5f66b8,8e5f66b81765a252,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7166_1993.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0e844b1,b0e844b1995fe336,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7202_2003.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb6867be,eb6867be68d8028b,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\736_180.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b791ca18,b791ca18971a5f83,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7457_2060.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e48758c,9e48758cd2c649ed,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7473_2064.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cea31c53,cea31c5322cb751e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7483_2068.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_92e64e91,92e64e915e939d92,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7541_2079.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c52f3981,c52f39813ff04a8d,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7575_2092.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9fb6b2ab,9fb6b2abb72a4500,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7611_2097.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cd72633b,cd72633b188a8f4e,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7703_2120.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a03d33f5,a03d33f542c57b89,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7768_2142.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_94666a5c,94666a5c3b41b72e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7875_2164.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ada036a3,ada036a3db422d5e,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7928_2176.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d85de314,d85de314f68630a7,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\7938_2179.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8f88f3e9,8f88f3e9e0e83f08,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8021_2205.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c92a69db,c92a69db3aa39750,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8035_2211.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d0226085,d02260857ff069df,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8102_2231.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86b47c8a,86b47c8a31c79537,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8113_2236.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b48c4e53,b48c4e53137e364b,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8132_2240.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_91c758ae,91c758aee8bce542,val
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8233_2271.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9bbb3c9c,9bbb3c9cb2497203,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8238_2273.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8cf4d18,f8cf4d1806ec65d2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8276_2283.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b68d3ec2,b68d3ec28cd29cd2,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8286_2287.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99bf694e,99bf694e4ac10ad9,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\8324_2298.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d0af84b1,d0af84b1d6d206fa,train
+ml\data\raw\plantdoc\train\Squash Powdery mildew leaf\96_27.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9815ec68,9815ec68b509df5c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1348_343.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aea6c04a,aea6c04a179c7ec3,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1556_403.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed92c41a,ed92c41a9be498cd,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1642_426.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fa507506,fa507506c975b61a,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1732_447.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b9e7961a,b9e7961ace9039c8,val
+ml\data\raw\plantdoc\train\Strawberry leaf\1742_450.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_baf2854f,baf2854fc829879c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1804_473.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfd2d10f,bfd2d10fcca4c318,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1821_480.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0f3f78c,e0f3f78c642e5096,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1860_488.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b7f947c6,b7f947c63c20b232,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1939_511.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b3f3aa1e,b3f3aa1e78a86446,train
+ml\data\raw\plantdoc\train\Strawberry leaf\1984_521.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84ec5f82,84ec5f82181c7cbf,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2120_563.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cf0d6087,cf0d608773732a3a,train
+ml\data\raw\plantdoc\train\Strawberry leaf\22_6.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f33c97c2,f33c97c2c9c1cc85,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2346_619.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f865911a,f865911ad49325de,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2417_637.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_82a467b9,82a467b97d95a513,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2469_641.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8f645e48,8f645e48b7860fc9,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2581_676.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eceac38d,eceac38d36b13194,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2761_737.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fb93854e,fb93854ec4ec06cc,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2904_763.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be5ea871,be5ea871b56cd044,train
+ml\data\raw\plantdoc\train\Strawberry leaf\2998_790.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b363c79c,b363c79c9862c99c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3260_883.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af65d0da,af65d0da0a9d1e91,val
+ml\data\raw\plantdoc\train\Strawberry leaf\3537_969.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d17d4613,d17d46136cdab18a,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3571_973.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef9dc4e0,ef9dc4e09d079238,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3619_986.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ce6325cc,ce6325ccb3292ad6,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3663_1002.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_803a7ac9,803a7ac957b30f95,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3740_1029.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ec66c3c4,ec66c3c4399ba8a5,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3745_1030.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a31b86a1,a31b86a18aeb99d5,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3749_1032.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edc3c21e,edc3c21e904ad36d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3762_1037.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ec93470e,ec93470eb42597a6,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3889_1079.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a01fccb8,a01fccb8ae293ada,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3931_1095.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e63687cb,e63687cb79914c19,train
+ml\data\raw\plantdoc\train\Strawberry leaf\3955_1103.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_851d7fd0,851d7fd0316a53e1,val
+ml\data\raw\plantdoc\train\Strawberry leaf\4000_1115.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a63ed861,a63ed861cfc02d9c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4248_1178.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5290e37,d5290e37bbc0c1cb,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4421_1225.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e4e78f98,e4e78f9831926aa6,val
+ml\data\raw\plantdoc\train\Strawberry leaf\4457_1232.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ac46cc3d,ac46cc3db1d0e1dc,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4492_1240.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ad1fc1a7,ad1fc1a793897c50,val
+ml\data\raw\plantdoc\train\Strawberry leaf\4600_1272.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb88209b,eb88209b7cd2acd3,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4720_1303.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e5668e98,e5668e9819d38ccd,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4736_1310.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_edd9c0e4,edd9c0e4139f42b4,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4749_1313.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eac4c339,eac4c339943397e4,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4931_1356.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb7ac197,bb7ac197c0c496c5,val
+ml\data\raw\plantdoc\train\Strawberry leaf\4959_1364.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_efb5c1c2,efb5c1c21a8d5a98,train
+ml\data\raw\plantdoc\train\Strawberry leaf\4998_1379.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_823ff0f8,823ff0f867a24c0f,val
+ml\data\raw\plantdoc\train\Strawberry leaf\5058_1389.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c8e7059b,c8e7059b36c8cf19,train
+ml\data\raw\plantdoc\train\Strawberry leaf\51_15.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f96424f2,f96424f2812cee7c,val
+ml\data\raw\plantdoc\train\Strawberry leaf\5275_1446.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4db6a49,c4db6a49819dd8ab,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5324_1458.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b93d94c2,b93d94c24e8f266c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5430_1483.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ea3cec25,ea3cec259c3413e6,train
+ml\data\raw\plantdoc\train\Strawberry leaf\547_130.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fab4857a,fab4857ac09b86cc,val
+ml\data\raw\plantdoc\train\Strawberry leaf\550_131.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9409727e,9409727e3396696b,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5526_1513.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bbb796c8,bbb796c864c13a86,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5534_1517.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bd90ce6f,bd90ce6fe248c11d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5617_1558.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ef35c07e,ef35c07ed9c89062,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5686_1584.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ab8b907e,ab8b907ef0b11cf0,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5865_1629.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf1f90e0,bf1f90e0cac1c8c7,train
+ml\data\raw\plantdoc\train\Strawberry leaf\5933_1654.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e686cc38,e686cc3895c17b8d,val
+ml\data\raw\plantdoc\train\Strawberry leaf\612_147.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb1ac48d,eb1ac48d98ec8d2d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\6176_1715.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f89f4a94,f89f4a94721c5b38,train
+ml\data\raw\plantdoc\train\Strawberry leaf\6333_1754.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8d7b2d12,8d7b2d12245bf2a9,train
+ml\data\raw\plantdoc\train\Strawberry leaf\6399_1768.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ade4c229,ade4c2291bf61a87,train
+ml\data\raw\plantdoc\train\Strawberry leaf\6426_1776.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e21d72de,e21d72de15933525,val
+ml\data\raw\plantdoc\train\Strawberry leaf\6686_1850.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_96493747,96493747723ad139,val
+ml\data\raw\plantdoc\train\Strawberry leaf\6729_1867.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e6e6911b,e6e6911bdaa10c5d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\6987_1945.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ace6f118,ace6f11895e14b2e,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7075_1964.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dce60df1,dce60df17218e199,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7152_1986.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cdab3ada,cdab3ada30bc6087,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7163_1992.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ed72c0cd,ed72c0cd95879b09,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7237_2015.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e9c8c4b5,e9c8c4b57ad2498d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\733_179.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_97cf34d3,97cf34d319634466,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7373_2038.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c2c47ec2,c2c47ec224ec74b7,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7554_2082.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be38c865,be38c86507c3679c,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7599_2096.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae6ed65a,ae6ed65a94e42199,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7715_2124.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ae38d40b,ae38d40b9bd1c3c6,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7719_2126.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8aa92552,8aa92552339bb93d,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7723_2129.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bb3ac8ca,bb3ac8caa68c0e75,train
+ml\data\raw\plantdoc\train\Strawberry leaf\780_190.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_838bf266,838bf2660788f4cf,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7821_2152.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_90434eed,90434eed30dc6d2f,train
+ml\data\raw\plantdoc\train\Strawberry leaf\7847_2158.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8236bf1b,8236bf1bec5eb840,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8018_2203.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c5f5224b,c5f5224bdd24c23b,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8065_2221.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95d8181e,95d8181e0ad96baf,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8077_2225.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84bd6ef0,84bd6ef0b3e23a41,val
+ml\data\raw\plantdoc\train\Strawberry leaf\8114_2237.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eee68529,eee685291adaa782,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8213_2268.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8877dec,b8877dec467c1425,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8243_2275.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8aa6796,d8aa6796f3c9a122,val
+ml\data\raw\plantdoc\train\Strawberry leaf\843_205.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d52c6b12,d52c6b12b62d35d2,train
+ml\data\raw\plantdoc\train\Strawberry leaf\8446_2335.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dce90c55,dce90c556e2910fe,train
+ml\data\raw\plantdoc\train\Strawberry leaf\884_223.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba90954f,ba90954fcce4846f,val
+ml\data\raw\plantdoc\train\Strawberry leaf\939_238.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dacaf5d3,dacaf5d3e164c818,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1240_306.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fc69ed7c,fc69ed7c98248166,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1256_311.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b5b4664f,b5b4664f87ec0788,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1478_379.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a9b8d46e,a9b8d46e5e9882f4,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1735_448.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_be8450fa,be8450fa892db1b5,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1757_456.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_daa996a5,daa996a55ab44a66,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\1809_476.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9951e525,9951e52529696e79,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2012_527.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cf496bbf,cf496bbf5498142a,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2373_628.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e93094e3,e93094e3474feae0,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2529_661.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f815c6bb,f815c6bb8980fd85,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2574_674.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9fcd2eb1,9fcd2eb1c023e945,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2772_740.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f2f48c43,f2f48c4389a66b99,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\2901_762.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dac5bef8,dac5bef840486b4d,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\3001_791.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_add996a5,add996a59896894b,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\3104_820.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_aa4bb354,aa4bb3546d43a569,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\3231_879.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8de257bd,8de257bdd0659131,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\3325_902.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d862af09,d862af09b215c65f,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\4130_1158.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f34e7cd1,f34e7cd11b0505f2,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\4385_1215.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_890bc3f9,890bc3f9d185738e,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\4596_1271.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3f1fa06,c3f1fa06b8658f30,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\4628_1284.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d186631e,d186631e26394cfd,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\4909_1346.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8dd255b2,8dd255b25f85a718,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\508_123.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4ad072a,c4ad072a76f23d25,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5187_1418.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_af80b504,af80b5046981f7b7,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5418_1479.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f9807a6b,f9807a6b83567459,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5721_1596.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8963f435,8963f435e018f33e,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5729_1599.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_92d419e4,92d419e47da6545b,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5796_1616.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e59328ee,e59328eef19d1309,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5805_1620.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f4e6a48d,f4e6a48dd84e1f84,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\5941_1656.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_97932595,97932595e09ce41f,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6252_1729.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8e24be13,8e24be13f90ba27a,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6416_1774.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc454c0a,cc454c0ad8bc99fd,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6465_1784.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_87a33238,87a33238cd66be38,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6495_1791.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8f308485,8f308485f7c6d6c9,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6698_1854.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c3564777,c35647772d602937,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\6810_1888.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d505c91a,d505c91abe49cb53,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7386_2043.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d8bbc835,d8bbc835d0ae0d8b,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7753_2137.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ba54b3a5,ba54b3a54e23495b,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7793_2146.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8e2aa339,8e2aa339d794cce4,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7910_2172.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ca983f47,ca983f47ec5928e1,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7946_2183.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8bd5ab7e,8bd5ab7e01fe3280,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\7969_2188.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dd6baa35,dd6baa352ce1611c,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\8117_2238.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d4c4a953,d4c4a953ce0ece36,train
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\8179_2257.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b1e7fa05,b1e7fa05167143ac,val
+ml\data\raw\plantdoc\train\Tomato leaf mosaic virus\81_20.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a5a2586d,a5a2586db6129f1e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1284_321.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85e56feb,85e56feb0b9584e0,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1340_339.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d30e69f2,d30e69f2e043075f,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\142_43.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_89d23c3d,89d23c3de162c766,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\157_50.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f9852982,f9852982a93e39d5,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1713_443.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d790fb42,d790fb424c73e924,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1784_465.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_ff0e85ed,ff0e85ed5ee040c2,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1787_467.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_94d84f6b,94d84f6b3e407a4b,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1817_479.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fbc59096,fbc59096e349c43a,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\1901_495.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5d5b276,d5d5b27622ca988d,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2123_564.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0cc5b19,c0cc5b193a3dbd92,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2160_572.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e0580716,e0580716e0fa3ff4,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2253_595.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8f0d7872,8f0d787286f39899,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2336_615.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e64397e,9e64397e6145e2e4,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\2362_622.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_93a95374,93a9537469662fc2,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2378_631.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfe0845b,bfe0845b6e38618e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2855_752.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c0ecb3d8,c0ecb3d84c2eb5d2,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\2919_768.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8f5b7c38,8f5b7c382d717062,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3105_821.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_99886f24,99886f2475417f6a,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3301_894.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d99fc161,d99fc1611e4ae0ec,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3502_958.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8a7d2b74,8a7d2b747fe0a282,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3647_995.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bfa84171,bfa841717469472d,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3683_1008.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e398a6f8,e398a6f8fe80e0a5,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3684_1009.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d70b3ff4,d70b3ff438c09589,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\36_10.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b47aa0e1,b47aa0e1814b4fbb,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\3945_1100.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dd0c39d3,dd0c39d3255aad4c,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\39_13.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cc6c20fb,cc6c20fbf8033787,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4276_1186.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bbc2e0e1,bbc2e0e1963c1f13,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\4316_1196.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_98ea8798,98ea8798c31697d6,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4348_1207.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a25dfb24,a25dfb240d7f6409,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4482_1237.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f2b86246,f2b8624678e639c3,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\4507_1243.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c09b2f39,c09b2f393f60e1c6,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4565_1258.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9d5a5e53,9d5a5e53380b694d,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\4636_1286.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d1b61872,d1b618722f8fe162,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\4718_1302.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4cabc25,c4cabc252d0f2b97,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\4730_1307.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_999c75f3,999c75f36623660c,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4739_1311.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8407739b,8407739b788cce67,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\498_121.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_87e637d3,87e637d321b1548b,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\4997_1378.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d5db60d2,d5db60d2bdb39201,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5111_1395.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c4ad275a,c4ad275a25644f6d,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5145_1404.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b30f8d52,b30f8d52a6738d8a,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\5182_1415.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_bf8172d9,bf8172d9a741d512,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5331_1460.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8eaf7d32,8eaf7d3261e864c4,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\5358_1462.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d34b2c27,d34b2c2734356c7c,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5406_1476.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_811df9e2,811df9e203878f9e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5558_1529.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d13f1ac3,d13f1ac369e10d99,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5653_1572.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d6252a55,d6252a55127d6b8e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\5726_1597.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c7ce326d,c7ce326d94a13953,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6000_1668.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a2a7aca7,a2a7aca7bca4e096,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6006_1670.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e38e6c27,e38e6c2795d998b0,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6135_1702.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_eb807182,eb807182667fb856,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6163_1713.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f8d63149,f8d63149161fc1ab,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6275_1736.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c844379f,c844379fdd44f603,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\646_151.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_a5d71a59,a5d71a594d3456e8,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6475_1786.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9f752782,9f752782bcc144e5,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6507_1797.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e61559c9,e61559c9616a9b9a,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6509_1798.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_8b2c3967,8b2c39676427067f,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\650_155.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_94cd5e80,94cd5e806e92cd5e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6593_1820.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_849b2db8,849b2db8730e3dd1,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\659_157.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_81df3442,81df3442de2d7370,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\6658_1843.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d46f2b72,d46f2b7235600fc5,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\6693_1851.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_87c96d32,87c96d32df703524,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\673_159.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_e64aa3d5,e64aa3d53cd0d1c3,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7094_1970.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_f44b2ff7,f44b2ff7c850071a,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\7099_1973.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c12fb405,c12fb4052d83f379,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7108_1974.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d4c9124f,d4c9124f7983a5f1,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\720_170.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_85bba991,85bba9918bd994c9,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7217_2010.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_881b3786,881b3786ce78e2d3,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7384_2041.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_d82631d2,d82631d27dd49a9c,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\739_181.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b8ec07b5,b8ec07b5dc789107,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7576_2093.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fee281a4,fee281a4af956a48,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\7597_2095.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b0c79d07,b0c79d074b989f89,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\761_185.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_9e78dce6,9e78dce6e0a78483,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\7663_2111.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_83d19964,83d1996446f3517d,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\7767_2141.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_84417e59,84417e597309e69f,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\779_189.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_86b86e43,86b86e4374cff08c,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7940_2181.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_c8f375ec,c8f375ecca103e0e,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\7976_2190.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_859b7643,859b7643686e31ae,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\8041_2215.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_df33b565,df33b565044efc80,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\8154_2250.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_df090878,df0908780ff421fe,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\8280_2285.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_acda3fc2,acda3fc2cb34ca48,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\8332_2301.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_fed83948,fed83948ba0e7912,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\8335_2303.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_95a47295,95a47295091d1fde,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\8339_2306.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_cb2a21ad,cb2a21ad59e58dd2,train
+ml\data\raw\plantdoc\train\Tomato mold leaf\834_201.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_dea51c8e,dea51c8ef0815ce9,val
+ml\data\raw\plantdoc\train\Tomato mold leaf\87_24.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b772170e,b772170e3d01478f,train
+ml\data\raw\plantdoc\train\Tomato two spotted spider mites leaf\3386_924.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b303e9cf,b303e9cf38391cc9,train
+ml\data\raw\plantdoc\train\Tomato two spotted spider mites leaf\8007_2202.jpg,not_a_leaf_or_unclear,unknown,plantdoc_non_target_leaf,field,plantdoc_oos_b123cdf4,b123cdf43a3914ce,train
+ml\data\negatives\real_field_scope_checks\scope_01.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_ae4c1595,ae4c159551da6a37,field_test
+ml\data\negatives\real_field_scope_checks\scope_02.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_bf595285,bf59528505d0787b,field_test
+ml\data\negatives\real_field_scope_checks\scope_03.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_af184085,af184085157a6f6f,field_test
+ml\data\negatives\real_field_scope_checks\scope_04.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_af0d50d8,af0d50d814376fc3,field_test
+ml\data\negatives\real_field_scope_checks\scope_05.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_af4e5281,af4e528101d47e6f,field_test
+ml\data\negatives\real_field_scope_checks\scope_06.jpeg,not_a_leaf_or_unclear,unknown,user_provided_real_field_negative,field,user_oos_bf1d41c0,bf1d41c0403e3fb3,field_test
 ml\data\negatives\neg_train_0000.jpg,not_a_leaf_or_unclear,unknown,synthetic_quality_negative,lab,neg_0,cb16ba7c2c4b6a61,train
 ml\data\negatives\neg_train_0001.jpg,not_a_leaf_or_unclear,unknown,synthetic_quality_negative,lab,neg_1,ea60a5d95a36e265,train
 ml\data\negatives\neg_train_0002.jpg,not_a_leaf_or_unclear,unknown,synthetic_quality_negative,lab,neg_2,e49dad62a0e66e0b,train

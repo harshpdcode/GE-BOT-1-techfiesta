@@ -92,7 +92,7 @@ def make_decision(
         classifier_override is None
         and clf.model_loaded
         and not quality.get("ok", True)
-        and quality.get("reason") == "not_a_leaf"
+        and quality.get("reason") in ("not_a_leaf", "unsupported_crop")
     ):
         pre_scope_crops = [
             {"crop_id": cid, "name": kb.crops.get(cid, {}).get("common_name_en", cid)}
