@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -290,9 +290,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <AnimatePresence mode="wait" initial={false}><motion.main key={loc.pathname} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }} className="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
+        <motion.main key={loc.pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: "easeOut" }} className="flex-1 min-h-[calc(100svh-13rem)] max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-10">
           {children}
-        </motion.main></AnimatePresence>
+        </motion.main>
 
         {/* Floating Assistant Shortcut */}
         <Link

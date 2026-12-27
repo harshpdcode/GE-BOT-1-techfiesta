@@ -109,7 +109,7 @@ function WorkspaceLoading({ retry }: { retry: () => Promise<unknown> }) {
 function PageLoading() {
   const { t } = useTranslation();
   return (
-    <section className="mx-auto w-full max-w-6xl space-y-4" role="status" aria-live="polite" aria-label={t("loading.page")}>
+    <section className="mx-auto min-h-[calc(100svh-15rem)] w-full max-w-6xl space-y-4 rounded-2xl" role="status" aria-live="polite" aria-label={t("loading.page")}>
       <div className="flex items-center gap-3"><Skeleton className="h-9 w-9 rounded-xl" /><div className="space-y-2"><Skeleton className="h-5 w-56" /><Skeleton className="h-3 w-72 max-w-full" /></div></div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton key={item} className="h-28 rounded-2xl" />)}</div>
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.5fr_1fr]"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div>
