@@ -263,6 +263,80 @@ class GeminiService:
             logger.warning("Gemini second opinion error (%s); returning fallback.", exc)
             return fallback
 
+    def inspect_crop_scope(
+        self,
+        image_path: Path,
+        supported_crops: list[dict[str, str]],
+        language: str = "en",
+    ) -> dict[str, Any]:
+        """Independently check whether an image is one close leaf of a supported crop.
+
+        This is a fail-closed scope gate, not a disease diagnosis or a verified
+        botanical identification. If the vision service is unavailable or unsure,
+        callers must withhold crop/disease labels instead of trusting the nearest
+        disease-model class.
+        """
+        crop_ids = {str(c.get("crop_id", "")).strip() for c in supported_crops}
+        crop_ids.discard("")
+        fallback: dict[str, Any] = {
+            "verified_supported_crop": False,
+            "status": "unverified",
+            "crop_id": None,
+            "plant_name": None,
+            "confidence": "low",
+        }
+        if not crop_ids:
+            return fallback
+        if self.boot_status == "not_checked":
+            self.verify_models_at_boot()
+        if not self.available or self._client is None or not self.active_model:
+            return fallback
+
+        crop_catalog = [{"crop_id": c["crop_id"], "name": c.get("name", c["crop_id"])} for c in supported_crops]
+        lang_name = LANGUAGE_NAMES.get(language, "English")
+        prompt = (
+            "Perform a conservative crop-scope check only. Do NOT diagnose disease or describe treatment. "
+            "Inspect the image itself; ignore the farmer's selected crop and do not guess from surrounding context. "
+            "Decide whether the image clearly contains ONE close, individual leaf from exactly one crop in this supported list: "
+            f"{json.dumps(crop_catalog, ensure_ascii=False)}. "
+            "Return ONLY JSON with keys subject_type, crop_id, plant_name, confidence. "
+            "subject_type must be supported_crop_leaf, unsupported_plant_leaf, whole_plant_or_many_leaves, non_plant, or unclear. "
+            "crop_id must exactly match one listed id only for a clearly recognized supported crop; otherwise null. "
+            f"plant_name should be a short common plant name, or unknown, written in {lang_name}. "
+            "confidence must be high, medium, or low. Use low/unclear rather than guessing if the plant species is not clear."
+        )
+        try:
+            from PIL import Image
+
+            with Image.open(image_path) as im:
+                resp, used_model = self._generate_with_fallback(
+                    contents=[prompt, im.convert("RGB")],
+                    config={"response_mime_type": "application/json", "temperature": 0.0},
+                )
+            parsed = json.loads(resp.text or "{}")
+            subject = str(parsed.get("subject_type", "unclear")).strip().lower()
+            confidence = str(parsed.get("confidence", "low")).strip().lower()
+            raw_crop_id = parsed.get("crop_id")
+            detected_crop = str(raw_crop_id).strip() if raw_crop_id else None
+            if detected_crop not in crop_ids:
+                detected_crop = None
+            plant_name = str(parsed.get("plant_name") or "").strip()[:80]
+            if plant_name.lower() in {"", "unknown", "unclear", "not sure", "none"}:
+                plant_name = None
+            verified = subject == "supported_crop_leaf" and detected_crop is not None and confidence in {"high", "medium"}
+            is_explicit_unsupported = subject in {"unsupported_plant_leaf", "whole_plant_or_many_leaves", "non_plant"} and confidence in {"high", "medium"}
+            return {
+                "verified_supported_crop": verified,
+                "status": "supported" if verified else ("unsupported" if is_explicit_unsupported else "unverified"),
+                "crop_id": detected_crop,
+                "plant_name": plant_name,
+                "confidence": confidence if confidence in {"high", "medium", "low"} else "low",
+                "model": used_model,
+            }
+        except Exception as exc:
+            logger.warning("Crop scope inspection failed (%s); withholding crop diagnosis.", exc)
+            return fallback
+
     def simplify_recommendation(
         self,
         source_record: dict[str, Any],

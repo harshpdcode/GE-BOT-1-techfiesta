@@ -85,6 +85,28 @@ def make_decision(
     )
     quality = cv_res["quality"]
 
+    # Even when the pixel heuristic rejects the frame as "not a leaf", ask the
+    # scope checker whether it can confidently name an unsupported plant. This
+    # lets whole houseplants/tree leaves receive the right localized message.
+    if (
+        classifier_override is None
+        and clf.model_loaded
+        and not quality.get("ok", True)
+        and quality.get("reason") == "not_a_leaf"
+    ):
+        pre_scope_crops = [
+            {"crop_id": cid, "name": kb.crops.get(cid, {}).get("common_name_en", cid)}
+            for cid in sorted(clf.classes_meta.get("crop_to_indices", {}).keys())
+        ]
+        pre_scope = gemini.inspect_crop_scope(image_path, pre_scope_crops, language)
+        if pre_scope.get("status") == "unsupported":
+            quality = {
+                **quality,
+                "reason": "unsupported_crop",
+                "detected_plant": pre_scope.get("plant_name"),
+                "scope_confidence": pre_scope.get("confidence", "low"),
+            }
+
     # Step 1: Poor image quality -> retake required
     if not quality.get("ok", True):
         return {
@@ -110,6 +132,85 @@ def make_decision(
             "gemini_second_opinion": None,
             "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
         }
+
+    # A green/leaf-like image and a disease-model score do not prove plant
+    # identity. Independently verify that the frame is one leaf from a crop the
+    # deployed classifier actually covers before showing disease labels/advice.
+    # Fail closed when vision scope verification is unavailable or uncertain.
+    if classifier_override is None and clf.model_loaded:
+        supported_crop_ids = set(clf.classes_meta.get("crop_to_indices", {}).keys())
+        supported_crops = [
+            {"crop_id": cid, "name": kb.crops.get(cid, {}).get("common_name_en", cid)}
+            for cid in sorted(supported_crop_ids)
+        ]
+        scope = gemini.inspect_crop_scope(image_path, supported_crops, language)
+        selected_crop_supported = not crop_id or crop_id in supported_crop_ids
+        selected_crop_matches = not crop_id or scope.get("crop_id") == crop_id
+        if not scope.get("verified_supported_crop") or not selected_crop_supported or not selected_crop_matches:
+            reason = (
+                "crop_mismatch"
+                if scope.get("verified_supported_crop") and (not selected_crop_matches or not selected_crop_supported)
+                else "unsupported_crop"
+                if scope.get("status") == "unsupported"
+                else "scope_unverified"
+            )
+            quality = {
+                **quality,
+                "ok": False,
+                "reason": reason,
+                "detected_plant": scope.get("plant_name"),
+                "scope_confidence": scope.get("confidence", "low"),
+            }
+            if reason == "unsupported_crop":
+                quality["tip"] = "This photo appears to show a plant outside the crops currently supported by GE-BOT-1. Try a close photo of one leaf from a supported crop. Plant identification is not verified."
+            elif reason == "crop_mismatch":
+                quality["tip"] = "The crop visible in this photo does not match the selected crop. Select the correct plot or take a close photo of the selected crop's leaf."
+            else:
+                quality["tip"] = "We could not verify that this is one clear leaf from a crop currently supported by GE-BOT-1. Try a close, well-lit photo of one supported crop leaf."
+            return {
+                "tier": tier,
+                "decision_state": "retake_required",
+                "quality": quality,
+                "predictions": [],
+                "severity": {"lesion_pct": 0.0, "bucket": "unknown", "leaf_coverage_pct": quality.get("leaf_coverage_pct", 0.0), "note": "estimate from this photo"},
+                "top_threat": None,
+                "risk": {
+                    "image_evidence": 0.0,
+                    "weather_favourability": 0.0,
+                    "stage_susceptibility": 0.0,
+                    "season_fit": 0.0,
+                    "neighbour_signal": 0.0,
+                    "combined_risk_score": 0.0,
+                    "reasons": [quality["tip"]],
+                    "weather": {"attribution": "Weather data by Open-Meteo.com", "validation_status": "not_evaluated"},
+                },
+                "interventions": [],
+                "should_escalate": False,
+                "escalation_reason": None,
+                "gemini_second_opinion": None,
+                "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
+            }
+        # When the farmer did not select a plot/crop, use the independently
+        # recognized supported crop to constrain disease classes. Otherwise a
+        # different crop's disease can win simply because it is the nearest class.
+        if not crop_id and scope.get("crop_id"):
+            cv_res = clf.analyze_image(image_path, crop_id=scope["crop_id"], bypass_quality_gate=bypass_quality_gate)
+            quality = cv_res["quality"]
+            if not quality.get("ok", True):
+                return {
+                    "tier": tier,
+                    "decision_state": "retake_required",
+                    "quality": quality,
+                    "predictions": [],
+                    "severity": cv_res["severity"],
+                    "top_threat": None,
+                    "risk": {"image_evidence": 0.0, "weather_favourability": 0.0, "stage_susceptibility": 0.0, "season_fit": 0.0, "neighbour_signal": 0.0, "combined_risk_score": 0.0, "reasons": [quality.get("tip", "Please retake a clear crop-leaf photo.")], "weather": {"attribution": "Weather data by Open-Meteo.com", "validation_status": "not_evaluated"}},
+                    "interventions": [],
+                    "should_escalate": False,
+                    "escalation_reason": None,
+                    "gemini_second_opinion": None,
+                    "kcc_helpline": kb.helplines.get("kisan_call_centre", {}),
+                }
 
     # Step 2: Advisory-tier crop (honest lower-confidence assistive flow)
     if tier == "advisory" and crop_id:

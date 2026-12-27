@@ -288,7 +288,15 @@
     "analyzing": "Checking leaf, recent weather & field history...",
     "retake": "Retake Photo",
     "quality_not_leaf_title": "Leaf not detected",
-    "quality_not_leaf": "We could not confirm a clear leaf in the center of this photo. Frame one crop leaf closely in daylight, then try again."
+    "quality_not_leaf": "We could not confirm a clear leaf in the center of this photo. Frame one crop leaf closely in daylight, then try again.",
+    "quality_unsupported_title": "Crop not supported",
+    "quality_scope_title": "Crop could not be confirmed",
+    "quality_crop_mismatch_title": "Selected crop does not match",
+    "quality_crop_mismatch": "This looks like {{plant}}, not the selected crop. Please select the correct supported crop or take a close photo of the selected crop's leaf.",
+    "quality_crop_mismatch_generic": "The leaf in this photo does not match the selected crop. Please select the correct crop or retake a close photo of the selected crop's leaf.",
+    "quality_unsupported_plant": "This may be {{plant}}, which GE-BOT-1 does not currently scan. Please try a close photo of one leaf from a supported crop. Plant identification is not confirmed.",
+    "quality_unsupported_generic": "This plant is not in the crops GE-BOT-1 currently scans. Please try a close photo of one leaf from a supported crop.",
+    "quality_scope_unverified": "We could not verify that this is a supported crop leaf. No disease result was given. Please take a clear, close photo of one leaf from a supported crop."
   },
   "result": {
     "listen": "Listen",

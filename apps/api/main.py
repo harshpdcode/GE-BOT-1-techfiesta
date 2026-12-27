@@ -552,7 +552,10 @@ async def create_scan(
 
     top_threat = res.get("top_threat")
     top_threat_id = top_threat["threat_id"] if top_threat else None
-    resolved_crop = crop_id if crop_id not in ("", "unknown", None) else (res["predictions"][0]["crop_id"] if res["predictions"] else None)
+    scope_rejected = res.get("quality", {}).get("reason") in ("not_a_leaf", "unsupported_crop", "crop_mismatch", "scope_unverified")
+    resolved_crop = None if scope_rejected else (
+        crop_id if crop_id not in ("", "unknown", None) else (res["predictions"][0]["crop_id"] if res["predictions"] else None)
+    )
 
     resolved_cell_id = cell_id
     if matched_plot and not resolved_cell_id and lat is not None and lon is not None:

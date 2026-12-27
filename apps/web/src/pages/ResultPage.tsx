@@ -74,7 +74,28 @@ export function ResultPage() {
   );
   const rawDiseaseTitle = scan.top_threat_local_name || scan.top_threat?.name_en || scan.crop_local_name || "";
   const rejectedNonLeaf = scan.quality?.reason === "not_a_leaf";
-  const diseaseTitle = rejectedNonLeaf
+  const rejectedScope = scan.quality?.reason === "unsupported_crop" || scan.quality?.reason === "crop_mismatch" || scan.quality?.reason === "scope_unverified";
+  const rejectedPhoto = rejectedNonLeaf || rejectedScope;
+  const qualityMessage = scan.quality?.reason === "crop_mismatch"
+    ? scan.quality.detected_plant
+      ? t("scan.quality_crop_mismatch", { plant: scan.quality.detected_plant })
+      : t("scan.quality_crop_mismatch_generic")
+    : scan.quality?.reason === "unsupported_crop"
+    ? scan.quality.detected_plant
+      ? t("scan.quality_unsupported_plant", { plant: scan.quality.detected_plant })
+      : t("scan.quality_unsupported_generic")
+    : scan.quality?.reason === "scope_unverified"
+      ? t("scan.quality_scope_unverified")
+      : rejectedNonLeaf
+        ? t("scan.quality_not_leaf")
+        : scan.quality?.tip;
+  const diseaseTitle = scan.quality?.reason === "crop_mismatch"
+    ? t("scan.quality_crop_mismatch_title")
+    : scan.quality?.reason === "unsupported_crop"
+    ? t("scan.quality_unsupported_title")
+    : scan.quality?.reason === "scope_unverified"
+    ? t("scan.quality_scope_title")
+    : rejectedNonLeaf
     ? t("scan.quality_not_leaf_title")
     : cropMismatch
     ? "Crop mismatch — confirm the selected crop"
@@ -93,7 +114,7 @@ export function ResultPage() {
       setSpeaking(false);
       return;
     }
-    const textToSpeak = `${stateTitle}. ${diseaseTitle}. ${firstActionText}`;
+    const textToSpeak = `${stateTitle}. ${diseaseTitle}. ${rejectedPhoto ? qualityMessage : firstActionText}`;
     setSpeaking(true);
     speakText(textToSpeak, scan.language || lang, () => setSpeaking(false));
   };
@@ -178,9 +199,9 @@ export function ResultPage() {
                   Tentative visual match{scan.predictions?.[0]?.probability != null ? ` · top model score ${Math.round(scan.predictions[0].probability * 100)}%` : ""}. Expert confirmation is recommended.
                 </p>
               )}
-              {scan.decision_state === "retake_required" && (scan.quality?.tip || rejectedNonLeaf) && (
+              {scan.decision_state === "retake_required" && qualityMessage && (
                 <p className="text-status-red font-semibold">
-                  {rejectedNonLeaf ? t("scan.quality_not_leaf") : scan.quality?.tip}
+                  {qualityMessage}
                 </p>
               )}
               <div className="pt-1 flex flex-wrap gap-2">
@@ -209,7 +230,7 @@ export function ResultPage() {
         </Card>
       </motion.div>
 
-      {!rejectedNonLeaf && scan.predictions?.[0] && (
+      {!rejectedPhoto && scan.predictions?.[0] && (
         <Card className="space-y-2 border-accent/20 bg-accent-soft/20">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-bold text-ink">{t("result.model_signal_title")}</h2>

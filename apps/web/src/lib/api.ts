@@ -90,6 +90,8 @@ export interface ScanResult {
     blur_score?: number;
     brightness?: number;
     leaf_coverage_pct?: number;
+    detected_plant?: string | null;
+    scope_confidence?: "high" | "medium" | "low";
   };
   predictions: {
     class_id: string;

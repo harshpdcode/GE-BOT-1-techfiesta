@@ -76,9 +76,77 @@ def generate_out_of_scope_negatives(
                         non_target_imgs.append((img_p, "field_test" if split_sub == "test" else "train_pool"))
 
     records: list[dict] = []
-    # 1. Non-target crop leaves -> out-of-scope class (or heavy crop)
-    # Wait: non-target leaves look like leaves! Keep out-of-scope negatives truly non-leaf/unclear:
-    # severe blur, extreme darkness/overexposure, corner background crops, and synthetic soil/noise textures.
+    # Keep actual leaves from plants outside our trained crop list as OOD
+    # examples. The previous pipeline discovered these PlantDoc folders but did
+    # not add them, leaving the OOD class dominated by blur/texture negatives.
+    valid_non_target = [(p, split) for p, split in non_target_imgs if p.exists() and p.suffix.lower() in IMG_EXTS]
+    hashed_non_target: list[tuple[Path, str, str]] = []
+    for path, split in valid_non_target:
+        ph = compute_phash(path)
+        if ph:
+            hashed_non_target.append((path, split, ph))
+
+    field_test_rows = [row for row in hashed_non_target if row[1] == "field_test"]
+    field_test_buckets = {phash_bucket(ph) for _, _, ph in field_test_rows}
+    for path, _, ph in field_test_rows:
+        records.append({
+            "filepath": str(path.relative_to(ROOT)),
+            "label": "not_a_leaf_or_unclear",
+            "crop_id": "unknown",
+            "source_dataset": "plantdoc_non_target_leaf",
+            "domain": "field",
+            "group_id": f"plantdoc_oos_{phash_bucket(ph)}",
+            "phash": ph,
+            "split": "field_test",
+        })
+
+    train_groups: dict[str, list[tuple[Path, str, str]]] = defaultdict(list)
+    for row in hashed_non_target:
+        path, split, ph = row
+        bucket = phash_bucket(ph)
+        if split == "train_pool" and bucket not in field_test_buckets:
+            train_groups[bucket].append(row)
+    train_buckets = sorted(train_groups)
+    RNG.shuffle(train_buckets)
+    val_count = max(1, int(round(len(train_buckets) * 0.20))) if len(train_buckets) > 1 else 0
+    val_buckets = set(train_buckets[:val_count])
+    for bucket, rows in train_groups.items():
+        split = "val" if bucket in val_buckets else "train"
+        for path, _, ph in rows:
+            records.append({
+                "filepath": str(path.relative_to(ROOT)),
+                "label": "not_a_leaf_or_unclear",
+                "crop_id": "unknown",
+                "source_dataset": "plantdoc_non_target_leaf",
+                "domain": "field",
+                "group_id": f"plantdoc_oos_{bucket}",
+                "phash": ph,
+                "split": split,
+            })
+
+    # Optional farmer-provided OOD photos are evaluation-only and stay under
+    # ml/data/negatives (gitignored). Do not publish personal field photos.
+    manual_oos_dir = NEG_DIR / "real_field_scope_checks"
+    if manual_oos_dir.exists():
+        for path in sorted(manual_oos_dir.rglob("*")):
+            if not path.is_file() or path.suffix.lower() not in IMG_EXTS:
+                continue
+            ph = compute_phash(path)
+            if not ph:
+                continue
+            records.append({
+                "filepath": str(path.relative_to(ROOT)),
+                "label": "not_a_leaf_or_unclear",
+                "crop_id": "unknown",
+                "source_dataset": "user_provided_real_field_negative",
+                "domain": "field",
+                "group_id": f"user_oos_{phash_bucket(ph)}",
+                "phash": ph,
+                "split": "field_test",
+            })
+
+    # Synthetic quality negatives still cover blur, severe exposure, soil and
+    # texture-only images; real non-target leaves are added above.
     RNG.shuffle(field_candidates)
     n_total_needed = sum(target_per_split.values())
     split_assignment: list[str] = []
