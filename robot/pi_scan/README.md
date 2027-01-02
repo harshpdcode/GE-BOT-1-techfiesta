@@ -42,6 +42,14 @@ This software does not control motors, PLC outputs, or robot motion.
    website, but the sensor reading stays only in the local SQLite package
    because the current farm-reading API requires a location.
 
+For each locally likely disease match, the report also includes verified
+project guidance: cultural/biological practices and any verified chemical
+options with their source, dose, safety note, and harvest waiting period. It
+does not show disease-specific remedies for an uncertain result. The local
+JSON report is saved beside each JPEG as `<scan-id>.report.json`, and the same
+result is printed to the Pi service log. The phone dashboard gets the photo
+and its own website-generated diagnosis and recommendations.
+
 The Pi's result is retained locally as evidence. The website does not trust a
 client-supplied diagnosis as authoritative; it reruns the server model when
 the image arrives. For an offline visit, the local result remains available in

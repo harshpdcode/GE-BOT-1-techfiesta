@@ -1,0 +1,910 @@
+{
+  "version": 1,
+  "crops": {
+    "tomato": {
+      "name": "Tomato",
+      "scientific_name": "Solanum lycopersicum"
+    },
+    "potato": {
+      "name": "Potato",
+      "scientific_name": "Solanum tuberosum"
+    },
+    "grape": {
+      "name": "Grape",
+      "scientific_name": "Vitis vinifera"
+    },
+    "maize": {
+      "name": "Maize",
+      "scientific_name": "Zea mays"
+    },
+    "chilli": {
+      "name": "Chilli",
+      "scientific_name": "Capsicum annuum"
+    },
+    "groundnut": {
+      "name": "Groundnut",
+      "scientific_name": "Arachis hypogaea"
+    },
+    "cotton": {
+      "name": "Cotton",
+      "scientific_name": "Gossypium hirsutum"
+    },
+    "brinjal": {
+      "name": "Brinjal",
+      "scientific_name": "Solanum melongena"
+    },
+    "wheat": {
+      "name": "Wheat",
+      "scientific_name": "Triticum aestivum"
+    },
+    "pomegranate": {
+      "name": "Pomegranate",
+      "scientific_name": "Punica granatum"
+    },
+    "soybean": {
+      "name": "Soybean",
+      "scientific_name": "Glycine max"
+    },
+    "sugarcane": {
+      "name": "Sugarcane",
+      "scientific_name": "Saccharum officinarum"
+    },
+    "onion": {
+      "name": "Onion",
+      "scientific_name": "Allium cepa"
+    },
+    "castor": {
+      "name": "Castor",
+      "scientific_name": "Ricinus communis"
+    },
+    "cumin": {
+      "name": "Cumin",
+      "scientific_name": "Cuminum cyminum"
+    }
+  },
+  "classes": {
+    "chilli__bacterial_spot": {
+      "crop_id": "chilli",
+      "condition_name": "Bacterial Leaf Spot of Chilli",
+      "class_label": "Bacterial Spot",
+      "threat_id": "chilli_bacterial_leaf_spot",
+      "symptoms": "Small dark brown or black greasy spots enlarging with light centre and dark margin leading to leaf drop",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Field sanitation and disease-free seed",
+          "formulation": "Sanitation",
+          "dose": "Collect seed only from disease-free plants; remove and destroy fallen infected leaves",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Avoid sprinkler irrigation and field operations when foliage is wet",
+          "safety_notes": "Wash hands and tools cleanly",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/chilli_diseases_4.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Cymbopogon plant extract (Geraniol 1% min)",
+          "formulation": "EC formulation",
+          "dose": "1000 ml/ha (2 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "10",
+          "application_notes": "Botanical foliar spray at early greasy-spot symptoms",
+          "safety_notes": "Wear gloves and avoid eye contact; observe 10-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Bio-Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Kasugamycin",
+          "formulation": "3% SL",
+          "dose": "1000-1250 ml/ha",
+          "water_volume": "375-500 L/ha",
+          "waiting_period_days": "5",
+          "application_notes": "Foliar spray when bacterial leaf spots appear; do not overuse antibiotics",
+          "safety_notes": "Wear gloves and mask; observe 5-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/chilli_diseases_4.html"
+    },
+    "chilli__healthy": {
+      "crop_id": "chilli",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "cotton__alternaria_leaf_spot": {
+      "crop_id": "cotton",
+      "condition_name": "Cotton Alternaria Leaf Blight",
+      "class_label": "Alternaria Leaf Spot",
+      "threat_id": "cotton_alternaria_leaf_blight",
+      "symptoms": "Small pale to brown irregular/round spots with concentric rings coalescing into blighted brittle leaves that drop",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Deep summer ploughing and residue removal",
+          "formulation": "Sanitation & summer tillage",
+          "dose": "Perform deep summer ploughing; remove and destroy infected plant residues; avoid seed from diseased crop",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Eliminates dormant mycelium surviving in soil debris",
+          "safety_notes": "Wear gloves when clearing diseased stalks",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Bacillus subtilis (BSC5)",
+          "formulation": "Biological formulation",
+          "dose": "400 g/acre (1000 g/ha)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "0",
+          "application_notes": "Preventive application at 60 90 and 120 DAS during humid monsoon periods",
+          "safety_notes": "Store in cool dry shade; avoid mixing with copper bactericides",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Metiram + Pyraclostrobin",
+          "formulation": "55% + 5% WG",
+          "dose": "1500-1750 g/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "45",
+          "application_notes": "Foliar spray at concentric Alternaria spot onset",
+          "safety_notes": "Wear gloves and mask; observe 45-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d6.html"
+    },
+    "cotton__bacterial_blight": {
+      "crop_id": "cotton",
+      "condition_name": "Cotton Bacterial Blight (Blackarm)",
+      "class_label": "Bacterial Blight",
+      "threat_id": "cotton_bacterial_blight",
+      "symptoms": "Angular water-soaked spots bounded by veins turning reddish-brown and blackening veins (vein necrosis)",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Acid delinting crop rotation and potash earthing up",
+          "formulation": "Seed & field sanitation",
+          "dose": "Use certified acid-delinted seed; rogue volunteer cotton and weed hosts; rotate with non-host crops; apply potash during early earthing up",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Prevents seed-borne primary infection and reduces plant susceptibility",
+          "safety_notes": "Handle delinting acids only at certified seed-processing centres",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d9.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Pseudomonas fluorescens",
+          "formulation": "Bio-fungicide WP",
+          "dose": "10 g/kg seed",
+          "water_volume": "Seed coat",
+          "waiting_period_days": "0",
+          "application_notes": "Coat delinted cotton seeds evenly before sowing to suppress Xanthomonas",
+          "safety_notes": "Dry coated seeds in shade; do not mix with chemical seed dressers",
+          "source_name": "CIB&RC MUP Bio-Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Carboxin + Thiram",
+          "formulation": "37.5% + 37.5% WS",
+          "dose": "3.5 g/kg seed",
+          "water_volume": "10 ml water/kg seed (slurry)",
+          "waiting_period_days": "0",
+          "application_notes": "Seed treatment before sowing for bacterial blight and root rot",
+          "safety_notes": "Wear gloves and mask when handling treated seed; do not use treated seed for food or feed; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/cotton_diseases/cotton_d9.html"
+    },
+    "cotton__healthy": {
+      "crop_id": "cotton",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "cotton__wilt": {
+      "crop_id": "cotton",
+      "condition_name": "Wilt",
+      "class_label": "Wilt",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "grape__black_rot": {
+      "crop_id": "grape",
+      "condition_name": "Anthracnose / Bird's Eye Spot of Grape",
+      "class_label": "Black Rot",
+      "threat_id": "grape_anthracnose",
+      "symptoms": "Small dark spots on leaves and veins causing curling and distortion",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Prune and burn infected twigs and improve drainage",
+          "formulation": "Orchard sanitation",
+          "dose": "Remove and burn infected twigs/cankers during pruning; ensure proper vineyard drainage",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Eliminates overwintering stem canker inoculum before monsoon growth",
+          "safety_notes": "Disinfect secateurs after pruning diseased vines",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_3.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Iprodione",
+          "formulation": "50% WP",
+          "dose": "1.0-2.0 kg/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "20",
+          "application_notes": "Foliar spray on young shoots and berries at first bird's-eye spot symptoms",
+          "safety_notes": "Wear gloves and mask; observe 20-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_3.html"
+    },
+    "grape__esca": {
+      "crop_id": "grape",
+      "condition_name": "Esca",
+      "class_label": "Esca",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "grape__healthy": {
+      "crop_id": "grape",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "grape__leaf_blight": {
+      "crop_id": "grape",
+      "condition_name": "Anthracnose / Bird's Eye Spot of Grape",
+      "class_label": "Leaf Blight",
+      "threat_id": "grape_anthracnose",
+      "symptoms": "Small dark spots on leaves and veins causing curling and distortion",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Prune and burn infected twigs and improve drainage",
+          "formulation": "Orchard sanitation",
+          "dose": "Remove and burn infected twigs/cankers during pruning; ensure proper vineyard drainage",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Eliminates overwintering stem canker inoculum before monsoon growth",
+          "safety_notes": "Disinfect secateurs after pruning diseased vines",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_3.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Iprodione",
+          "formulation": "50% WP",
+          "dose": "1.0-2.0 kg/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "20",
+          "application_notes": "Foliar spray on young shoots and berries at first bird's-eye spot symptoms",
+          "safety_notes": "Wear gloves and mask; observe 20-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/grapes_diseases_3.html"
+    },
+    "groundnut__healthy": {
+      "crop_id": "groundnut",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "groundnut__rust": {
+      "crop_id": "groundnut",
+      "condition_name": "Groundnut Rust",
+      "class_label": "Rust",
+      "threat_id": "groundnut_rust",
+      "symptoms": "Reddish-brown pustules appearing first on lower leaf surface then upper; leaves turn necrotic and desiccate while attached",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Destroy volunteer groundnut and infected haulms",
+          "formulation": "Sanitation",
+          "dose": "Remove volunteer groundnut plants and burn/compost infected haulms after harvest",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Breaks green-bridge survival of Puccinia arachidis between Kharif and summer crops",
+          "safety_notes": "Avoid feeding heavily fungicide-treated haulms within waiting period",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d3.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Mancozeb",
+          "formulation": "75% WP",
+          "dose": "1500-2000 g/ha",
+          "water_volume": "750 L/ha",
+          "waiting_period_days": "0",
+          "application_notes": "Spray on appearance of orange-brown pustules on lower leaf surface; repeat after 15 days if humid",
+          "safety_notes": "Wear gloves and mask; do not spray in wind; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/groundnut_diseases/groundnut_d3.html"
+    },
+    "groundnut__tikka_leaf_spot": {
+      "crop_id": "groundnut",
+      "condition_name": "Groundnut Tikka Leaf Spot (Early & Late)",
+      "class_label": "Tikka Leaf Spot",
+      "threat_id": "groundnut_tikka_leaf_spot",
+      "symptoms": "Circular dark brown to black spots on leaves (yellow halo in early; velvety dark underside in late) causing heavy defoliation",
+      "actions": [
+        {
+          "type": "biological",
+          "practice": "Pseudomonas fluorescens (TNAU strain ITCC BE 0005)",
+          "formulation": "0.5% WP",
+          "dose": "10 g/kg seed (seed treatment) + 1 kg/ha (foliar spray @ 2%)",
+          "water_volume": "Seed coat / foliar spray",
+          "waiting_period_days": "0",
+          "application_notes": "Treat seeds prior to sowing and follow with preventive foliar spray at 30-45 DAS",
+          "safety_notes": "Do not mix with chemical fungicides; keep away from direct sunlight",
+          "source_name": "CIB&RC MUP Bio-Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/3.%20bio%20fungicides%20MUP%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Chlorothalonil",
+          "formulation": "75% WP",
+          "dose": "880-1150 g/ha",
+          "water_volume": "600-800 L/ha",
+          "waiting_period_days": "14",
+          "application_notes": "Foliar spray at first tikka spot symptoms during prolonged wet weather",
+          "safety_notes": "Wear gloves mask and protective clothing; observe 14-day PHI (cattle haulm caution); read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Tebuconazole",
+          "formulation": "25% WG",
+          "dose": "500-750 g/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "22",
+          "application_notes": "Foliar spray for tikka leaf spot and rust management",
+          "safety_notes": "Wear gloves and mask; observe 22-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+    },
+    "maize__common_rust": {
+      "crop_id": "maize",
+      "condition_name": "Common Rust of Maize",
+      "class_label": "Common Rust",
+      "threat_id": "maize_common_rust",
+      "symptoms": "Circular to elongated cinnamon-brown powdery pustules on both leaf surfaces turning black later",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Remove alternate host Oxalis and destroy stubbles",
+          "formulation": "Sanitation & weed control",
+          "dose": "Remove Oxalis weeds around bunds; collect and burn/bury crop remains",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Breaks primary inoculum cycle before uredospore build-up",
+          "safety_notes": "Avoid excessive nitrogen fertilization",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_4.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Kresoxim-methyl",
+          "formulation": "44.3% SC",
+          "dose": "500 ml/ha (1 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "25",
+          "application_notes": "Foliar spray at initial rust pustule appearance on leaves",
+          "safety_notes": "Wear gloves and mask; observe 25-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_4.html"
+    },
+    "maize__gray_leaf_spot": {
+      "crop_id": "maize",
+      "condition_name": "Turcicum Leaf Blight of Maize",
+      "class_label": "Gray Leaf Spot",
+      "threat_id": "maize_turcicum_leaf_blight",
+      "symptoms": "Long cigar-shaped grey-green to tan lesions (1-6 inches) running parallel to leaf margins with dusty black-green fuzz below",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Burn or bury infected maize stubbles",
+          "formulation": "Residue management",
+          "dose": "Collect and burn or deep-bury infected maize stubbles after harvest; rotate with legumes",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Reduces overwintering conidia and chlamydospores in soil debris",
+          "safety_notes": "Use clean machinery between fields",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_2.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Mancozeb",
+          "formulation": "75% WP",
+          "dose": "1.5-2.0 kg/ha",
+          "water_volume": "750 L/ha",
+          "waiting_period_days": "0",
+          "application_notes": "Foliar spray at initial cigar-shaped lesions (around 35 and 50 DAS if humid)",
+          "safety_notes": "Wear gloves and mask; do not spray in wind; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_2.html"
+    },
+    "maize__healthy": {
+      "crop_id": "maize",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "maize__northern_leaf_blight": {
+      "crop_id": "maize",
+      "condition_name": "Turcicum Leaf Blight of Maize",
+      "class_label": "Northern Leaf Blight",
+      "threat_id": "maize_turcicum_leaf_blight",
+      "symptoms": "Long cigar-shaped grey-green to tan lesions (1-6 inches) running parallel to leaf margins with dusty black-green fuzz below",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Burn or bury infected maize stubbles",
+          "formulation": "Residue management",
+          "dose": "Collect and burn or deep-bury infected maize stubbles after harvest; rotate with legumes",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Reduces overwintering conidia and chlamydospores in soil debris",
+          "safety_notes": "Use clean machinery between fields",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_2.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Mancozeb",
+          "formulation": "75% WP",
+          "dose": "1.5-2.0 kg/ha",
+          "water_volume": "750 L/ha",
+          "waiting_period_days": "0",
+          "application_notes": "Foliar spray at initial cigar-shaped lesions (around 35 and 50 DAS if humid)",
+          "safety_notes": "Wear gloves and mask; do not spray in wind; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/maize_disease_new/maize_2.html"
+    },
+    "potato__early_blight": {
+      "crop_id": "potato",
+      "condition_name": "Early Blight of Potato",
+      "class_label": "Early Blight",
+      "threat_id": "potato_early_blight",
+      "symptoms": "Brown-black angular to oval necrotic spots with concentric rings coalescing across leaf",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Healthy seed tubers and debris destruction",
+          "formulation": "Sanitation & balanced nutrition",
+          "dose": "Plant disease-free seed tubers; destroy crop debris; maintain balanced fertilizer and irrigation",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Avoid nutrient stress in crop as poorly manured plants are highly prone",
+          "safety_notes": "Wash farm tools after working in infected plots",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_2.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Captan",
+          "formulation": "50% WG",
+          "dose": "1500 g/ha (3 g/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "21",
+          "application_notes": "Foliar spray at first appearance of concentric brown-black spots",
+          "safety_notes": "Wear gloves mask and eye protection; observe 21-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_2.html"
+    },
+    "potato__healthy": {
+      "crop_id": "potato",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "potato__late_blight": {
+      "crop_id": "potato",
+      "condition_name": "Late Blight of Potato",
+      "class_label": "Late Blight",
+      "threat_id": "potato_late_blight",
+      "symptoms": "Water-soaked spots turning purple-brown then black; white downy growth on underside",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Disease-free seed tubers high earthing up and haulm destruction",
+          "formulation": "Cultural & resistant cultivars",
+          "dose": "Plant certified tubers; earth up ridges well; destroy infected foliage before harvest; grow resistant varieties (e.g. Kufri Naveen/Moti)",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Avoid harvesting in wet weather and sort out visibly infected tubers before storage",
+          "safety_notes": "Wear gloves when handling rotted tubers",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_1.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Mancozeb",
+          "formulation": "75% WG",
+          "dose": "1000 g/ha (2 g/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "3-5",
+          "application_notes": "Protective spray before rain or when Indo-Blightcast thresholds are crossed",
+          "safety_notes": "Wear gloves and mask; do not spray in wind; observe 3-5 day PHI; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Cymoxanil + Mancozeb",
+          "formulation": "8% + 64% WP",
+          "dose": "1500 g/ha",
+          "water_volume": "500-750 L/ha",
+          "waiting_period_days": "10",
+          "application_notes": "Curative + protective spray when initial water-soaked lesions appear under humid weather",
+          "safety_notes": "Wear protective gear; observe 10-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop%20diseases_veg_potato_1.html"
+    },
+    "sugarcane__healthy": {
+      "crop_id": "sugarcane",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "sugarcane__rust": {
+      "crop_id": "sugarcane",
+      "condition_name": "Sugarcane Rust",
+      "class_label": "Rust",
+      "threat_id": "sugarcane_rust",
+      "symptoms": "Small elongated yellow spots on both leaf surfaces turning red-brown and coalescing into rusty necrotic patches",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Resistant varieties and infected leaf removal",
+          "formulation": "Host resistance & sanitation",
+          "dose": "Grow rust-resistant varieties; remove and burn severely rusted leaves; avoid excess press/mill mud application",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Monitor young cane during cool humid weather",
+          "safety_notes": "Avoid excess nitrogen top-dressing",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/sugarcane_diseases/sugarcane_d3.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Azoxystrobin + Difenoconazole",
+          "formulation": "18.2% + 11.4% w/w SC",
+          "dose": "1 ml/L water",
+          "water_volume": "400 L/ha",
+          "waiting_period_days": "265",
+          "application_notes": "Foliar spray in early vegetative cane if rust spreads severely (note 265-day PHI)",
+          "safety_notes": "Wear gloves and mask; observe 265-day PHI; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/sugarcane_diseases/sugarcane_d3.html"
+    },
+    "sugarcane__yellow_leaf": {
+      "crop_id": "sugarcane",
+      "condition_name": "Yellow Leaf",
+      "class_label": "Yellow Leaf",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "tomato__bacterial_spot": {
+      "crop_id": "tomato",
+      "condition_name": "Bacterial Leaf Spot of Tomato",
+      "class_label": "Bacterial Spot",
+      "threat_id": "tomato_bacterial_spot",
+      "symptoms": "Small dark water-soaked greasy spots on leaves becoming necrotic",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Disease-free seed and tool sanitation",
+          "formulation": "Cultural sanitation",
+          "dose": "Use certified disease-free seed; avoid overhead watering and working in wet plants",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Rogue severely infected seedlings in nursery before transplanting",
+          "safety_notes": "Disinfect pruning tools; wash hands thoroughly",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_11.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Thiophanate methyl + Kasugamycin",
+          "formulation": "38% + 2.21% SC",
+          "dose": "1000-1250 ml/ha",
+          "water_volume": "375-500 L/ha",
+          "waiting_period_days": "7",
+          "application_notes": "Foliar spray for bacterial leaf spot control",
+          "safety_notes": "Wear gloves and mask; keep away from children; observe 7-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_11.html"
+    },
+    "tomato__early_blight": {
+      "crop_id": "tomato",
+      "condition_name": "Early Blight of Tomato",
+      "class_label": "Early Blight",
+      "threat_id": "tomato_early_blight",
+      "symptoms": "Brown spots with concentric rings in a bull's eye pattern with yellow margin",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Crop debris removal and non-solanaceous crop rotation",
+          "formulation": "Field sanitation",
+          "dose": "Remove and destroy infected leaves and debris; rotate away from tomato/potato",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Start sanitation immediately on first lower-leaf concentric spots; avoid overhead irrigation in evening",
+          "safety_notes": "Wear gloves when handling infected foliage; wash hands and tools",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Trichoderma asperellum",
+          "formulation": "Seed treatment formulation",
+          "dose": "4 g/kg seed",
+          "water_volume": "Dry/slurry seed coat",
+          "waiting_period_days": "0",
+          "application_notes": "Coat healthy seed evenly before sowing in raised nursery beds",
+          "safety_notes": "Avoid inhaling dust; store biocontrol in cool dry shade away from chemical fungicides",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Azoxystrobin",
+          "formulation": "23% SC",
+          "dose": "500 ml/ha (1 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "3",
+          "application_notes": "Foliar spray at early symptom appearance; rotate FRAC groups to prevent resistance",
+          "safety_notes": "Wear gloves mask and protective eyewear; do not spray in strong wind; keep from children; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Mancozeb",
+          "formulation": "75% WG",
+          "dose": "1000 g/ha (2 g/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "5-6",
+          "application_notes": "Uniform protective foliar spray covering lower and middle leaves",
+          "safety_notes": "Wear gloves and mask; observe 5-6 day waiting period before harvest; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_2.html"
+    },
+    "tomato__healthy": {
+      "crop_id": "tomato",
+      "condition_name": "Healthy leaf",
+      "class_label": "Healthy",
+      "threat_id": null,
+      "symptoms": null,
+      "actions": [],
+      "source_url": null
+    },
+    "tomato__late_blight": {
+      "crop_id": "tomato",
+      "condition_name": "Late Blight of Tomato",
+      "class_label": "Late Blight",
+      "threat_id": "tomato_late_blight",
+      "symptoms": "Water-soaked black lesions expanding rapidly; white sporulation on leaf underside",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Drainage improvement and crop rotation",
+          "formulation": "Field sanitation & drainage",
+          "dose": "Ensure raised beds and proper drainage; rotate with non-solanaceous crops",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Avoid water stagnation around root zone during cool humid spells",
+          "safety_notes": "Inspect nearby potato/tomato fields for early water-soaked lesions",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Trichoderma viride (T. asperellum)",
+          "formulation": "Soil application formulation",
+          "dose": "1.0 kg/acre (2.5 kg/ha)",
+          "water_volume": "Enriched compost/soil",
+          "waiting_period_days": "0",
+          "application_notes": "Apply in nursery and root zone before transplanting to suppress soil-borne inoculum",
+          "safety_notes": "Do not tank-mix with chemical fungicides; keep away from direct sunlight",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Cyazofamid",
+          "formulation": "34.5% SC",
+          "dose": "200 ml/ha (0.4 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "3-5",
+          "application_notes": "Targeted foliar spray when cool nights and RH >= 90% favour blight",
+          "safety_notes": "Wear gloves mask and long sleeves; do not spray in wind; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Azoxystrobin + Difenoconazole",
+          "formulation": "18.2% + 11.4% w/w SC",
+          "dose": "500 ml/ha (1 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "5",
+          "application_notes": "Foliar spray at disease onset; avoid repeated consecutive sprays of same mode of action",
+          "safety_notes": "Wear gloves and mask; observe 5-day pre-harvest interval; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_8.html"
+    },
+    "tomato__septoria_leaf_spot": {
+      "crop_id": "tomato",
+      "condition_name": "Septoria Leaf Spot of Tomato",
+      "class_label": "Septoria Leaf Spot",
+      "threat_id": "tomato_septoria_leaf_spot",
+      "symptoms": "Small round to irregular spots with grey centre and dark margin coalescing to blight and defoliate",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Affected foliage removal and sanitation",
+          "formulation": "Field sanitation",
+          "dose": "Prune and destroy lower infected leaves; avoid working in wet foliage",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Remove lower leaves touching soil to reduce rain-splash infection",
+          "safety_notes": "Wash hands and pruning tools after handling infected plants",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Trichoderma asperellum",
+          "formulation": "Seed treatment formulation",
+          "dose": "4 g/kg seed",
+          "water_volume": "Seed coat",
+          "waiting_period_days": "0",
+          "application_notes": "Treat seeds prior to nursery sowing",
+          "safety_notes": "Keep away from children and food; store in cool dry place",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html"
+        },
+        {
+          "type": "chemical",
+          "practice": "Fluxapyroxad + Pyraclostrobin",
+          "formulation": "250 g/L + 250 g/L SC",
+          "dose": "200-250 ml/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "10",
+          "application_notes": "Foliar spray upon appearance of grey-centred leaf spots",
+          "safety_notes": "Wear gloves and mask; observe 10-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Fungicides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/Fungicide%20MUP%20%20as%20on%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_4.html"
+    },
+    "tomato__yellow_leaf_curl_virus": {
+      "crop_id": "tomato",
+      "condition_name": "Tomato Yellow Leaf Curl / Whitefly Complex",
+      "class_label": "Yellow Leaf Curl Virus",
+      "threat_id": "tomato_yellow_leaf_curl",
+      "symptoms": "Upward/inward leaf curling yellowing and stunted bushy growth",
+      "actions": [
+        {
+          "type": "cultural",
+          "practice": "Insect-proof nursery net and yellow sticky traps",
+          "formulation": "Physical & cultural control",
+          "dose": "Cover nursery with 40-mesh nylon net; install yellow sticky traps for whitefly; rogue infected plants",
+          "water_volume": "N/A",
+          "waiting_period_days": "0",
+          "application_notes": "Uproot and bury early virus-infected plants to stop whitefly transmission",
+          "safety_notes": "Do not handle healthy plants immediately after roguing infected ones",
+          "source_name": "TNAU Agritech Portal",
+          "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato/tomato_4.html"
+        },
+        {
+          "type": "biological",
+          "practice": "Lecanicillium (Verticillium) lecanii",
+          "formulation": "1.50% Liquid Formulation",
+          "dose": "2000 ml/ha (4 ml/L)",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "0",
+          "application_notes": "Foliar spray directed at leaf undersides during evening hours for whitefly vector suppression",
+          "safety_notes": "Wear mask and gloves; avoid spraying in hot midday sun",
+          "source_name": "CIB&RC MUP Bio-Insecticides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/MUP%20%28bio%20insecticide%29%2030.09.2026.pdf"
+        },
+        {
+          "type": "chemical",
+          "practice": "Imidacloprid",
+          "formulation": "70% WG",
+          "dose": "50 g/ha",
+          "water_volume": "500 L/ha",
+          "waiting_period_days": "5",
+          "application_notes": "Targeted spray when whitefly vector crosses ETL; avoid spraying during peak bee foraging",
+          "safety_notes": "Wear protective gear; toxic to bees—spray late afternoon; observe 5-day waiting period; read the product label",
+          "source_name": "CIB&RC MUP Insecticides (Sep 2026)",
+          "source_url": "https://ppqs.gov.in/sites/default/files/MUP%20%28insecticide%29%20%2030.09.2026.pdf"
+        }
+      ],
+      "source_url": "https://agritech.tnau.ac.in/crop_protection/tomato_diseases_6.html"
+    }
+  }
+}

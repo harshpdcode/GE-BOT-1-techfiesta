@@ -24,6 +24,8 @@ class EdgeLeafModel:
         self.class_meta = json.loads((model_dir / "classes.json").read_text(encoding="utf-8"))
         self.gate_meta = json.loads((model_dir / "crop_gate.json").read_text(encoding="utf-8"))
         self.thresholds = json.loads((model_dir / "thresholds.json").read_text(encoding="utf-8"))
+        advice_path = model_dir / "scan_advice.json"
+        self.advice = json.loads(advice_path.read_text(encoding="utf-8")) if advice_path.is_file() else {"classes": {}, "crops": {}}
         disease_path = model_dir / "classifier.onnx"
         gate_path = model_dir / "crop_gate.onnx"
         if not disease_path.is_file() or not gate_path.is_file():
@@ -112,9 +114,13 @@ class EdgeLeafModel:
             return {"status": "unsupported_crop_configuration", "crop_id": None, "message": f"No on-device disease model is configured for '{expected_crop_id}'."}
 
         if gate_crop == self.gate_meta.get("unsupported_label", "unsupported_plant") or gate_conf < gate_cutoff:
+            # Retain the crop selected by GPS/plot as context, but never use it
+            # to override a failed image crop gate or produce a forced disease.
+            crop_context = self.advice.get("crops", {}).get(expected_crop_id, {}).get("name") if expected_crop_id else None
             return {
                 "status": "crop_unverified",
                 "crop_id": None,
+                "selected_plot_crop_context": crop_context,
                 "crop_gate_label": gate_crop,
                 "crop_gate_confidence": round(gate_conf, 4),
                 "crop_gate_threshold": gate_cutoff,
@@ -125,6 +131,7 @@ class EdgeLeafModel:
             return {
                 "status": "crop_mismatch",
                 "crop_id": gate_crop,
+                "expected_crop_id": expected_crop_id,
                 "crop_gate_confidence": round(gate_conf, 4),
                 "message": f"The crop check says {gate_crop}, but this stop is configured for {expected_crop_id}.",
             }
@@ -142,9 +149,11 @@ class EdgeLeafModel:
         oos_probability = float(probs[classes.index(oos_label)]) if oos_label in classes else 0.0
         oos_cutoff = float(self.thresholds.get("out_of_scope_probability", 0.15))
         if oos_probability >= oos_cutoff:
+            crop_name = self.advice.get("crops", {}).get(crop_id, {}).get("name", crop_id.title())
             return {
                 "status": "crop_unverified",
                 "crop_id": None,
+                "selected_plot_crop_context": crop_name,
                 "crop_gate_label": gate_crop,
                 "crop_gate_confidence": round(gate_conf, 4),
                 "out_of_scope_probability": round(oos_probability, 4),
@@ -170,17 +179,41 @@ class EdgeLeafModel:
             status = "possible"
         else:
             status = "uncertain"
+        class_advice = self.advice.get("classes", {}).get(str(classes[first]), {})
+        crop_info = self.advice.get("crops", {}).get(crop_id, {})
+        actions = class_advice.get("actions", [])
+        # Only show condition-specific intervention content when the calibrated
+        # classifier clears its stricter likely threshold and margin. A possible
+        # or uncertain result must not drive chemical or disease-specific action.
+        recommendations = actions if status == "likely" else []
         return {
             "status": status,
             "crop_id": crop_id,
+            "crop_name": crop_info.get("name", crop_id.title()),
             "quality": quality,
             "class_id": str(classes[first]),
+            "condition_name": class_advice.get("condition_name", str(classes[first]).split("__", 1)[-1].replace("_", " ").title()),
+            "symptoms_reference": class_advice.get("symptoms"),
             "confidence": round(confidence, 4),
             "margin": round(margin, 4),
             "crop_gate_confidence": round(gate_conf, 4),
             "top_predictions": [
-                {"class_id": str(classes[int(i)]), "confidence": round(float(conditioned[int(i)]), 4)}
+                {
+                    "class_id": str(classes[int(i)]),
+                    "condition_name": self.advice.get("classes", {}).get(str(classes[int(i)]), {}).get("condition_name", str(classes[int(i)]).split("__", 1)[-1].replace("_", " ").title()),
+                    "confidence": round(float(conditioned[int(i)]), 4),
+                }
                 for i in order[:3]
             ],
-            "message": "Model estimate only; confirm uncertain or serious cases with an agricultural expert.",
+            "recommendations": recommendations,
+            "guidance_source": class_advice.get("source_url") if recommendations else None,
+            "message": (
+                "Likely visual match. Follow the listed source guidance and confirm chemical product labels with a local agricultural expert."
+                if status == "likely" and recommendations
+                else "The model is not confident enough for disease-specific treatment advice. Retake a close leaf photo or ask an agricultural expert."
+                if status != "likely"
+                else "The leaf appears healthy. Continue routine crop scouting; the model can miss symptoms not visible in this photo."
+                if str(classes[first]).endswith("__healthy")
+                else "The model found a likely visual match, but this condition has no verified treatment entry in the bundled guide. Ask an agricultural expert before treatment."
+            ),
         }

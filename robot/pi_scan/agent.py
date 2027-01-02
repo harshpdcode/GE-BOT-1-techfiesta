@@ -143,6 +143,15 @@ def upload_pending(outbox: ScanOutbox, client: httpx.Client) -> None:
                 sensor_response = client.post("/api/robot/readings/batch", json={"source": "robot", "readings": [reading]})
                 sensor_response.raise_for_status()
             outbox.uploaded(scan_id, server_scan_id, complete=(has_location or not has_sensor_readings))
+            report_path = Path(row["image_path"]).with_suffix(".report.json")
+            if report_path.is_file():
+                try:
+                    report = json.loads(report_path.read_text(encoding="utf-8"))
+                    report["upload_state"] = "uploaded" if has_location or not has_sensor_readings else "partial_no_gps"
+                    report["server_scan_id"] = server_scan_id
+                    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+                except (OSError, json.JSONDecodeError):
+                    LOG.warning("Uploaded scan, but could not update local report %s", report_path)
             LOG.info("Uploaded package %s as website scan %s", scan_id, server_scan_id)
         except (OSError, httpx.HTTPError, ValueError, KeyError, json.JSONDecodeError) as exc:
             outbox.failed(scan_id, str(exc))
@@ -166,9 +175,18 @@ def scan_once(model: EdgeLeafModel, outbox: ScanOutbox, api: httpx.Client | None
         "model_result": prediction,
         "sensor_readings": sensor,
         "gps": gps_package,
-        "sent": False,
+        "upload_state": "pending",
     }
     outbox.add(scan_id, captured_at, image_path, prediction, sensor, gps_package)
+    report_path = image_path.with_suffix(".report.json")
+    report_path.write_text(json.dumps(package, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    result = prediction
+    if result.get("status") in ("likely", "possible", "uncertain"):
+        LOG.info("Leaf scan: %s / %s (confidence %.1f%%, status %s)", result.get("crop_name", result.get("crop_id", "crop")), result.get("condition_name", "unknown"), 100.0 * float(result.get("confidence", 0.0)), result.get("status"))
+        for item in result.get("recommendations", []):
+            LOG.info("Guidance [%s]: %s; dose: %s; safety: %s; source: %s", item.get("type"), item.get("practice"), item.get("dose"), item.get("safety_notes"), item.get("source_url"))
+    else:
+        LOG.info("Leaf scan: %s (%s)", result.get("status", "no result"), result.get("message", "No diagnosis"))
     LOG.info("Saved scan package: %s", json.dumps(package, separators=(",", ":")))
     if api is not None:
         upload_pending(outbox, api)
