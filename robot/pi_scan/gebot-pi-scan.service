@@ -1,0 +1,21 @@
+[Unit]
+Description=GE-BOT-1 Raspberry Pi offline scan agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gebot
+SupplementaryGroups=dialout gpio video
+WorkingDirectory=/opt/gebot/pi_scan
+EnvironmentFile=/etc/gebot/pi-scan.env
+ExecStart=/opt/gebot/pi_scan/.venv/bin/python /opt/gebot/pi_scan/agent.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/gebot/pi-scan
+
+[Install]
+WantedBy=multi-user.target

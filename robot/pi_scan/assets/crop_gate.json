@@ -1,0 +1,41 @@
+{
+  "arch": "mobilenetv3_small_100",
+  "input_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "classes": [
+    "chilli",
+    "cotton",
+    "grape",
+    "groundnut",
+    "maize",
+    "potato",
+    "sugarcane",
+    "tomato",
+    "unsupported_plant"
+  ],
+  "supported_crop_ids": [
+    "chilli",
+    "cotton",
+    "grape",
+    "groundnut",
+    "maize",
+    "potato",
+    "sugarcane",
+    "tomato"
+  ],
+  "unsupported_label": "unsupported_plant",
+  "confidence_threshold": 0.68,
+  "trained_at": "2026-12-27T17:09:43.031568+00:00",
+  "training_rows": 5932,
+  "validation_rows": 1716,
+  "threshold_note": "Conservative operating point: 10.7% validation supported-crop false rejection; selected to reduce unsupported ornamental-leaf false accepts."
+}

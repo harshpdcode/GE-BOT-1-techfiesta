@@ -2,6 +2,8 @@
 
 This guide reflects the current whiteboard diagram shared by the hardware team. It supersedes the earlier Raspberry Pi/APM/ESP32 prototype files in `pi_agent/`, `firmware/esp32_sensor/`, and `systemd/`. **Do not flash or install those prototype files on the pictured robot.** They expect hardware this robot does not show.
 
+There is also a newer, separate scan-agent package in [`pi_scan/`](pi_scan/README.md), built from the later Raspberry Pi scan brief. It expects a Raspberry Pi, USB camera, GPIO stop signal, ESP32 serial, and GPS receiver. The whiteboard diagram still does not show those parts, so `pi_scan/` is not validated for the pictured Jetson/PLC robot either. Use that folder only if the hardware team confirms the Pi-based scan unit is part of the build.
+
 ## Architecture shown in the diagram
 
 - **Jetson Nano** is the robot computer/master. It runs Ubuntu 18.04 (as written on the board), ROS 2, SLAM, and Nav2. LiDAR X2 and an IMU feed the ROS stack.

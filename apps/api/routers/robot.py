@@ -382,8 +382,8 @@ def post_readings_batch(payload: ReadingsBatchPayload, robot: Robot = Depends(ge
 @router.post("/api/robot/scans")
 async def post_robot_scan(
     image: UploadFile = File(...),
-    lat: float = Form(...),
-    lon: float = Form(...),
+    lat: float | None = Form(default=None),
+    lon: float | None = Form(default=None),
     ts: str | None = Form(default=None),
     session_id: str | None = Form(default=None),
     source: str = Form(default="robot"),
@@ -399,7 +399,10 @@ async def post_robot_scan(
             return {"id": existing.id, "decision_state": existing.decision_state, "idempotent_replay": True}
 
     farm = db.query(Farm).filter(Farm.id == robot.farm_id).first()
-    _check_farm_geofence(farm, lat, lon)
+    if (lat is None) != (lon is None):
+        raise HTTPException(status_code=422, detail="Send both latitude and longitude, or omit both when GPS has no fix.")
+    if lat is not None and lon is not None:
+        _check_farm_geofence(farm, lat, lon)
     src = "simulator" if source == "simulator" else "robot"
     if src == "simulator" and not settings.allow_simulator:
         raise HTTPException(status_code=403, detail="Simulator disabled.")
@@ -411,13 +414,18 @@ async def post_robot_scan(
     matched_plot: Plot | None = None
     matched_cell: PlotCell | None = None
     for p in plots:
-        if shape(json.loads(p.geometry_geojson)).buffer(0.0001).contains(Point(lon, lat)):
+        if lat is not None and lon is not None and shape(json.loads(p.geometry_geojson)).buffer(0.0001).contains(Point(lon, lat)):
             matched_plot = p
             cells = db.query(PlotCell).filter(PlotCell.plot_id == p.id).all()
             matched_cell = find_cell_for_point(cells, lat, lon)
             break
 
-    weather_payload = await fetch_weather(db, lat, lon)
+    # A scan without GPS can still be saved and shown to the farmer. Use the
+    # assigned farm center only for contextual weather risk; keep the scan's
+    # own lat/lon NULL so the UI and map never imply a GPS fix existed.
+    weather_lat = lat if lat is not None else (farm.centroid_lat if farm else None)
+    weather_lon = lon if lon is not None else (farm.centroid_lon if farm else None)
+    weather_payload = await fetch_weather(db, weather_lat, weather_lon) if weather_lat is not None and weather_lon is not None else {}
     crop_id = matched_plot.crop_id if matched_plot else None
     stage = matched_plot.stage if matched_plot else "vegetative"
     res = make_decision(
@@ -425,8 +433,8 @@ async def post_robot_scan(
         image_path=saved_path,
         crop_id=crop_id,
         stage=stage,
-        lat=lat,
-        lon=lon,
+        lat=weather_lat,
+        lon=weather_lon,
         state=farm.state,
         language="en",
         symptom_answers={},
@@ -435,6 +443,8 @@ async def post_robot_scan(
 
     top_threat = res.get("top_threat")
     top_threat_id = top_threat["threat_id"] if top_threat else None
+    scope_rejected = res.get("quality", {}).get("reason") in ("not_a_leaf", "unsupported_crop", "crop_mismatch", "scope_unverified")
+    resolved_crop_id = None if scope_rejected else (crop_id or (res["predictions"][0]["crop_id"] if res["predictions"] else None))
     sid = f"scn_{uuid.uuid4().hex[:12]}"
     scan_ts = _parse_ts(ts)
     is_sim = src == "simulator"
@@ -447,7 +457,7 @@ async def post_robot_scan(
         image_path=str(saved_path),
         exif_stripped=exif_stripped,
         exif_consent=True,
-        crop_id=crop_id,
+        crop_id=resolved_crop_id,
         stage=stage,
         language="en",
         tier=res["tier"],
@@ -492,7 +502,7 @@ async def post_robot_scan(
                 user_id=robot.owner_user_id,
                 scan_id=sid,
                 threat_id=top_threat_id,
-                crop_id=crop_id or "unknown",
+                crop_id=resolved_crop_id or "unknown",
                 level="high" if res["decision_state"] == "likely" else "watch",
                 title=f"{top_threat['name_en']} ({res['decision_state'].replace('_', ' ')})",
                 reasons_json=json.dumps(res["risk"].get("reasons", [])),
@@ -510,6 +520,8 @@ async def post_robot_scan(
         "cell_id": matched_cell.id if matched_cell else None,
         "decision_state": res["decision_state"],
         "top_threat_id": top_threat_id,
+        "crop_id": resolved_crop_id,
+        "gps_fix": lat is not None and lon is not None,
         "canopy_exg": exg,
         "source": src,
     }

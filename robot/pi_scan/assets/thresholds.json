@@ -1,0 +1,12 @@
+{
+  "likely_conf": 0.8,
+  "likely_margin": 0.15,
+  "possible_conf": 0.55,
+  "possible_margin": 0.08,
+  "val_accepted_accuracy": 0.9597,
+  "val_accepted_coverage": 0.7092,
+  "temperature": 0.8978,
+  "ece_before": 0.0348,
+  "ece_after": 0.0119,
+  "out_of_scope_probability": 0.15
+}
